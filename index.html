@@ -1109,7 +1109,8 @@ function showDetail(d, keepFactor){
         ${d.hint ? `<div class="note"><b>Hinweis</b>${esc(d.hint)}</div>` : ''}
         <div class="actions"><button class="btn primary" id="planbtn" type="button" aria-expanded="false" aria-controls="daypick">Zum Wochenplan</button>
           ${rolled ? `<button class="btn" id="again" type="button">Nochmal würfeln</button>` : ''}
-          ${structured && 'wakeLock' in navigator ? `<button class="btn" id="wake" type="button" aria-pressed="${!!wake}">Bildschirm anlassen</button>` : ''}</div>
+          ${structured && 'wakeLock' in navigator ? `<button class="btn" id="wake" type="button" aria-pressed="${!!wake}">Bildschirm anlassen</button>` : ''}
+          ${isAdmin() && CONFIG.guestEndpoint ? `<button class="btn" id="editDish" type="button">✎ Bearbeiten</button>` : ''}</div>
         <div class="daypick" id="daypick" hidden><p id="dayinfo"></p><div class="chips">${DAYS_SHORT.map((s, i) => `<button class="chip day" type="button" data-day="${i}" aria-pressed="false" title="${DAYS[i]}" aria-label="${DAYS[i]}">${s}</button>`).join('')}</div></div>
       </div>
     </div>
@@ -1846,12 +1847,13 @@ function ngRender(){
       <div class="dlg-actions"><button class="btn primary" id="ngRead" type="button">Auslesen</button></div>`;
     return;
   }
-  const d = NG.data, g = NG.form;
+  const d = NG.data, g = NG.form, ed = NG.mode === 'edit';
+  $('#ngTitle').textContent = ed ? 'Gericht bearbeiten' : 'Gericht hinzufügen';
   const kitchens = [...new Set(M.dishes.map(x => x.kitchenKey).filter(Boolean))].sort(), tags = [...new Set(M.dishes.flatMap(x => x.tags))].filter(t => !/^(süß|herzhaft)$/i.test(t)).sort();
   b.innerHTML = `${NG.note ? `<div class="ng-note">${esc(NG.note)}</div>` : ''}
     <div class="ng-grid">
       <label class="ng-full">Name<input id="ngName" type="text" value="${esc(g.name)}"></label>
-      <label>Reiter<select id="ngTab">${CONFIG.tabs.map(t => `<option${t.name === g.tab ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <label>Reiter<select id="ngTab"${ed ? ' disabled title="Der Reiter lässt sich hier nicht ändern"' : ''}>${CONFIG.tabs.map(t => `<option${t.name === g.tab ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
       <div class="ng-full" style="grid-column:auto"><span>Ernährung</span><div class="ng-diet">${[['veggie', 'Veggie'], ['vegan', 'Vegan'], ['Fleisch', 'Fleisch'], ['Fisch', 'Fisch']].map(([v, l]) => `<label><input type="checkbox" data-diet="${v}"${g.diet.includes(v) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
       <label>Küche<input id="ngK" type="text" list="ngKList" value="${esc(g.kueche)}"><datalist id="ngKList">${kitchens.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
       <label>Tags (mit Komma)<input id="ngTags" type="text" list="ngTList" value="${esc(g.tags)}"><datalist id="ngTList">${tags.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
@@ -1860,11 +1862,14 @@ function ngRender(){
       <label>Für Personen<input id="ngPers" type="text" inputmode="numeric" value="${esc(g.personen || '')}"></label>
       <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;display:flex"><input type="checkbox" id="ngGrp"${g.gruppe ? ' checked' : ''}> Gut für Gruppen</label>
       <label class="ng-full">Hinweise<input id="ngHint" type="text" value="${esc(g.hinweise)}"></label>
-      <label class="ng-full">Rezept (euer Format, frei bearbeitbar)<textarea id="ngRecipe">${esc(g.recipe)}</textarea></label>
-      ${d.image ? `<div class="ng-full ng-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ngImg"${g.img ? ' checked' : ''}> Bild als Hauptbild übernehmen (wird zugeschnitten)</label></div>` : ''}
+      <label class="ng-full">Variationen<input id="ngVar" type="text" value="${esc(g.variationen || '')}"></label>
+      ${ed && g.linkMode ? `<label class="ng-full">Rezept-Link (leer lassen, wenn das Rezept unten stehen soll)<input id="ngLink" type="url" value="${esc(g.link || '')}" placeholder="https://…"></label>` : ''}
+      ${ed && g.internalRec === false ? `<div class="ng-full ng-note">Für dieses Gericht ist noch kein Rezept hinterlegt. Was unten steht, wird als neues Rezept angelegt.</div>` : ''}
+      <label class="ng-full">Rezept (euer Format, frei bearbeitbar)<textarea id="ngRecipe"${ed && !g.recipe ? ` placeholder="${esc(g.name)}&#10;&#10;INGREDIENTS&#10;• 200 grams …&#10;&#10;STEPS&#10;1. …&#10;&#10;NOTES&#10;…"` : ''}>${esc(g.recipe)}</textarea></label>
+      ${!ed && d.image ? `<div class="ng-full ng-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ngImg"${g.img ? ' checked' : ''}> Bild als Hauptbild übernehmen (wird zugeschnitten)</label></div>` : ''}
     </div>
     <div class="msg${NG.err ? ' err' : ''}" id="ngMsg" role="status">${esc(NG.msg)}</div>
-    <div class="dlg-actions"><button class="btn" id="ngBack" type="button">Zurück</button><button class="btn primary" id="ngSave" type="button">In die Tabelle eintragen</button></div>`;
+    <div class="dlg-actions">${ed ? `<button class="btn" id="ngCancel" type="button">Abbrechen</button><button class="btn primary" id="ngUpd" type="button">Änderungen speichern</button>` : `<button class="btn" id="ngBack" type="button">Zurück</button><button class="btn primary" id="ngSave" type="button">In die Tabelle eintragen</button>`}</div>`;
 }
 function ngSetMsg(t, err){ NG.msg = t; NG.err = !!err; const m = $('#ngMsg'); if (m){ m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); } }
 async function ngRead(){
@@ -1918,7 +1923,7 @@ async function ngSave(){
   const firstLine = recipe.split('\n')[0]; if (firstLine && firstLine !== name && NG.form && firstLine === NG.form.name) recipe = name + recipe.slice(firstLine.length);
   $('#ngSave').disabled = true; ngSetMsg('Wird eingetragen …');
   try {
-    await gs('dish.add', { tab, name, diet, kueche: $('#ngK').value.trim(), tags: $('#ngTags').value.trim(), suess: $('#ngSweet').value, dauer: String(parseMinutes($('#ngDur').value) || $('#ngDur').value.trim()), personen: String(parseInt($('#ngPers').value, 10) || ''), gruppe: $('#ngGrp').checked ? 'ja' : 'nein', hinweise: $('#ngHint').value.trim(), recipe });
+    await gs('dish.add', { tab, name, diet, kueche: $('#ngK').value.trim(), tags: $('#ngTags').value.trim(), suess: $('#ngSweet').value, dauer: String(parseMinutes($('#ngDur').value) || $('#ngDur').value.trim()), personen: String(parseInt($('#ngPers').value, 10) || ''), gruppe: $('#ngGrp').checked ? 'ja' : 'nein', hinweise: $('#ngHint').value.trim(), variationen: $('#ngVar').value.trim(), recipe });
     let imgNote = '';
     if ($('#ngImg') && $('#ngImg').checked && NG.data.image){
       ngSetMsg('Bild wird gespeichert …');
@@ -1932,14 +1937,151 @@ async function ngSave(){
     ngSetMsg(/gibt es in diesem Reiter schon/.test(e.message) ? e.message : /Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und neu bereitstellen.' : 'Fehlgeschlagen: ' + (e.message || e), true);
   }
 }
-$('#addDish').addEventListener('click', () => { if (NG.step !== 2) { NG.step = 1; NG.msg = ''; } ngRender(); $('#ngDlg').showModal(); });
+$('#addDish').addEventListener('click', () => { if (NG.mode === 'edit'){ NG.mode = 'add'; NG.step = 1; NG.data = null; NG.form = null; } if (NG.step !== 2) { NG.step = 1; NG.msg = ''; } NG.err = false; ngRender(); $('#ngDlg').showModal(); });
 $('#ngBody').addEventListener('click', e => {
   if (e.target.closest('#ngRead')) ngRead();
   else if (e.target.closest('#ngBack')){ NG.step = 1; NG.msg = ''; ngRender(); }
   else if (e.target.closest('#ngSave')) ngSave();
+  else if (e.target.closest('#ngUpd')) edSave();
+  else if (e.target.closest('#ngCancel')) $('#ngDlg').close();
 });
-$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
+$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe', ngVar: 'variationen', ngLink: 'link' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
 $('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.id === 'ngGrp') NG.form.gruppe = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
+
+/* ============ Gericht bearbeiten ============ */
+let RAW = null;
+const EDITS_KEY = 'gerichte-roster-edits-v1', EDIT_TTL = 15 * 60 * 1000;
+const META_NAME = { dauer: 'Dauer', personen: 'Personen', gruppe: 'Gruppe', vegan: 'Vegan' };
+function loadEdits(){ try { return (JSON.parse(localStorage.getItem(EDITS_KEY)) || []).filter(e => Date.now() - e.t < EDIT_TTL); } catch(e){ return []; } }
+function saveEdits(l){ try { localStorage.setItem(EDITS_KEY, JSON.stringify(l)); } catch(e){} }
+const lc = s => String(s == null ? '' : s).trim().toLowerCase();
+/* Gespeicherte Änderungen über die geladenen Tabellendaten legen, bis Google sie ausliefert (einige Minuten) */
+function patchData(data){
+  const edits = loadEdits(); if (!edits.length || !data || !data.tabs) return data;
+  const out = { ...data, tabs: { ...data.tabs } };
+  edits.forEach(e => {
+    const rows = out.tabs[e.tab];
+    if (rows && rows.length){
+      const h = rows[0].map(lc), iN = h.indexOf('gericht');
+      const ri = rows.findIndex((r, i) => i > 0 && [lc(e.old), lc(e.name)].includes(lc(r[iN])));
+      if (ri > 0){
+        const nr = rows.slice(), hdr = rows[0].slice(), row = nr[ri].slice();
+        Object.entries(e.set).forEach(([k, v]) => { let c = h.indexOf(k); if (c < 0){ hdr.push(META_NAME[k] || k); h.push(k); c = h.length - 1; } while (row.length <= c) row.push(''); row[c] = v; });
+        nr[0] = hdr; nr[ri] = row; out.tabs[e.tab] = nr;
+      }
+    }
+    const rr = out.tabs[CONFIG.recipesTab];
+    if (e.rec && rr){
+      const find = n => n ? rr.findIndex((r, j) => j > 0 && lc(r[0]) === lc(n)) : -1;
+      let i = find(e.rec.ref); if (i < 0) i = find(e.name);
+      const nr = rr.slice();
+      if (i > 0){ const row = nr[i].slice(); if (e.rec.text) row[1] = e.rec.text; if (lc(row[0]) === lc(e.old)) row[0] = e.name; nr[i] = row; }
+      else if (e.rec.text) nr.push([e.name, e.rec.text]);
+      out.tabs[CONFIG.recipesTab] = nr;
+    }
+  });
+  return out;
+}
+function rawRow(d){
+  const rows = RAW && RAW.tabs[CONFIG.tabs[d.tab].name]; if (!rows || !rows.length) return null;
+  const h = rows[0].map(lc), iN = h.indexOf('gericht');
+  const r = rows.find((x, i) => i > 0 && lc(x[iN]) === lc(d.name)); if (!r) return null;
+  const o = {}; h.forEach((k, i) => { if (k && !(k in o)) o[k] = String(r[i] ?? '').trim(); }); return { h, o };
+}
+const hdrOf = (h, p) => h.find(p);
+function openEdit(d){
+  const rr = rawRow(d); if (!rr){ toast('Die Zeile wurde in den geladenen Daten nicht gefunden – bitte die Seite neu laden.'); return; }
+  const { h, o } = rr, hk = p => hdrOf(h, p);
+  const kK = hk(x => x === 'küche' || x === 'kueche'), kS = hk(x => x.includes('süß') || x.includes('herzhaft'));
+  const sw = lc(kS ? o[kS] : ''), suess = sw.includes('beides') || (sw.includes('süß') && sw.includes('herz')) ? 'beides' : sw.includes('süß') ? 'süß' : sw.includes('herz') ? 'herzhaft' : '';
+  const recipe = d.rec ? d.rec.text : d.rezept.type === 'text' ? d.rezept.text : '';
+  const diet = [...(d.diet.includes('Veggie') ? ['veggie'] : []), ...(d.diet.includes('Vegan') ? ['vegan'] : []), ...d.diet.filter(x => x === 'Fleisch' || x === 'Fisch')];
+  NG.mode = 'edit'; NG.step = 2; NG.msg = ''; NG.err = false; NG.note = ''; NG.data = {};
+  NG.form = { name: d.name, tab: CONFIG.tabs[d.tab].name, diet, kueche: kK ? o[kK] : '', tags: (o.tags || '').split(/[,;]/).map(s => s.trim()).filter(s => s && !/^vegan$/i.test(s)).join(', '), suess,
+    dauer: o.dauer || '', personen: o.personen || o.portionen || '', gruppe: isYes(o.gruppe), hinweise: o.hinweise || '', variationen: o.variationen || '', recipe,
+    link: d.rezept.type === 'url' ? d.rezept.url : '', linkMode: d.rezept.type === 'url' || d.rezept.type === 'none' || d.rezept.type === 'text', internalRec: d.rec ? true : recipe ? null : false };
+  NG.edit = { id: d.id, d, h, o, kK, kS, form: { ...NG.form, diet: [...diet] } };
+  ngRender(); $('#ngDlg').showModal(); $('#ngBody').scrollTop = 0;
+}
+function edDiff(){
+  const E = NG.edit, { h, o } = E, d = E.d, set = {};
+  const put = (k, v) => { if (!k) return; v = String(v == null ? '' : v); if (String(o[k] ?? '') !== v) set[k] = v; };
+  const name = $('#ngName').value.trim();
+  const diet = $$('[data-diet]:checked').map(x => x.dataset.diet); if (diet.includes('vegan') && !diet.includes('veggie')) diet.unshift('veggie');
+  const has = x => diet.includes(x), was = x => E.form.diet.includes(x);
+  if (name !== d.name) put('gericht', name);
+  // Ernährung: getrennte Spalten mit „x“, kombinierte Spalte, Spalte Vegan
+  [['veggie', 'veggie'], ['fleisch', 'Fleisch'], ['fisch', 'Fisch']].forEach(([col, v]) => { if (h.includes(col) && has(v) !== was(v)) put(col, has(v) ? 'x' : ''); });
+  const cDiet = hdrOf(h, x => x.includes('veggie') && x.includes('/'));
+  if (cDiet && ['veggie', 'Fleisch', 'Fisch', 'vegan'].some(v => has(v) !== was(v))) put(cDiet, diet.filter(x => x !== 'vegan' || !h.includes('vegan')).join('/'));
+  if (has('vegan') !== was('vegan') || (h.includes('vegan') && !o.vegan && has('vegan'))) set.vegan = has('vegan') ? 'ja' : 'nein';
+  if (E.kK) put(E.kK, $('#ngK').value.trim()); else if ($('#ngK').value.trim()) toast('Hinweis: Dieser Reiter hat keine Spalte „Küche“.');
+  let tags = $('#ngTags').value.trim(); if (/vegan/i.test(o.tags || '') && has('vegan') && !h.includes('vegan')) tags = [tags, 'Vegan'].filter(Boolean).join(', ');
+  if ('tags' in o) put('tags', tags);
+  if (E.kS) put(E.kS, $('#ngSweet').value);
+  const dur = $('#ngDur').value.trim(); put('dauer', parseMinutes(dur) && /^\d+$/.test(dur) ? dur : (parseMinutes(dur) ? String(parseMinutes(dur)) : dur));
+  put('personen', String(parseInt($('#ngPers').value, 10) || ''));
+  const grp = $('#ngGrp').checked; if (grp !== E.form.gruppe) set.gruppe = grp ? 'ja' : 'nein';
+  if ('hinweise' in o) put('hinweise', $('#ngHint').value.trim());
+  if ('variationen' in o) put('variationen', $('#ngVar').value.trim());
+  ['dauer', 'personen'].forEach(k => { if (k in set && set[k] === '' && !(k in o)) delete set[k]; });
+  let recipe = $('#ngRecipe').value.replace(/\s+$/, '');
+  const fl = recipe.split('\n')[0]; if (name !== d.name && fl.trim() === d.name) recipe = name + recipe.slice(fl.length);
+  const recChanged = recipe.trim() && recipe !== E.form.recipe.replace(/\s+$/, '');
+  const link = $('#ngLink') ? $('#ngLink').value.trim() : null;
+  if ('rezept' in o && link !== null){
+    if (d.rezept.type === 'url' && link !== d.rezept.url) put('rezept', link);
+    else if (d.rezept.type === 'none' && link) put('rezept', link);
+    else if (d.rezept.type === 'text' && recChanged) put('rezept', link);
+  }
+  if (link && !/^https?:\/\//i.test(link)) throw new Error('Der Rezept-Link muss mit https:// beginnen.');
+  return { name, set, recipe: recChanged ? recipe : null, recipeRef: d.rec ? { row: d.rec.row, name: d.rec.name } : null };
+}
+async function edSave(){
+  const E = NG.edit, d = E.d;
+  let diff; try { diff = edDiff(); } catch(e){ ngSetMsg(e.message, true); return; }
+  if (!diff.name){ ngSetMsg('Bitte einen Namen eintragen.', true); return; }
+  if (norm(diff.name) !== norm(d.name) && M.dishes.some(x => x !== d && norm(x.name) === norm(diff.name))){ ngSetMsg('Ein Gericht mit diesem Namen gibt es schon.', true); return; }
+  if (!Object.keys(diff.set).length && !diff.recipe){ $('#ngDlg').close(); toast('Keine Änderungen.'); return; }
+  $('#ngUpd').disabled = true; ngSetMsg('Wird gespeichert …');
+  try {
+    const tab = CONFIG.tabs[d.tab].name;
+    await gs('dish.update', { tab, name: d.name, set: diff.set, recipe: diff.recipe, recipeRef: diff.recipeRef });
+    const renamed = diff.name !== d.name, oldSlug = d.slug, newSlug = fileSlug(diff.name);
+    saveEdits([...loadEdits(), { t: Date.now(), tab, old: d.name, name: diff.name, set: diff.set, rec: diff.recipe || renamed ? { ref: diff.recipeRef && diff.recipeRef.name, text: diff.recipe } : null }]);
+    let note = '';
+    if (renamed && oldSlug !== newSlug){
+      ngSetMsg('Bilder werden umbenannt …');
+      try { await moveImages(oldSlug, newSlug, diff.name); } catch(e){ note = ' Die Bilder konnten nicht mit umbenannt werden.'; }
+    }
+    $('#ngDlg').close(); NG.mode = 'add'; NG.step = 1; NG.form = null; NG.data = null;
+    const wasDetail = view === 'detail';
+    if (renamed && wasDetail) history.replaceState(null, '', '#/g/' + (fileSlug(diff.name) || d.id));
+    applyData(readCache() || RAW, 'live');
+    const nd = M.dishes.find(x => x.tab === d.tab && norm(x.name) === norm(diff.name));
+    if (nd && renamed){ plan.entries.forEach(en => { if (en.id === d.id) en.id = nd.id; }); savePlan(); }
+    if (nd && wasDetail && !location.hash.endsWith('/' + nd.id)){ history.replaceState(null, '', '#/g/' + nd.id); route(); }
+    toast(`Gespeichert. Die Tabelle ist aktualisiert.${note}`);
+    [60000, 240000].forEach(ms => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), ms));
+  } catch(e){
+    const b = $('#ngUpd'); if (b) b.disabled = false;
+    ngSetMsg(/Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.' : e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich.' : 'Fehlgeschlagen: ' + (e.message || e), true);
+  }
+}
+async function moveImages(from, to, name){
+  const path = s => CONFIG.imageDir + s + '.jpg';
+  const ex = await ghGet(path(from));
+  if (ex && ex.content){
+    const tgt = await ghGet(path(to));
+    await ghPut(path(to), ex.content.replace(/\s/g, ''), 'Bild umbenannt: ' + name, tgt && tgt.sha);
+    await ghDelete(path(from), ex.sha, 'Bild umbenannt: ' + name);
+  }
+  if ((G.v && G.v[from]) || (G.g && G.g[from])) await updateManifest(m => {
+    if (m.v[from]){ m.v[to] = Date.now(); delete m.v[from]; }
+    if (m.g[from]){ m.g[to] = [...(m.g[to] || []), ...m.g[from]]; delete m.g[from]; }
+  });
+  if (localPrev[from]){ localPrev[to] = localPrev[from]; }
+}
 
 /* ============ Einmal-Import (Gerichte + Zeitaufwand/Personen/Gruppe) ============ */
 const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/vegan.json';
@@ -2093,6 +2235,7 @@ $('#detailView').addEventListener('click', e => {
   }
   const f = e.target.closest('.scale button'); if (f){ factor = +f.dataset.f; fillScaled(); return; }
   if (e.target.closest('#imgAdd')){ openCropper('main', current); return; }
+  if (e.target.closest('#editDish')){ openEdit(current); return; }
   if (e.target.closest('#guestAdd')){ openCropper('guest', current); return; }
   const gb = e.target.closest('.gal-row button'); if (gb){ openLightbox(current.slug, +gb.dataset.gi); }
 });
@@ -2149,7 +2292,7 @@ function setStatus(kind, data){
   }
 }
 function applyData(data, kind){
-  FOODREC = null;
+  FOODREC = null; data = patchData(data); RAW = data;
   M = buildModel(data); M.byId = new Map(M.dishes.map(d => [d.id, d]));
   window.__roster = M; window.__plan = () => plan; setStatus(kind, data);
   if (!M.dishes.some(d => d.tab === S.tab)){ const first = CONFIG.tabs.findIndex((t, i) => M.dishes.some(d => d.tab === i)); S.tab = Math.max(0, first); }

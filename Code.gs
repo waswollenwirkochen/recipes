@@ -33,6 +33,7 @@ function doPost(e) {
       case 'image.fetch': requireAdmin_(b.token); return json_(imageFetch_(b.url));
       case 'dish.add':    requireAdmin_(b.token); return json_(dishAdd_(b));
       case 'dishes.meta': requireAdmin_(b.token); return json_(dishesMeta_(b));
+      case 'dish.update': requireAdmin_(b.token); return json_(dishUpdate_(b));
       default:       return json_({ ok: false, error: 'Unbekannte Aktion' });
     }
   } catch (err) {
@@ -258,4 +259,56 @@ function dishesMeta_(b) {
     });
   } finally { lock.releaseLock(); }
   return { ok: true, updated: updated, missing: missing, fields: META_FIELDS };
+}
+
+/* Bestehendes Gericht bearbeiten: nur die übergebenen Zellen werden geschrieben (Links und Formatierung anderer Zellen bleiben),
+   das Rezept im Reiter „Rezepte“ wird ersetzt oder neu angelegt. */
+function dishUpdate_(b) {
+  const oldName = String(b.name || '').trim();
+  if (!oldName) throw new Error('Name fehlt');
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(String(b.tab || ''));
+  if (!sh) throw new Error('Reiter „' + b.tab + '“ nicht gefunden');
+  const set = b.set && typeof b.set === 'object' ? b.set : {};
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  let changed = 0, newName = oldName;
+  try {
+    let headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    const metaLower = META_COLS.map(function (c) { return c.toLowerCase(); });
+    if (Object.keys(set).some(function (k) { return headers.indexOf(k) < 0 && metaLower.indexOf(k) >= 0; })) headers = ensureCols_(sh, META_COLS);
+    const iName = headers.indexOf('gericht'); if (iName < 0) throw new Error('Spalte „Gericht“ fehlt');
+    const last = sh.getLastRow();
+    const names = last > 1 ? sh.getRange(2, iName + 1, last - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }) : [];
+    const idx = names.indexOf(oldName.toLowerCase());
+    if (idx < 0) throw new Error('„' + oldName + '“ wurde im Reiter nicht gefunden – wurde es in der Tabelle umbenannt?');
+    const row = idx + 2;
+    if (set.gericht != null) {
+      newName = String(set.gericht).trim().slice(0, 150);
+      if (!newName) throw new Error('Name fehlt');
+      if (newName.toLowerCase() !== oldName.toLowerCase() && names.indexOf(newName.toLowerCase()) >= 0) throw new Error('„' + newName + '“ gibt es in diesem Reiter schon');
+      set.gericht = newName;
+    }
+    Object.keys(set).forEach(function (k) {
+      const c = headers.indexOf(k); if (c < 0 || k === 'bild') return;
+      const cell = sh.getRange(row, c + 1), v = cell_(String(set[k] == null ? '' : set[k]).slice(0, 45000));
+      if (String(cell.getValue()) !== v) { cell.setValue(v); changed++; }
+    });
+    // Rezept im Reiter „Rezepte“
+    const ref = b.recipeRef || null, text = b.recipe == null ? null : String(b.recipe).slice(0, 45000);
+    const rs = ss.getSheetByName(RECIPE_TAB);
+    if (rs && (text || (ref && newName !== oldName))) {
+      let rr = 0;
+      if (ref && ref.name) {
+        const want = String(ref.name).trim().toLowerCase(), rlast = rs.getLastRow();
+        if (ref.row && ref.row <= rlast && String(rs.getRange(ref.row, 1).getValue()).trim().toLowerCase() === want) rr = ref.row;
+        else if (rlast > 1) { const rn = rs.getRange(2, 1, rlast - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }); const j = rn.indexOf(want); if (j >= 0) rr = j + 2; }
+        if (!rr && text) throw new Error('Die Rezeptzeile „' + ref.name + '“ wurde nicht gefunden – bitte Seite neu laden.');
+      }
+      if (rr) {
+        if (text) { const c = rs.getRange(rr, 2); if (String(c.getValue()) !== text) { c.setValue(cell_(text)); changed++; } }
+        if (newName !== oldName && String(rs.getRange(rr, 1).getValue()).trim().toLowerCase() === oldName.toLowerCase()) { rs.getRange(rr, 1).setValue(cell_(newName)); changed++; }
+      } else if (text) { rs.appendRow([cell_(newName), cell_(text)]); changed++; }
+    } else if (text && !rs) throw new Error('Reiter „' + RECIPE_TAB + '“ nicht gefunden');
+  } finally { lock.releaseLock(); }
+  return { ok: true, changed: changed, name: newName };
 }
