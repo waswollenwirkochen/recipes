@@ -348,6 +348,23 @@ dialog[open]{display:flex;flex-direction:column}
 .yrow span.n{color:var(--muted)}
 .yrow span.cur{outline:2px solid var(--ink);outline-offset:1px}
 .fx-src{color:var(--muted);font-size:.8rem;margin-top:18px}
+/* Gericht hinzufügen */
+.addrow{margin-top:10px}
+#ngDlg{width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+#ngDlg .dlg-body{grid-template-columns:minmax(0,1fr)}
+#ngDlg textarea{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:var(--r);padding:10px 12px;font:400 15px/1.45 var(--body);color:inherit;resize:vertical}
+#ngIn{min-height:150px}
+#ngRecipe{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.ng-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.ng-grid{grid-template-columns:1fr 1fr}}
+.ng-grid label,.ng-full{display:grid;gap:5px;font-weight:600;font-size:.92rem;min-width:0}
+.ng-full{grid-column:1/-1}
+.ng-grid input,.ng-grid select{width:100%;min-width:0;border:2px solid var(--line);background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:16px;font-weight:400;color:inherit}
+.ng-diet{display:flex;gap:14px;flex-wrap:wrap;font-weight:400}
+.ng-diet label{display:inline-flex;gap:6px;align-items:center;font-weight:500}
+.ng-img{display:flex;gap:12px;align-items:center}
+.ng-img img{width:120px;height:90px;object-fit:cover;border-radius:10px;background:var(--line)}
+.ng-note{background:var(--surface);border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:.9rem}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:100;max-width:90vw;text-align:center}
 .foot{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:.88rem}
 .foot p{margin:0 0 4px}
@@ -381,6 +398,7 @@ dialog[open]{display:flex;flex-direction:column}
       <input id="q" type="search" placeholder="Gericht, Zutat oder Küche suchen" autocomplete="off" aria-label="Suche">
     </label>
   </div>
+  <div class="addrow"><button class="btn small" id="addDish" type="button" hidden>＋ Gericht hinzufügen</button></div>
 </header>
 
 <main class="wrap">
@@ -455,6 +473,10 @@ dialog[open]{display:flex;flex-direction:column}
 <dialog id="xfer" aria-labelledby="xfTitle">
   <form method="dialog" class="pk-head"><h3 id="xfTitle">Liste übertragen</h3><button class="xbtn" value="close" aria-label="Schließen">×</button></form>
   <div class="dlg-body" id="xfBody"></div>
+</dialog>
+<dialog id="ngDlg" aria-labelledby="ngTitle">
+  <form method="dialog" class="pk-head"><h3 id="ngTitle">Gericht hinzufügen</h3><button class="xbtn" value="close" aria-label="Schließen">×</button></form>
+  <div class="dlg-body" id="ngBody"></div>
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -1201,6 +1223,7 @@ async function gs(action, extra = {}){
 function refreshAdminUI(){
   $('#adminBtn').textContent = isAdmin() ? 'Admin angemeldet · Abmelden' : 'Admin';
   $('#adminLink').hidden = !(isAdmin() && CONFIG.guestEndpoint);
+  $('#addDish').hidden = !(isAdmin() && CONFIG.guestEndpoint);
   const b = $('#abadge'); b.hidden = !pending.length; b.textContent = pending.length;
 }
 async function loadPending(){
@@ -1638,6 +1661,236 @@ function openFoodSheet(f){
   if (swap) $('.sheet', el).classList.add('swap');
   document.title = f.n + ' – Nährwerte';
 }
+
+
+/* ============ Gericht hinzufügen ============ */
+const NG = { step: 1, input: '', data: null, msg: '' };
+const FRAC = { '½': .5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': .25, '¾': .75, '⅛': .125, '⅕': .2 };
+const NG_UNITS = [
+  [/^(g|gr|gramm|grams?)$/i, 'grams', 1], [/^(kg|kilo|kilogramm|kilograms?)$/i, 'kilograms', 1], [/^(ml|milliliter|millilitre|milliliters?|millilitres?)$/i, 'milliliters', 1],
+  [/^(l|liter|litre|liters?|litres?)$/i, 'liters', 1], [/^cl$/i, 'milliliters', 10], [/^dl$/i, 'milliliters', 100],
+  [/^(el|essl[oö]ffel|tbsp|tbs|tablespoons?|tbsps?)$/i, 'tablespoons', 1], [/^(tl|teel[oö]ffel|tsp|teaspoons?|tsps?)$/i, 'teaspoons', 1],
+  [/^(prisen?|pinch(es)?)$/i, 'pinch', 1], [/^(cups?|tassen?)$/i, 'cups', 1], [/^(oz|ounces?|unzen?)$/i, 'grams', 28.35], [/^(lbs?|pounds?)$/i, 'grams', 453.6],
+  [/^(stk|st[uü]ck|stueck|pieces?|pcs?)$/i, '', 1]
+];
+const fmtQ = v => String(Math.round(v * 100) / 100);
+function htmlText(s){ const d = document.createElement('div'); d.innerHTML = String(s == null ? '' : s); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+function parseQty(s){
+  let m, v = null, rest = s, to = null;
+  const num = x => x in FRAC ? FRAC[x] : parseFloat(String(x).replace(',', '.'));
+  if ((m = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*(.*)$/))){ v = +m[1] + m[2] / m[3]; rest = m[4]; }
+  else if ((m = s.match(/^(\d+)\s*\/\s*(\d+)\s*(.*)$/))){ v = m[1] / m[2]; rest = m[3]; }
+  else if ((m = s.match(/^(\d+(?:[.,]\d+)?)\s*([½⅓⅔¼¾⅛⅕])?\s*(?:[-–]|bis)\s*(\d+(?:[.,]\d+)?)\s*(.*)$/))){ v = num(m[1]) + (m[2] ? FRAC[m[2]] : 0); to = num(m[3]); rest = m[4]; }
+  else if ((m = s.match(/^(\d+(?:[.,]\d+)?)\s*([½⅓⅔¼¾⅛⅕])?\s*(.*)$/))){ v = num(m[1]) + (m[2] ? FRAC[m[2]] : 0); rest = m[3]; }
+  else if ((m = s.match(/^([½⅓⅔¼¾⅛⅕])\s*(.*)$/))){ v = FRAC[m[1]]; rest = m[2]; }
+  return v == null || isNaN(v) ? null : { v, to, rest };
+}
+function cleanLine(l){ return String(l).replace(/\*\*|__|`/g, '').replace(/^#+\s*/, '').replace(/^\s*(?:[•●▪◦▢☐✓✔·*\-–]|\[\s?\])\s*/, '').replace(/\s+/g, ' ').trim(); }
+function normIng(line){
+  let s = cleanLine(htmlText(line)); if (!s || /:$/.test(s) || /^[-–—_=*.]+$/.test(s)) return null;
+  let opt = ''; if (/^optional:?\s+/i.test(s)){ s = s.replace(/^optional:?\s+/i, ''); opt = ' (optional)'; }
+  const q = parseQty(s); if (!q) return { q: '', u: '', n: s + opt };
+  let rest = q.rest.trim(), unit = '', mult = 1;
+  const m = rest.match(/^([A-Za-zÄÖÜäöüß]+)\.?(?:\s+|$)(.*)$/);
+  if (m){ const u = NG_UNITS.find(([re]) => re.test(m[1])); if (u){ unit = u[1]; mult = u[2]; rest = m[2]; } }
+  const conv = x => { let v = x * mult; if (mult > 1) v = v >= 10 ? Math.round(v / 5) * 5 : Math.round(v); return v; };
+  return { q: fmtQ(conv(q.v)), u: unit, n: rest + (q.to ? ` (bis ${fmtQ(conv(q.to))})` : '') + opt };
+}
+const ingLine = i => '• ' + [i.q, i.u, i.n].filter(Boolean).join(' ');
+function isoMin(t){ const m = String(t || '').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
+function findLdRecipe(o){
+  if (!o) return null;
+  if (Array.isArray(o)){ for (const x of o){ const r = findLdRecipe(x); if (r) return r; } return null; }
+  if (typeof o === 'object'){ const t = o['@type']; if (t === 'Recipe' || (Array.isArray(t) && t.includes('Recipe'))) return o; if (o['@graph']) return findLdRecipe(o['@graph']); if (o.mainEntity) return findLdRecipe(o.mainEntity); }
+  return null;
+}
+function flatSteps(x, pre){
+  if (!x) return [];
+  if (typeof x === 'string') return htmlText(x).split(/\n+|(?<=\.)\s{2,}/).map(s => s.trim()).filter(Boolean).map(s => (pre ? pre + ': ' : '') + s);
+  if (Array.isArray(x)) return x.flatMap(y => flatSteps(y, pre));
+  if (x['@type'] === 'HowToSection' || x.itemListElement) return flatSteps(x.itemListElement, htmlText(x.name || '') || pre);
+  return flatSteps(x.text || x.name || '', pre);
+}
+const first = x => Array.isArray(x) ? x[0] : x;
+function fromLd(r, page){
+  const img = first(r.image); const yieldTxt = htmlText(first(r.recipeYield) || '');
+  return {
+    name: htmlText(r.name || page.title || ''), desc: htmlText(r.description || ''),
+    ings: (r.recipeIngredient || r.ingredients || []).map(normIng).filter(Boolean),
+    steps: flatSteps(r.recipeInstructions).map(s => s.replace(/^\d+[.)]\s*/, '')),
+    notes: [], portions: (yieldTxt.match(/\d+/) || [''])[0],
+    minutes: isoMin(r.totalTime) || (isoMin(r.prepTime) + isoMin(r.cookTime)) || '',
+    image: typeof img === 'string' ? img : img && (img.url || img.contentUrl) || page.image || '',
+    cuisine: htmlText([].concat(r.recipeCuisine || []).join(', ')), category: htmlText([].concat(r.recipeCategory || []).join(', ')),
+    keywords: htmlText([].concat(r.keywords || []).join(', '))
+  };
+}
+const RE_ING = /^(zutaten|ingredients?|du brauchst|einkaufsliste|f[uü]r den teig|f[uü]r die)\b/i;
+const RE_STEP = /^(zubereitung|anleitung|instructions?|directions?|method|steps|so geht'?s|schritte|preparation|arbeitsschritte)\b/i;
+const RE_NOTE = /^(tipps?|notes?|hinweise?|notizen|servieren|serving|variationen?)\b/i;
+function fromText(text, page){
+  const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let name = page && page.title || '', desc = '', ings = [], steps = [], notes = [], mode = '', portions = '';
+  const looksIng = l => { const c = cleanLine(l); return c.length < 90 && (!!parseQty(c) || /^\s*[•●▪◦▢☐*\-–]/.test(l)) && !/^(schritt|step)\s*\d/i.test(c); };
+  const hasHeads = lines.some(l => RE_ING.test(cleanLine(l))) && lines.some(l => RE_STEP.test(cleanLine(l)));
+  lines.forEach((raw, i) => {
+    if (/^\s*[-–—_=*]{3,}\s*$/.test(raw)) return;
+    const l = cleanLine(raw); if (!l) return;
+    if (mode === 's' && /^\s*\*\*.*\*\*\s*$/.test(raw) && l.length < 60) return;   // fette Zwischenüberschrift
+    const pm = l.match(/(?:f[uü]r|serves|portionen?|servings?)\D{0,12}(\d+)\s*(?:personen|portionen|people|servings)?/i); if (pm && l.length < 60 && !portions){ portions = pm[1]; }
+    if (/^-{3,}$/.test(l)) return;
+    if (RE_ING.test(l) && l.length < 60){ mode = 'i'; return; }
+    if (RE_STEP.test(l) && l.length < 60){ mode = 's'; return; }
+    if (RE_NOTE.test(l) && l.length < 40){ mode = 'n'; return; }
+    if (!mode){
+      if (!name && i === 0 && l.length < 90){ name = l; return; }
+      if (!hasHeads && looksIng(raw)){ mode = 'i'; }
+      else if (!hasHeads && l.length > 90){ mode = 's'; }
+      else { if (!desc && l.length < 300 && !(name && norm(l).includes(norm(name)))) desc = l; return; }
+    }
+    if (mode === 'i'){ if (!hasHeads && !looksIng(raw) && l.length > 60){ mode = 's'; } else { const g = normIng(l); if (g) ings.push(g); return; } }
+    if (mode === 's'){ if ((/:$/.test(l) && l.length < 50) || l.length < 15) return; steps.push(l.replace(/^(?:schritt|step)?\s*\d+[.):]?\s*/i, '')); return; }
+    if (mode === 'n') notes.push(l);
+  });
+  return { name: cleanLine(name), desc, ings, steps, notes, portions, minutes: '', image: page && page.image || '', cuisine: '', category: '', keywords: '' };
+}
+const EN_WORDS = /\b(the|and|with|until|minutes|cup|cups|tablespoons?|teaspoons?|chopped|add|stir|heat|bake|into|large|cloves?)\b/gi;
+const DE_WORDS = /\b(und|mit|bis|minuten|hinzufügen|geben|in die|den|der|die|das|esslöffel|teelöffel|zwiebel)\b/gi;
+function isEnglish(d){ const t = [d.name, ...d.ings.map(i => i.n), ...d.steps].join(' '); return (t.match(EN_WORDS) || []).length > (t.match(DE_WORDS) || []).length * 1.5 + 2; }
+const KW_FISH = /lachs|fisch|thunfisch|garnele|shrimp|prawn|kabeljau|sardell|forelle|makrele|hering|muschel|calamar|tintenfisch|krabbe|scampi|dorade|salmon|tuna|\bcod\b|anchov|mussel/;
+const KW_MEAT = /hahnchen|huhn|hack|rind|schwein|speck|bacon|schinken|wurst|salami|chorizo|\blamm|pute|ente\b|steak|gulasch|chicken|beef|pork|turkey|\bham\b|sausage|lamb|duck/;
+const CUISINE_EN = { italian: 'italienisch', mexican: 'mexikanisch', 'tex-mex': 'texmex', indian: 'indisch', japanese: 'japanisch', chinese: 'chinesisch', thai: 'thailändisch', korean: 'koreanisch', greek: 'griechisch', french: 'französisch', american: 'amerikanisch', spanish: 'spanisch', 'middle eastern': 'orientalisch', lebanese: 'orientalisch', turkish: 'orientalisch', vietnamese: 'vietnamesisch', german: 'deutsch', british: 'britisch', mediterranean: 'mediterran' };
+function guess(d){
+  const all = norm([d.name, d.category, d.keywords].join(' ')), ingT = norm(d.ings.map(i => i.n).join(' ')), tabs = CONFIG.tabs.map(t => t.name);
+  const has = n => tabs.includes(n);
+  let tab = 'Hauptgerichte';
+  if (/fruhstuck|breakfast|porridge|overnight|granola|musli|pancake|pfannkuchen|french toast|shakshuka|omelett|ruhrei|scrambled/.test(all)) tab = 'Frühstück';
+  else if (/kuchen|cake|dessert|cookie|keks|brownie|torte|muffin|pudding|tiramisu|mousse|crumble|tarte|cheesecake|\bpie\b|ice cream|\beis\b|plätzchen|platzchen/.test(all)) tab = 'Desserts';
+  else if (/\bdip\b|hummus|aufstrich|spread|salsa|guacamole|snack/.test(all)) tab = 'Dips, Snacks & Spreads';
+  else if (/sauce|sosse|dressing|pesto|topping|vinaigrette|chutney|mayo/.test(all)) tab = 'Dressings & Saucen';
+  else if (has('Brot') && /\bbrot\b|bread|brotchen|focaccia|baguette|bagel|naan|ciabatta|sauerteig|sourdough/.test(all)) tab = 'Brot';
+  if (!has(tab)) tab = 'Hauptgerichte';
+  const diet = KW_FISH.test(ingT + ' ' + all) ? ['Fisch'] : KW_MEAT.test(ingT + ' ' + all) ? ['Fleisch'] : ['veggie'];
+  let k = '';
+  const c = norm(d.cuisine); for (const [en, de] of Object.entries(CUISINE_EN)) if (c.includes(norm(en)) || c.includes(norm(de))) { k = de; break; }
+  if (!k){
+    const t = ingT + ' ' + all;
+    k = /gochujang|kimchi|gochugaru/.test(t) ? 'koreanisch' : /miso|mirin|dashi|nori|teriyaki|ramen|sushi/.test(t) ? 'japanisch' : /garam masala|curry|dal\b|paneer|kurkuma|masala/.test(t) ? 'indisch'
+      : /tortilla|jalapeno|taco|burrito|enchilada|chipotle/.test(t) ? 'mexikanisch' : /fischsauce|zitronengras|thai/.test(t) ? 'thailändisch' : /tahin|harissa|sumach|za atar|zaatar|bulgur/.test(t) ? 'orientalisch'
+      : (t.match(/parmesan|pasta|risotto|mozzarella|pesto|gnocchi|basilikum|spaghetti|penne|lasagne|ricotta|oregano/g) || []).length >= 2 ? 'italienisch' : /sojasauce|sesamol|sichuan|wok/.test(t) ? 'chinesisch' : '';
+  }
+  // an vorhandene Schreibweise anpassen
+  const known = [...new Set(M.dishes.map(x => x.kitchenKey).filter(Boolean))];
+  const kk = known.find(x => norm(x) === norm(k)) || k;
+  return { tab, diet, kueche: kk, suess: tab === 'Desserts' ? 'süß' : 'herzhaft' };
+}
+function recipeText(d, src){
+  const out = [d.name]; if (d.desc && d.desc.length <= 240) out.push(d.desc);
+  out.push('', 'INGREDIENTS', ...d.ings.map(ingLine), '', 'STEPS', ...d.steps.map((s, i) => (i + 1) + '. ' + s));
+  const notes = [...(d.portions ? ['Für ' + d.portions + ' Portionen.'] : []), ...d.notes, ...(src ? ['Quelle: ' + src] : [])];
+  if (notes.length) out.push('', 'NOTES', ...notes);
+  return out.join('\n');
+}
+function ngRender(){
+  const b = $('#ngBody');
+  if (NG.step === 1){
+    b.innerHTML = `<p>Einen Link zu einer Rezeptseite oder den kompletten Rezepttext einfügen. Die Seite liest Zutaten, Schritte, Zeit und Bild aus und bringt alles in euer Format. Danach lässt sich alles prüfen und anpassen.</p>
+      <textarea id="ngIn" placeholder="https://… oder Rezepttext mit Zutaten und Zubereitung">${esc(NG.input)}</textarea>
+      <div class="msg${NG.err ? ' err' : ''}" id="ngMsg" role="status">${esc(NG.msg)}</div>
+      <div class="dlg-actions"><button class="btn primary" id="ngRead" type="button">Auslesen</button></div>`;
+    return;
+  }
+  const d = NG.data, g = NG.form;
+  const kitchens = [...new Set(M.dishes.map(x => x.kitchenKey).filter(Boolean))].sort(), tags = [...new Set(M.dishes.flatMap(x => x.tags))].filter(t => !/^(süß|herzhaft)$/i.test(t)).sort();
+  b.innerHTML = `${NG.note ? `<div class="ng-note">${esc(NG.note)}</div>` : ''}
+    <div class="ng-grid">
+      <label class="ng-full">Name<input id="ngName" type="text" value="${esc(g.name)}"></label>
+      <label>Reiter<select id="ngTab">${CONFIG.tabs.map(t => `<option${t.name === g.tab ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <div class="ng-full" style="grid-column:auto"><span>Ernährung</span><div class="ng-diet">${[['veggie', 'Veggie'], ['Fleisch', 'Fleisch'], ['Fisch', 'Fisch']].map(([v, l]) => `<label><input type="checkbox" data-diet="${v}"${g.diet.includes(v) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
+      <label>Küche<input id="ngK" type="text" list="ngKList" value="${esc(g.kueche)}"><datalist id="ngKList">${kitchens.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
+      <label>Tags (mit Komma)<input id="ngTags" type="text" list="ngTList" value="${esc(g.tags)}"><datalist id="ngTList">${tags.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
+      <label>Süß/herzhaft<select id="ngSweet">${['herzhaft', 'süß', 'beides', ''].map(x => `<option value="${x}"${x === g.suess ? ' selected' : ''}>${x || '–'}</option>`).join('')}</select></label>
+      <label>Dauer (Minuten)<input id="ngDur" type="text" inputmode="numeric" value="${esc(g.dauer)}"></label>
+      <label class="ng-full">Hinweise<input id="ngHint" type="text" value="${esc(g.hinweise)}"></label>
+      <label class="ng-full">Rezept (euer Format, frei bearbeitbar)<textarea id="ngRecipe">${esc(g.recipe)}</textarea></label>
+      ${d.image ? `<div class="ng-full ng-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ngImg"${g.img ? ' checked' : ''}> Bild als Hauptbild übernehmen (wird zugeschnitten)</label></div>` : ''}
+    </div>
+    <div class="msg${NG.err ? ' err' : ''}" id="ngMsg" role="status">${esc(NG.msg)}</div>
+    <div class="dlg-actions"><button class="btn" id="ngBack" type="button">Zurück</button><button class="btn primary" id="ngSave" type="button">In die Tabelle eintragen</button></div>`;
+}
+function ngSetMsg(t, err){ NG.msg = t; NG.err = !!err; const m = $('#ngMsg'); if (m){ m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); } }
+async function ngRead(){
+  const raw = $('#ngIn').value.trim(); NG.input = raw; if (!raw) return;
+  $('#ngRead').disabled = true;
+  try {
+    let d, src = '';
+    if (/^https?:\/\/\S+$/i.test(raw)){
+      src = raw; ngSetMsg('Seite wird abgerufen …');
+      const page = await gs('page.fetch', { url: raw });
+      let r = null; for (const t of page.ld || []){ try { r = findLdRecipe(JSON.parse(t)); } catch(e){ try { r = findLdRecipe(JSON.parse(t.replace(/[\u0000-\u001f]+/g, ' '))); } catch(_){} } if (r) break; }
+      d = r ? fromLd(r, page) : fromText(page.text, page);
+      NG.note = r ? 'Strukturierte Rezeptdaten der Seite gefunden.' : 'Die Seite hat keine strukturierten Rezeptdaten; Zutaten und Schritte wurden aus dem Text geschätzt. Bitte genau prüfen.';
+    } else { d = fromText(raw, null); NG.note = ''; }
+    if (!d.ings.length && !d.steps.length) throw new Error('Keine Zutaten oder Schritte erkannt. Tipp: Rezepttext mit den Überschriften „Zutaten“ und „Zubereitung“ einfügen.');
+    if (isEnglish(d)){
+      ngSetMsg('Wird ins Deutsche übersetzt …');
+      try {
+        const texts = [d.name, d.desc, ...d.ings.map(i => i.n), ...d.steps, ...d.notes];
+        const tr = (await gs('translate', { texts, from: 'en', to: 'de' })).texts; let k = 0;
+        d.name = tr[k++]; d.desc = tr[k++]; d.ings.forEach(i => i.n = tr[k++]); d.steps = d.steps.map(() => tr[k++]); d.notes = d.notes.map(() => tr[k++]);
+        NG.note = (NG.note ? NG.note + ' ' : '') + 'Automatisch aus dem Englischen übersetzt, bitte kurz gegenlesen.';
+      } catch(e){ NG.note = (NG.note ? NG.note + ' ' : '') + 'Übersetzung nicht möglich, Text bleibt englisch.'; }
+    }
+    const gu = guess(d);
+    NG.data = d;
+    NG.form = { name: d.name, ...gu, tags: '', dauer: d.minutes ? String(d.minutes) : '', hinweise: '', recipe: recipeText(d, src), img: !!d.image };
+    NG.step = 2; NG.msg = ''; NG.err = false; ngRender();
+    $('#ngBody').scrollTop = 0;
+  } catch(e){
+    ngSetMsg(e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich. Bitte unten auf der Seite als Admin anmelden.' : /Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und neu bereitstellen.' : 'Fehlgeschlagen: ' + (e.message || e), true);
+    const btn = $('#ngRead'); if (btn) btn.disabled = false;
+  }
+}
+async function ngSaveImage(name, url){
+  const r = await gs('image.fetch', { url });
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Bild unlesbar')); i.src = 'data:' + r.mime + ';base64,' + r.image; });
+  const W = 1200, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = W / s, h = H / s;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .86)), b64 = await blobB64(blob), slug = fileSlug(name), path = CONFIG.imageDir + slug + '.jpg';
+  const ex = await ghGet(path); await ghPut(path, b64, 'Bild: ' + name, ex && ex.sha);
+  const ts = Date.now(); await updateManifest(m => { m.v[slug] = ts; }); localPrev[slug] = URL.createObjectURL(blob);
+}
+async function ngSave(){
+  const name = $('#ngName').value.trim(); if (!name){ ngSetMsg('Bitte einen Namen eintragen.', true); return; }
+  const tab = $('#ngTab').value, diet = $$('[data-diet]:checked').map(x => x.dataset.diet);
+  if (M.dishes.some(x => norm(x.name) === norm(name))){ ngSetMsg('Ein Gericht mit diesem Namen gibt es schon.', true); return; }
+  let recipe = $('#ngRecipe').value.trim();
+  const firstLine = recipe.split('\n')[0]; if (firstLine && firstLine !== name && NG.form && firstLine === NG.form.name) recipe = name + recipe.slice(firstLine.length);
+  $('#ngSave').disabled = true; ngSetMsg('Wird eingetragen …');
+  try {
+    await gs('dish.add', { tab, name, diet, kueche: $('#ngK').value.trim(), tags: $('#ngTags').value.trim(), suess: $('#ngSweet').value, dauer: $('#ngDur').value.trim(), hinweise: $('#ngHint').value.trim(), recipe });
+    let imgNote = '';
+    if ($('#ngImg') && $('#ngImg').checked && NG.data.image){
+      ngSetMsg('Bild wird gespeichert …');
+      try { await ngSaveImage(name, NG.data.image); } catch(e){ imgNote = ' Das Bild konnte nicht übernommen werden.'; }
+    }
+    $('#ngDlg').close(); NG.step = 1; NG.input = ''; NG.data = null;
+    toast(`„${name}“ steht jetzt in der Tabelle. Auf der Seite erscheint es in wenigen Minuten.${imgNote}`);
+    [4000, 60000, 180000].forEach(t => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), t));
+  } catch(e){
+    $('#ngSave').disabled = false;
+    ngSetMsg(/gibt es in diesem Reiter schon/.test(e.message) ? e.message : /Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und neu bereitstellen.' : 'Fehlgeschlagen: ' + (e.message || e), true);
+  }
+}
+$('#addDish').addEventListener('click', () => { if (NG.step !== 2) { NG.step = 1; NG.msg = ''; } ngRender(); $('#ngDlg').showModal(); });
+$('#ngBody').addEventListener('click', e => {
+  if (e.target.closest('#ngRead')) ngRead();
+  else if (e.target.closest('#ngBack')){ NG.step = 1; NG.msg = ''; ngRender(); }
+  else if (e.target.closest('#ngSave')) ngSave();
+});
+$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngHint: 'hinweise', ngRecipe: 'recipe' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
+$('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
 
 /* ============ Navigation ============ */
 function showView(v){

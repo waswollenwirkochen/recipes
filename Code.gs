@@ -1,5 +1,5 @@
 /**
- * Gerichte-Roster: Annahmestelle für Gästefotos (Google Apps Script)
+ * Gerichte-Roster: Gästefotos und „Gericht hinzufügen“ (Google Apps Script)
  *
  * Gäste schicken ein Foto, es landet in einem Drive-Ordner und wartet dort auf die Freigabe.
  * Der Admin bekommt eine E-Mail, prüft das Foto auf der Website und gibt es frei oder lehnt es ab.
@@ -10,6 +10,8 @@
 // ===== EINSTELLUNGEN =====
 const REPO = 'waswollenwirkochen/recipes';
 const SITE_URL = 'https://waswollenwirkochen.github.io/recipes/';
+const SHEET_ID = '15l-JhmsniWkD1ngXnCeOTXcI4LwuaZ-xsvg_b8Rqlj0';   // Google-Tabelle des Rosters (für „Gericht hinzufügen“)
+const RECIPE_TAB = 'Rezepte';
 // =========================
 
 const FOLDER_NAME = 'Gerichte-Roster Einreichungen';
@@ -26,6 +28,10 @@ function doPost(e) {
       case 'list':   requireAdmin_(b.token); return json_(list_());
       case 'get':    requireAdmin_(b.token); return json_(get_(b.id));
       case 'done':   requireAdmin_(b.token); return json_(trash_(b.id));
+      case 'page.fetch':  requireAdmin_(b.token); return json_(pageFetch_(b.url));
+      case 'translate':   requireAdmin_(b.token); return json_(translate_(b));
+      case 'image.fetch': requireAdmin_(b.token); return json_(imageFetch_(b.url));
+      case 'dish.add':    requireAdmin_(b.token); return json_(dishAdd_(b));
       default:       return json_({ ok: false, error: 'Unbekannte Aktion' });
     }
   } catch (err) {
@@ -50,7 +56,8 @@ function submit_(b) {
   const dish = String(b.dish || '').trim().slice(0, 120);
   const bytes = Utilities.base64Decode(String(b.image || ''));
   if (bytes.length < 1000 || bytes.length > MAX_IMAGE_BYTES) throw new Error('Foto zu groß oder leer');
-  if (!(bytes[0] === 0xFF && bytes[1] === 0xD8)) throw new Error('Nur JPEG erlaubt');   // Bild kommt von der Website schon als JPEG
+  // Apps Script liefert vorzeichenbehaftete Bytes, daher mit & 0xFF vergleichen. Die Website wandelt jedes Foto vorher in JPEG um.
+  if (!((bytes[0] & 0xFF) === 0xFF && (bytes[1] & 0xFF) === 0xD8)) throw new Error('Nur JPEG erlaubt');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -114,5 +121,88 @@ function get_(id) {
 
 function trash_(id) {
   inFolder_(id).setTrashed(true);
+  return { ok: true };
+}
+
+
+
+/* ===================== Gericht hinzufügen (nur Admin) ===================== */
+function decode_(t) {
+  return t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(+n); }).replace(/&#x([0-9a-f]+);/gi, function (m, n) { return String.fromCharCode(parseInt(n, 16)); });
+}
+/* Seite abrufen: liefert strukturierte Rezeptdaten (JSON-LD), Titel, Bild und den sichtbaren Text */
+function pageFetch_(url) {
+  url = String(url || '').trim();
+  if (!/^https?:\/\//i.test(url)) throw new Error('Ungültige Adresse');
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Gerichte-Roster)', 'Accept-Language': 'de,en;q=0.8' } });
+  const code = res.getResponseCode();
+  if (code >= 400) throw new Error('Seite nicht erreichbar (' + code + ')');
+  const html = res.getContentText();
+  const ld = []; const re = /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi; let m;
+  while ((m = re.exec(html)) && ld.length < 20) ld.push(m[1].trim().slice(0, 300000));
+  const meta = function (n) {
+    const a = new RegExp('<meta[^>]+(?:property|name)=["\']' + n + '["\'][^>]*content=["\']([^"\']*)', 'i').exec(html)
+      || new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + n + '["\']', 'i').exec(html);
+    return a ? decode_(a[1]) : '';
+  };
+  const title = meta('og:title') || decode_(((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '').trim());
+  let text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<(br|\/p|\/li|\/h\d|\/div|\/tr|li|h\d)[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ');
+  text = decode_(text).split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(String).join('\n').slice(0, 60000);
+  const lang = ((/<html[^>]*\blang=["']([a-zA-Z-]+)/i.exec(html) || [])[1] || '').toLowerCase();
+  return { ok: true, ld: ld, title: title, image: meta('og:image'), lang: lang, text: text };
+}
+/* Übersetzen mit Google Übersetzer (kostenlos im Apps-Script-Kontingent) */
+function translate_(b) {
+  const texts = (Array.isArray(b.texts) ? b.texts : []).slice(0, 150);
+  const from = String(b.from || ''), to = String(b.to || 'de');
+  return { ok: true, texts: texts.map(function (t) { t = String(t || ''); return t.trim() ? LanguageApp.translate(t.slice(0, 4500), from, to) : t; }) };
+}
+function imageFetch_(url) {
+  url = String(url || '').trim();
+  if (!/^https?:\/\//i.test(url)) throw new Error('Ungültige Bildadresse');
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Gerichte-Roster)' } });
+  if (res.getResponseCode() >= 400) throw new Error('Bild nicht erreichbar');
+  const blob = res.getBlob(), bytes = blob.getBytes();
+  if (bytes.length > 8000000) throw new Error('Bild zu groß');
+  return { ok: true, mime: blob.getContentType() || 'image/jpeg', image: Utilities.base64Encode(bytes) };
+}
+function cell_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+/* Gericht in den passenden Reiter und das Rezept in den Reiter „Rezepte“ schreiben */
+function dishAdd_(b) {
+  const name = String(b.name || '').trim().slice(0, 150);
+  if (!name) throw new Error('Name fehlt');
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(String(b.tab || ''));
+  if (!sh) throw new Error('Reiter „' + b.tab + '“ nicht gefunden');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const last = sh.getLastRow();
+    const names = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }) : [];
+    if (names.indexOf(name.toLowerCase()) >= 0) throw new Error('„' + name + '“ gibt es in diesem Reiter schon');
+    const diet = (Array.isArray(b.diet) ? b.diet : []).map(String);
+    const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    const row = headers.map(function (k) {
+      if (k === 'gericht') return name;
+      if (k.indexOf('/') >= 0 && k.indexOf('veggie') >= 0) return diet.join('/');
+      if (k === 'veggie') return diet.indexOf('veggie') >= 0 ? 'x' : '';
+      if (k === 'fleisch') return diet.indexOf('Fleisch') >= 0 ? 'x' : '';
+      if (k === 'fisch') return diet.indexOf('Fisch') >= 0 ? 'x' : '';
+      if (k === 'küche' || k === 'kueche') return b.kueche || '';
+      if (k === 'tags') return b.tags || '';
+      if (k.indexOf('süß') >= 0 || k.indexOf('herzhaft') >= 0) return b.suess || '';
+      if (k === 'hinweise') return b.hinweise || '';
+      if (k === 'variationen') return b.variationen || '';
+      if (k === 'dauer') return b.dauer || '';
+      return '';
+    }).map(cell_);
+    sh.appendRow(row);
+    if (b.recipe) {
+      const rs = ss.getSheetByName(RECIPE_TAB);
+      if (!rs) throw new Error('Reiter „' + RECIPE_TAB + '“ nicht gefunden');
+      rs.appendRow([cell_(name), cell_(String(b.recipe).slice(0, 45000))]);
+    }
+  } finally { lock.releaseLock(); }
   return { ok: true };
 }
