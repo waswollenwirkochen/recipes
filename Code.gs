@@ -32,6 +32,7 @@ function doPost(e) {
       case 'translate':   requireAdmin_(b.token); return json_(translate_(b));
       case 'image.fetch': requireAdmin_(b.token); return json_(imageFetch_(b.url));
       case 'dish.add':    requireAdmin_(b.token); return json_(dishAdd_(b));
+      case 'dishes.meta': requireAdmin_(b.token); return json_(dishesMeta_(b));
       default:       return json_({ ok: false, error: 'Unbekannte Aktion' });
     }
   } catch (err) {
@@ -178,6 +179,7 @@ function dishAdd_(b) {
   if (!sh) throw new Error('Reiter „' + b.tab + '“ nicht gefunden');
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
+    ensureCols_(sh, META_COLS);
     const last = sh.getLastRow();
     const names = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }) : [];
     if (names.indexOf(name.toLowerCase()) >= 0) throw new Error('„' + name + '“ gibt es in diesem Reiter schon');
@@ -195,6 +197,8 @@ function dishAdd_(b) {
       if (k === 'hinweise') return b.hinweise || '';
       if (k === 'variationen') return b.variationen || '';
       if (k === 'dauer') return b.dauer || '';
+      if (k === 'personen') return b.personen || '';
+      if (k === 'gruppe') return b.gruppe || '';
       return '';
     }).map(cell_);
     sh.appendRow(row);
@@ -205,4 +209,51 @@ function dishAdd_(b) {
     }
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+
+/* Zusatzspalten für Zeitaufwand, Personenzahl und Gruppen-Eignung */
+const META_COLS = ['Dauer', 'Personen', 'Gruppe'];
+function ensureCols_(sh, names) {
+  const n = sh.getLastColumn();
+  const headers = sh.getRange(1, 1, 1, n).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  let col = n;
+  names.forEach(function (name) {
+    if (headers.indexOf(name.toLowerCase()) < 0) { col++; sh.getRange(1, col).setValue(name); headers.push(name.toLowerCase()); }
+  });
+  return headers;
+}
+/* Dauer/Personen/Gruppe für viele Gerichte auf einmal eintragen; vorhandene Werte bleiben, außer overwrite ist gesetzt */
+function dishesMeta_(b) {
+  const items = Array.isArray(b.items) ? b.items : [];
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const byTab = {}; items.forEach(function (it) { (byTab[it.tab] = byTab[it.tab] || []).push(it); });
+  let updated = 0; const missing = [];
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    Object.keys(byTab).forEach(function (tab) {
+      const sh = ss.getSheetByName(tab);
+      if (!sh) { byTab[tab].forEach(function (it) { missing.push(tab + ': ' + it.name); }); return; }
+      const headers = ensureCols_(sh, META_COLS);
+      const last = sh.getLastRow(); if (last < 2) return;
+      // nur die drei Zusatzspalten lesen und schreiben, damit Links und Formatierungen in anderen Spalten unberührt bleiben
+      const iName = headers.indexOf('gericht');
+      const names = sh.getRange(1, iName + 1, last, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); });
+      const rowOf = {}; for (let r = 1; r < names.length; r++) { if (names[r] && !(names[r] in rowOf)) rowOf[names[r]] = r; }
+      const cols = {};
+      ['dauer', 'personen', 'gruppe'].forEach(function (f) { const c = headers.indexOf(f); cols[f] = { c: c, rng: sh.getRange(1, c + 1, last, 1) }; cols[f].vals = cols[f].rng.getValues(); cols[f].ch = false; });
+      byTab[tab].forEach(function (it) {
+        const r = rowOf[String(it.name || '').trim().toLowerCase()];
+        if (r == null) { missing.push(tab + ': ' + it.name); return; }
+        let ch = false;
+        ['dauer', 'personen', 'gruppe'].forEach(function (f) {
+          const v = it[f] == null ? '' : String(it[f]), col = cols[f];
+          if (v === '') return;
+          if (b.overwrite || String(col.vals[r][0]).trim() === '') { col.vals[r][0] = v; col.ch = true; ch = true; }
+        });
+        if (ch) updated++;
+      });
+      ['dauer', 'personen', 'gruppe'].forEach(function (f) { if (cols[f].ch) cols[f].rng.setValues(cols[f].vals); });
+    });
+  } finally { lock.releaseLock(); }
+  return { ok: true, updated: updated, missing: missing };
 }

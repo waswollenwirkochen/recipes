@@ -150,6 +150,8 @@ body.sheet-open{overflow:hidden}
 .intro{color:var(--muted);margin:-4px 0 14px;max-width:62ch}
 .scale{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .scale button{min-width:52px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer}
+.scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
+.meta{flex-wrap:wrap;row-gap:2px}.meta .mt{white-space:nowrap}
 .scale button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ing-list{list-style:none;margin:0;padding:0}
 .ing-list li{border-bottom:1px solid var(--line)}
@@ -206,6 +208,8 @@ details.ess ul{margin-top:4px;opacity:.85}
 .catsel:focus-within{outline:3px solid var(--focus)}
 .catsel:hover{background:var(--bg);color:var(--ink)}
 .addrow{display:flex;gap:8px;margin-top:12px;max-width:640px}
+.imp{margin-top:12px;max-width:640px;background:var(--surface);border:2px solid var(--ink);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px;font-size:.92rem}
+.imp .msg{margin:0;min-height:0}.imp .msg:empty{display:none}.imp .btn{justify-self:start}
 .addrow input{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:var(--r);padding:9px 14px}
 .nolist li{padding:8px 2px}
 .nolist a{font-weight:600}
@@ -399,6 +403,7 @@ dialog[open]{display:flex;flex-direction:column}
     </label>
   </div>
   <div class="addrow"><button class="btn small" id="addDish" type="button" hidden>＋ Gericht hinzufügen</button></div>
+  <div class="imp" id="imp" hidden></div>
 </header>
 
 <main class="wrap">
@@ -639,6 +644,28 @@ function emojiFor(d){
   return CONFIG.tabs[d.tab].emoji;
 }
 
+/* Zeitaufwand, Personen, Gruppen-Eignung */
+function parseMinutes(s){
+  s = String(s || '').trim().toLowerCase().replace(',', '.'); if (!s) return 0;
+  if (/nacht/.test(s)) return 480;
+  let m = 0, hit = false;
+  s.replace(/(\d+(?:\.\d+)?)\s*(tage?|d\b|std|stunden?|h\b|min|minuten)?/g, (_, n, u) => { hit = true; n = +n; m += !u || /^min/.test(u) ? n : /^(tag|d)/.test(u) ? n * 1440 : n * 60; });
+  return hit ? Math.round(m) : 0;
+}
+function fmtMin(m){
+  if (!m) return '';
+  if (m < 60) return m + ' Min';
+  if (m >= 1440) { const d = Math.round(m / 1440); return d === 1 ? '1 Tag' : d + ' Tage'; }
+  const h = Math.round(m / 30) / 2; return String(h).replace('.5', '½').replace(/^0½/, '½') + ' Std';
+}
+const isYes = s => /^(ja|j|x|1|yes|y|true|wahr|✓|✔)/i.test(String(s || '').trim());
+const TIME = [['bis 20 Min', 20], ['bis 45 Min', 45], ['bis 90 Min', 90], ['länger', 1e9]];
+function inTime(d, label){
+  if (!d.minutes) return false;
+  const i = TIME.findIndex(x => x[0] === label); if (i < 0) return true;
+  return label === 'länger' ? d.minutes > TIME[i - 1][1] : d.minutes <= TIME[i][1];
+}
+const GROUP_LABEL = 'Für Gruppen';
 function buildModel(data){
   const recipes = [];
   const rrows = data.tabs[CONFIG.recipesTab] || [];
@@ -662,6 +689,8 @@ function buildModel(data){
     const iHint = col(x => x === 'hinweise');
     const iRez = col(x => x === 'rezept');
     const iDur = col(x => x === 'dauer');
+    const iPers = col(x => x === 'personen' || x === 'portionen');
+    const iGrp = col(x => x === 'gruppe' || x.startsWith('gruppe'));
     const iImg = col(x => x === 'bild');
     const get = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '';
     for (let ri = 1; ri < rows.length; ri++){
@@ -678,7 +707,8 @@ function buildModel(data){
       dishes.push({
         id, name, tab: ti, diet: [...diet], kitchenKey: kRaw, kitchen: kRaw ? (CONFIG.kitchenLabels[kRaw] || cap(kRaw)) : '',
         tags: [...new Set(tags)], variations: get(r, iVar), hint: get(r, iHint), rezept: classifyRezept(get(r, iRez)),
-        dauer: get(r, iDur), bild: get(r, iImg), slug: fileSlug(name)
+        dauer: get(r, iDur), bild: get(r, iImg), slug: fileSlug(name),
+        minutes: parseMinutes(get(r, iDur)), persons: parseInt(get(r, iPers), 10) || 0, group: isYes(get(r, iGrp))
       });
     }
   });
@@ -934,7 +964,7 @@ function aggregate(){
 /* ============ Zustand und Darstellung ============ */
 let M = { dishes: [], recipes: [], report: {}, byId: new Map() };
 let G = { v: {}, g: {} }; const localPrev = {};
-const S = { tab: 0, diet: new Set(), kitchen: new Set(), tag: new Set(), q: '', all: false, filterOpen: false };
+const S = { tab: 0, diet: new Set(), kitchen: new Set(), tag: new Set(), time: new Set(), grp: new Set(), q: '', all: false, filterOpen: false };
 let lastList = [], listScroll = 0, cameInApp = false, rolled = false, factor = 1, current = null, wake = null, incoming = null, pickDay = 0;
 
 function dishColor(d){ return CONFIG.kitchenColors[d.kitchenKey] || '#4F5E58'; }
@@ -954,6 +984,8 @@ function matches(d, skip){
   if (S.diet.size && !d.diet.some(x => S.diet.has(x))) return false;
   if (S.kitchen.size && !S.kitchen.has(d.kitchen)) return false;
   if (S.tag.size && !d.tags.some(x => S.tag.has(x))) return false;
+  if (S.time.size && ![...S.time].some(x => inTime(d, x))) return false;
+  if (S.grp.size && !d.group) return false;
   if (searching){ const toks = norm(S.q).split(' ').filter(Boolean); if (!toks.every(t => d.hay.includes(t))) return false; }
   return true;
 }
@@ -971,10 +1003,12 @@ function renderPanel(){
   const kitchens = uniq(d => [d.kitchen]), tags = uniq(d => d.tags);
   const grp = (title, key, vals, dot) => vals.length ? `<div class="group"><h3>${title}</h3><div class="chips">${vals.map(v =>
     `<button class="chip" type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${S[key].has(v)}">${dot ? `<i class="dot ${dotCls(v)}"></i>` : ''}${esc(v)}</button>`).join('')}</div></div>` : '';
-  $('#panel').innerHTML = grp('Ernährung', 'diet', diets, true) + grp('Küche', 'kitchen', kitchens) + grp('Tags', 'tag', tags);
+  const times = scope.some(d => d.minutes) ? TIME.map(x => x[0]).filter(l => scope.some(d => inTime(d, l)) || S.time.has(l)) : [];
+  const grps = scope.some(d => d.group) || S.grp.size ? [GROUP_LABEL] : [];
+  $('#panel').innerHTML = grp('Ernährung', 'diet', diets, true) + grp('Zeitaufwand', 'time', times) + grp('Anlass', 'grp', grps) + grp('Küche', 'kitchen', kitchens) + grp('Tags', 'tag', tags);
 }
-const activeCount = () => S.diet.size + S.kitchen.size + S.tag.size;
-function tileHTML(d){ return `<a class="tile" href="#/g/${esc(d.id)}">${thumbHTML(d)}<div class="cap"><span class="nm">${esc(d.name)}</span><span class="meta"><span class="dots">${dotsHTML(d)}</span>${d.kitchen ? `<span>${esc(d.kitchen)}</span>` : ''}</span></div></a>`; }
+const activeCount = () => S.diet.size + S.kitchen.size + S.tag.size + S.time.size + S.grp.size;
+function tileHTML(d){ return `<a class="tile" href="#/g/${esc(d.id)}">${thumbHTML(d)}<div class="cap"><span class="nm">${esc(d.name)}</span><span class="meta"><span class="dots">${dotsHTML(d)}</span>${d.kitchen ? `<span>${esc(d.kitchen)}</span>` : ''}${d.minutes ? `<span class="mt">⏱ ${fmtMin(d.minutes)}</span>` : ''}${d.group ? `<span class="mt" title="Gut für Gruppen">👥</span>` : ''}</span></div></a>`; }
 function renderList(){
   const searching = !!S.q.trim();
   const base = M.dishes.filter(d => matches(d)).sort(byName);
@@ -1027,7 +1061,7 @@ function recipeHTML(d){
   }
   return `<div class="recipe two">
     <div class="ings"><h3>Zutaten</h3>
-      <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}</div>
+      <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
       <ul class="ing-list" id="ings"></ul>
     </div>
     <div><h3>Zubereitung</h3>${p.intro ? `<p class="intro">${esc(p.intro)}</p>` : ''}<ol class="steps" id="steps"></ol>
@@ -1039,6 +1073,7 @@ function fillScaled(){
   $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, factor); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
   $('#steps').innerHTML = scaleSteps(p, factor).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
+  const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * factor * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
   refreshPlanButtons();
 }
 function plannedDays(d){ return plan.entries.filter(e => e.id === d.id).map(e => e.day); }
@@ -1057,7 +1092,9 @@ function showDetail(d, keepFactor){
   const t = CONFIG.tabs[d.tab];
   const facts = [`<span class="fact">${esc(t.label)}</span>`, ...d.diet.map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
     d.kitchen ? `<span class="fact">${esc(d.kitchen)}</span>` : '', ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
-    d.dauer ? `<span class="fact">${esc(/^\d+$/.test(d.dauer) ? d.dauer + ' Min.' : d.dauer)}</span>` : ''].join('');
+    d.minutes ? `<span class="fact">⏱ ca. ${fmtMin(d.minutes)}</span>` : d.dauer ? `<span class="fact">⏱ ${esc(d.dauer)}</span>` : '',
+    d.persons ? `<span class="fact">🍽 für ${d.persons} ${d.persons === 1 ? 'Person' : 'Personen'}</span>` : '',
+    d.group ? `<span class="fact">👥 gut für Gruppen</span>` : ''].join('');
   const structured = d.rec && d.rec.parsed && d.rec.parsed.kind === 'structured';
   $('#detailView').innerHTML = `<div class="sheet">
     <div class="sheet-bar"><button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Schließen</button></div>
@@ -1230,6 +1267,7 @@ async function loadPending(){
   if (!isAdmin() || !CONFIG.guestEndpoint){ pending = []; refreshAdminUI(); return; }
   try { pending = (await gs('list')).items || []; } catch(e){ pending = []; }
   refreshAdminUI(); if (view === 'admin') renderAdmin();
+  checkImport();
 }
 $('#adminBtn').addEventListener('click', () => {
   if (isAdmin()){ adminTok = ''; try { localStorage.removeItem(ADMIN_KEY); } catch(e){} pending = []; refreshAdminUI(); rerenderDetail(); if (view === 'admin') renderAdmin(); toast('Abgemeldet.'); return; }
@@ -1810,7 +1848,9 @@ function ngRender(){
       <label>Küche<input id="ngK" type="text" list="ngKList" value="${esc(g.kueche)}"><datalist id="ngKList">${kitchens.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
       <label>Tags (mit Komma)<input id="ngTags" type="text" list="ngTList" value="${esc(g.tags)}"><datalist id="ngTList">${tags.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
       <label>Süß/herzhaft<select id="ngSweet">${['herzhaft', 'süß', 'beides', ''].map(x => `<option value="${x}"${x === g.suess ? ' selected' : ''}>${x || '–'}</option>`).join('')}</select></label>
-      <label>Dauer (Minuten)<input id="ngDur" type="text" inputmode="numeric" value="${esc(g.dauer)}"></label>
+      <label>Zeitaufwand (Minuten, gesamt)<input id="ngDur" type="text" inputmode="numeric" value="${esc(g.dauer)}"></label>
+      <label>Für Personen<input id="ngPers" type="text" inputmode="numeric" value="${esc(g.personen || '')}"></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;display:flex"><input type="checkbox" id="ngGrp"${g.gruppe ? ' checked' : ''}> Gut für Gruppen</label>
       <label class="ng-full">Hinweise<input id="ngHint" type="text" value="${esc(g.hinweise)}"></label>
       <label class="ng-full">Rezept (euer Format, frei bearbeitbar)<textarea id="ngRecipe">${esc(g.recipe)}</textarea></label>
       ${d.image ? `<div class="ng-full ng-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ngImg"${g.img ? ' checked' : ''}> Bild als Hauptbild übernehmen (wird zugeschnitten)</label></div>` : ''}
@@ -1843,7 +1883,7 @@ async function ngRead(){
     }
     const gu = guess(d);
     NG.data = d;
-    NG.form = { name: d.name, ...gu, tags: '', dauer: d.minutes ? String(d.minutes) : '', hinweise: '', recipe: recipeText(d, src), img: !!d.image };
+    NG.form = { name: d.name, ...gu, tags: '', dauer: d.minutes ? String(d.minutes) : '', personen: d.portions ? String(d.portions) : '', gruppe: (+d.portions || 0) >= 4, hinweise: '', recipe: recipeText(d, src), img: !!d.image };
     NG.step = 2; NG.msg = ''; NG.err = false; ngRender();
     $('#ngBody').scrollTop = 0;
   } catch(e){
@@ -1869,7 +1909,7 @@ async function ngSave(){
   const firstLine = recipe.split('\n')[0]; if (firstLine && firstLine !== name && NG.form && firstLine === NG.form.name) recipe = name + recipe.slice(firstLine.length);
   $('#ngSave').disabled = true; ngSetMsg('Wird eingetragen …');
   try {
-    await gs('dish.add', { tab, name, diet, kueche: $('#ngK').value.trim(), tags: $('#ngTags').value.trim(), suess: $('#ngSweet').value, dauer: $('#ngDur').value.trim(), hinweise: $('#ngHint').value.trim(), recipe });
+    await gs('dish.add', { tab, name, diet, kueche: $('#ngK').value.trim(), tags: $('#ngTags').value.trim(), suess: $('#ngSweet').value, dauer: String(parseMinutes($('#ngDur').value) || $('#ngDur').value.trim()), personen: String(parseInt($('#ngPers').value, 10) || ''), gruppe: $('#ngGrp').checked ? 'ja' : 'nein', hinweise: $('#ngHint').value.trim(), recipe });
     let imgNote = '';
     if ($('#ngImg') && $('#ngImg').checked && NG.data.image){
       ngSetMsg('Bild wird gespeichert …');
@@ -1889,8 +1929,71 @@ $('#ngBody').addEventListener('click', e => {
   else if (e.target.closest('#ngBack')){ NG.step = 1; NG.msg = ''; ngRender(); }
   else if (e.target.closest('#ngSave')) ngSave();
 });
-$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngHint: 'hinweise', ngRecipe: 'recipe' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
-$('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
+$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
+$('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.id === 'ngGrp') NG.form.gruppe = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
+
+/* ============ Einmal-Import (Gerichte + Zeitaufwand/Personen/Gruppe) ============ */
+const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/neue-gerichte.json';
+let IMP = null, impBusy = false;
+async function checkImport(){
+  if (!isAdmin() || !CONFIG.guestEndpoint){ IMP = null; renderImport(); return; }
+  try { const r = await fetch(IMP_PATH + '?t=' + Date.now(), { cache: 'no-store' }); IMP = r.ok ? await r.json() : null; } catch(e){ IMP = null; }
+  let done = ''; try { done = localStorage.getItem(IMP_KEY) || ''; } catch(e){}
+  if (IMP && done === IMP.id) IMP = null;
+  renderImport();
+}
+const impNew = () => IMP ? IMP.recipes.filter(r => !M.dishes.some(d => norm(d.name) === norm(r.name))) : [];
+function renderImport(){
+  const el = $('#imp'); if (!el || impBusy) return;
+  if (!IMP || !isAdmin()){ el.hidden = true; return; }
+  const n = impNew().length;
+  el.innerHTML = `<div><b>Bereit zum Eintragen:</b> ${n ? n + ' neue Gerichte (japanisch &amp; chinesisch) und ' : ''}Zeitaufwand, Personenzahl und Gruppen-Eignung für alle Gerichte. Bereits vorhandene Werte in der Tabelle bleiben unverändert.</div>
+    <div class="msg" id="impMsg" role="status"></div><button class="btn small primary" id="impGo" type="button">Jetzt in die Tabelle eintragen</button>`;
+  el.hidden = false;
+}
+function estimateMeta(d){
+  const txt = d.rec ? d.rec.text : d.rezept && d.rezept.type === 'text' ? d.rezept.text : '';
+  if (!txt) return null;
+  let m = 0;
+  txt.replace(/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*(stunden|stunde|std\.?|h\b|minuten|min\b)/gi, (_, a, b, u) => { const n = +String(b || a).replace(',', '.'); m += /^(st|h)/i.test(u) ? n * 60 : n; });
+  m += (txt.match(/^\s*\d+\.\s/mg) || []).length * 4;
+  const pm = txt.match(/f[üu]r\s*(?:ca\.\s*)?(\d+)\s*(personen|portionen|leute)/i);
+  const out = {};
+  if (m) out.dauer = String(Math.max(10, Math.round(m / 5) * 5));
+  if (pm) out.personen = pm[1];
+  return Object.keys(out).length ? out : null;
+}
+async function runImport(){
+  if (!IMP || impBusy) return;
+  impBusy = true; const btn = $('#impGo'), msg = $('#impMsg'); btn.disabled = true;
+  const say = (s, err) => { msg.textContent = s; msg.className = 'msg' + (err ? ' err' : ''); };
+  try {
+    say('Apps Script wird geprüft …');
+    try { await gs('dishes.meta', { items: [] }); }
+    catch(e){ throw new Error(/Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.' : e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich.' : (e.message || String(e))); }
+    const todo = impNew(), failed = []; let added = 0;
+    for (let i = 0; i < todo.length; i++){
+      const r = todo[i]; say(`Gericht ${i + 1} von ${todo.length}: ${r.name} …`);
+      try {
+        await gs('dish.add', { tab: r.tab, name: r.name, diet: r.diet, kueche: r.kueche || '', tags: r.tags || '', suess: r.suess || '', dauer: String(r.dauer || ''), personen: String(r.portionen || r.personen || ''), gruppe: r.gruppe || 'nein', hinweise: r.hinweise || '', recipe: r.recipe });
+        added++;
+      } catch(e){ if (!/schon/.test(e.message || '')) failed.push(r.name + ': ' + e.message); }
+    }
+    const covered = new Set(IMP.meta.map(x => x.tab + '|' + norm(x.name)));
+    IMP.recipes.forEach(r => covered.add(r.tab + '|' + norm(r.name)));
+    const est = M.dishes.filter(d => !d.minutes && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
+      .map(d => { const e = estimateMeta(d); return e && { tab: CONFIG.tabs[d.tab].name, name: d.name, ...e }; }).filter(Boolean);
+    say('Zeitaufwand, Personen und Gruppen-Eignung werden eingetragen …');
+    const res = await gs('dishes.meta', { items: [...IMP.meta, ...est] });
+    if (failed.length){ say('Teilweise fehlgeschlagen, bitte noch einmal tippen: ' + failed.join(' · '), true); btn.disabled = false; impBusy = false; return; }
+    try { localStorage.setItem(IMP_KEY, IMP.id); } catch(e){}
+    try { const ex = await ghGet(IMP_PATH); if (ex) await ghDelete(IMP_PATH, ex.sha, 'Import erledigt'); } catch(e){}
+    impBusy = false; IMP = null; renderImport();
+    toast(`Fertig: ${added} neue Gerichte, ${res.updated} Gerichte mit Zeitaufwand und Personen ergänzt${est.length ? ' (' + est.length + ' davon geschätzt)' : ''}. Die Seite aktualisiert sich gleich.`);
+    [4000, 60000, 180000].forEach(t => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), t));
+  } catch(e){ say('Fehlgeschlagen: ' + (e.message || e), true); btn.disabled = false; impBusy = false; }
+}
+$('#imp').addEventListener('click', e => { if (e.target.closest('#impGo')) runImport(); });
 
 /* ============ Navigation ============ */
 function showView(v){
@@ -1951,9 +2054,9 @@ function route(){
 
 /* ============ Ereignisse ============ */
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab[data-t]'); if (!b) return; S.tab = +b.dataset.t; S.all = false; S.kitchen.clear(); S.tag.clear(); renderAll(); });
-$('#panel').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = S[b.dataset.k]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); renderPanel(); renderList(); });
+$('#panel').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = S[b.dataset.k]; if (s.has(b.dataset.v)) s.delete(b.dataset.v); else { if (b.dataset.k === 'time') s.clear(); s.add(b.dataset.v); } renderPanel(); renderList(); });
 $('#fbtn').addEventListener('click', () => { S.filterOpen = !S.filterOpen; renderList(); });
-const resetAll = () => { S.diet.clear(); S.kitchen.clear(); S.tag.clear(); S.q = ''; $('#q').value = ''; renderAll(); };
+const resetAll = () => { S.diet.clear(); S.kitchen.clear(); S.tag.clear(); S.time.clear(); S.grp.clear(); S.q = ''; $('#q').value = ''; renderAll(); };
 $('#reset').addEventListener('click', resetAll); $('#reset2').addEventListener('click', resetAll);
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderTabs(); renderPanel(); renderList(); });
 $('#scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.all = b.dataset.s === 'all'; S.kitchen.clear(); S.tag.clear(); renderAll(); });
@@ -2033,7 +2136,7 @@ function applyData(data, kind){
   window.__roster = M; window.__plan = () => plan; setStatus(kind, data);
   if (!M.dishes.some(d => d.tab === S.tab)){ const first = CONFIG.tabs.findIndex((t, i) => M.dishes.some(d => d.tab === i)); S.tab = Math.max(0, first); }
   const keep = view === 'detail' && current ? { id: current.id, f: factor, y: $('#detailView').scrollTop } : null;
-  renderAll(); updateBadge(); route();
+  renderAll(); updateBadge(); route(); renderImport();
   if (keep && current && current.id === keep.id){ factor = keep.f; fillScaled(); const el = $('#detailView'), sh = $('.sheet', el); if (sh){ sh.classList.remove('swap'); sh.style.animation = 'none'; } el.scrollTop = keep.y; }
 }
 (function init(){
