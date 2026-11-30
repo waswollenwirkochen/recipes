@@ -199,6 +199,7 @@ function dishAdd_(b) {
       if (k === 'dauer') return b.dauer || '';
       if (k === 'personen') return b.personen || '';
       if (k === 'gruppe') return b.gruppe || '';
+      if (k === 'vegan') return diet.indexOf('vegan') >= 0 ? 'ja' : 'nein';
       return '';
     }).map(cell_);
     sh.appendRow(row);
@@ -211,8 +212,9 @@ function dishAdd_(b) {
   return { ok: true };
 }
 
-/* Zusatzspalten für Zeitaufwand, Personenzahl und Gruppen-Eignung */
-const META_COLS = ['Dauer', 'Personen', 'Gruppe'];
+/* Zusatzspalten für Zeitaufwand, Personenzahl, Gruppen-Eignung und vegan */
+const META_COLS = ['Dauer', 'Personen', 'Gruppe', 'Vegan'];
+const META_FIELDS = ['dauer', 'personen', 'gruppe', 'vegan'];
 function ensureCols_(sh, names) {
   const n = sh.getLastColumn();
   const headers = sh.getRange(1, 1, 1, n).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -240,20 +242,20 @@ function dishesMeta_(b) {
       const names = sh.getRange(1, iName + 1, last, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); });
       const rowOf = {}; for (let r = 1; r < names.length; r++) { if (names[r] && !(names[r] in rowOf)) rowOf[names[r]] = r; }
       const cols = {};
-      ['dauer', 'personen', 'gruppe'].forEach(function (f) { const c = headers.indexOf(f); cols[f] = { c: c, rng: sh.getRange(1, c + 1, last, 1) }; cols[f].vals = cols[f].rng.getValues(); cols[f].ch = false; });
+      META_FIELDS.forEach(function (f) { const c = headers.indexOf(f); cols[f] = { c: c, rng: sh.getRange(1, c + 1, last, 1) }; cols[f].vals = cols[f].rng.getValues(); cols[f].ch = false; });
       byTab[tab].forEach(function (it) {
         const r = rowOf[String(it.name || '').trim().toLowerCase()];
         if (r == null) { missing.push(tab + ': ' + it.name); return; }
         let ch = false;
-        ['dauer', 'personen', 'gruppe'].forEach(function (f) {
+        META_FIELDS.forEach(function (f) {
           const v = it[f] == null ? '' : String(it[f]), col = cols[f];
           if (v === '') return;
           if (b.overwrite || String(col.vals[r][0]).trim() === '') { col.vals[r][0] = v; col.ch = true; ch = true; }
         });
         if (ch) updated++;
       });
-      ['dauer', 'personen', 'gruppe'].forEach(function (f) { if (cols[f].ch) cols[f].rng.setValues(cols[f].vals); });
+      META_FIELDS.forEach(function (f) { if (cols[f].ch) cols[f].rng.setValues(cols[f].vals); });
     });
   } finally { lock.releaseLock(); }
-  return { ok: true, updated: updated, missing: missing };
+  return { ok: true, updated: updated, missing: missing, fields: META_FIELDS };
 }

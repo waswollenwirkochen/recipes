@@ -1,0 +1,1107 @@
+{
+ "id": "2026-11-vegan",
+ "label": "Vegan als eigener Ernährungsstil: Kennzeichnung für alle Gerichte. Bereits vorhandene Werte in der Tabelle bleiben unverändert.",
+ "need": "vegan",
+ "meta": [
+  {
+   "tab": "Frühstück",
+   "name": "Shakshuka",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "English Breakfast",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Waffeln",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Pancakes",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Omelette",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "French Omelette",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Spiegeleier",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Rührei",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Kochei",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Eggs Benedict",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Huevos Rancheros",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "French Toast",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Chilaquiles Rojos",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Udon Frühstück",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Loaded Nachos",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chili sin Carne",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chili con Carne",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Carne Asada Torta",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Palak Paneer",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kürbiscurry mit Cashews & Tamarinde",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Aloo Palak auf pakistanische Art",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Irakischer Weiße-Bohnen-Eintopf",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Fischtacos mit Chipotle Crema",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Birria de Res (Füllung)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tinga Füllung (Füllung)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Papas con Chorizo",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Quesadilas",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Enchiladas rojas",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Carne Asada",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tacos al Pastor",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Poutine",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pizza",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta Teig",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tortellini",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta al Limone",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta aglio e olio",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Carbonara",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gnocchi Auflauf",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta all'Arrabbiata",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bolognese",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Lasagne",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Risotto",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Arancini",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Greek Salat",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Flammkuchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Zwiebelkuchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Quiche",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Croque Monsieur",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Zwiebelsuppe",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gulasch & Knödel",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kürbissuppe mit Ingwer & Kokos",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Brokkolisuppe",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kartoffelsuppe",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gebackener Kürbis mit Hack & Feta",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gebackene Zucchini mit Hack & Feta",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Eier in Senfsauce",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kartoffeln & Quark",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kartoffelbrei und Fischstäbchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Döner",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Fisch im Bierteig",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kürbis-Kichererbsen-Eintopf",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Weiße Bohnen-Grünkohl-Eintopf",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Linseneintopf mit Würstchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Königsberger Klopse",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Rösti",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Käsespätzle",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kartoffelgratin",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Brotzeit",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tom Kha Gai",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bibimbap",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Dumplings mit Kohl-Hack-Füllung",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Karibischer Fischeintopf",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Daal",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Okonomiyaki",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Katsu Sando",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Dan Dan Noodles",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Okonomiyaki Hiroshima Style",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Okonomiyaki Osaka Style",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gyoza mit Schweinefleischfüllung",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chicken Katsu Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shoyu-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shio-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tonkotsu-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kimchi-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Scharfes Miso-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tantanmen-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Miso-Ramen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "BBQ Schweinefleisch (Topping)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chashu",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Marmite-Risotto mit Tomaten-Chili-Butter",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sesamnudeln mit spicy Sojahack",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Wodka-Gochujang-Pasta",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bun Cha mit Soja-Hackbällchen",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Burger",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Loaded Fries",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Ceasar Salad",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mac'n'Cheese One Pot",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mac'n'Cheese mit Parmesankruste",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Cola Braised Beef",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Thunfisch Salat",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tuna Sandwich",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Steak Sandwich",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Philly Cheese Steak Sandwich",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pulled Pork / Chicken",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "BBQ Chicken mit Frischkäse Füllung",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Congee mit Staudensellerie & Shiitakepilzen",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tofu mit Zwiebeln & schwarzen Bohnen",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chili Paneer auf koreanische Art",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Eier auf buttriger Sojasauce & Nori",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gebackener Butter-Paneer",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Matar Paneer",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tofu-Kokos-Curry mit grünen Bohnen",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tandoori-Blumenkohl mit Koriander-Cashew-Sauce",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Geschmorter Kimchi mit Tofu & Brokkolini",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Auberginen Donburi",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pad Krakow mit Auberginen, Bohnen & Tofu",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Schnelles Kokos-Dal mit Tomaten Sambol",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bombay-Schnecken",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kartoffel-Paratha mit schnellem Zitronen-Pickle",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bun Cha mit Tofu & Frühlingszwiebeln",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chili-Tofu",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Geschmorter Tofu mit Honig, Ingwer & Sojasauce",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mapo-Tofu mit Pilzen",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tempeh mit Pak Choi & Tomaten-Sambal",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tofu-Akuri",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Herbstpilaw mit Kürbis, Palmkohl & geräuchertem Knoblauch",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sommerpilaw mit Tomaten, Cashewkernen & Kokosmilch",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kokosreis mit Auberginen & Gurken-Pickle",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Grünkohl-Saag mit Panir & Tomaten",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Panir Kofta mit Tomaten-Cashew-Sauce",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Auberginen-Katsu-Curry mit Radieschen-Pickle",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shiitake-Pho mit knusprigem Lauch",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Weißes Miso-Ramen mit Tofu & Spargel",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Nudeln \"Ben Ben\"",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Spinat-Tomaten-Salat mit Panir",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mamas Rote-Bete-Suppe mit Ingwer",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Onigiri gefüllt mit Walnuss-Miso",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Super Soft Chocolate Chip Cookies",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Brownies",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Tiramisu",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Zupfkuchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Omas Käsekuchen",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Weed Butter",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Kaiserschmarn",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Easy Crumble",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Thai Mango Sticky Rice",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Mousse au Chocolat (mit Seidentofu)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Desserts",
+   "name": "Misobrownies mit Meersalz",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Baba Ganoush",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Hummus",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Frischkäse-Artischocken-Dip",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Oliven-Feta-Aufstrich",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Knoblauch Confit",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Tomaten-Knoblauch Confit & Whipped Ricotta",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Naan",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Tortilla Chips",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Tortillas",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Coleslaw",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Spicy Cucumber Salad",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "LaoGanMa",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Pico de Gallo",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Guacamole",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Roasted Salsa",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Tomatillo Salsa",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Refried Beans",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Focaccia",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Honig-Senf-Dressing",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Vinaigrette",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Joghurt-Dressing",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Ranch Dressing",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Tartar Sauce",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Döner Sauce, Knoblauch",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Döner Sauce, scharf",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Chimichurri",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Erdnusssauce",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "fermentierte Hot Sauce",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Hollandaise",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Vanillesauce",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Gravy",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Furikake",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Frittierte Schalotten",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Shimchimi Togarashi",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Geröstete Tomaten",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Marinierte Eigelbe",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Onsen Ei",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Five-Spice-Chilipaste",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Miso-Sesam-Tare",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Bonito-Salz",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Knoblauchpüree",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Mayu (schwarzes Knoblauchöl)",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Chiliöl",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Szechuan-Chilipaste",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Hühner- oder Schweinefett (Tare)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Karaage",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gyudon",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shogayaki",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Yakitori & Tsukune",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Oyakodon",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Nikujaga",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Saikyo-Miso-Lachs",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chawanmushi",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Agedashi Tofu",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Nasu Dengaku",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Hong Shao Rou",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shizi Tou (Löwenkopf-Fleischbällchen)",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Gong Bao Ji Ding",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shui Zhu Yu",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kantonesisch gedämpfter Fisch",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Yang Rou Chuan",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shengjian Bao",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Yu Xiang Qiezi (Fischduft-Aubergine)",
+   "vegan": "ja"
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Jianbing",
+   "vegan": "nein"
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Hot Pot",
+   "vegan": "ja"
+  }
+ ],
+ "offen": [
+  "Müsli",
+  "Overnight Oats",
+  "Burrito Bowl",
+  "Couscous Salat",
+  "Falafel Pita",
+  "Tacos",
+  "Burrito",
+  "Nopales a la Mexicana (Füllung)",
+  "Süßkartoffel-Black Beans-Füllung (Füllung)",
+  "Kürbis Pasta",
+  "Kritharaki Salat",
+  "Artischocken + Dip",
+  "Rote Beete + Kichererbsen Salat",
+  "Ofengemüse",
+  "Curry",
+  "Golden Curry",
+  "Stir Fry",
+  "Mi Noodle Salat",
+  "Sushi",
+  "Miso Suppe (mit Wan Tans)",
+  "Sommerrollen",
+  "Banh Mi",
+  "Tempura Veggies",
+  "Kimchi-Pfannenkuchen mit Spinatsalat",
+  "Drunken Santa",
+  "Cinnamon Date Buns",
+  "Bratpaprika & Dip",
+  "Asian Dressing"
+ ]
+}

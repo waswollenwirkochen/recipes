@@ -21,7 +21,7 @@
 :root{
   --bg:#F2F5F3; --surface:#FFFFFF; --ink:#14231F; --muted:#56675F; --line:#D5DED9;
   --accent:#FFC01E; --accent-ink:#1B1500; --focus:#0E6B52;
-  --veg:#2F9A4B; --meat:#C9503A; --fish:#2F7FC1;
+  --veg:#2F9A4B; --vegan:#8DB92E; --meat:#C9503A; --fish:#2F7FC1;
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:14px;
@@ -92,7 +92,7 @@ h1{font:800 clamp(2.1rem,7vw,3.9rem)/1 var(--display);letter-spacing:-.025em;mar
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.dot.v{background:var(--veg)}.dot.m{background:var(--meat)}.dot.f{background:var(--fish)}
+.dot.v{background:var(--veg)}.dot.vg{background:var(--vegan)}.dot.m{background:var(--meat)}.dot.f{background:var(--fish)}
 
 /* Raster */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;padding:14px 0 40px}
@@ -666,6 +666,8 @@ function inTime(d, label){
   return label === 'länger' ? d.minutes > TIME[i - 1][1] : d.minutes <= TIME[i][1];
 }
 const GROUP_LABEL = 'Für Gruppen';
+const DIETS = ['Vegan', 'Veggie', 'Fleisch', 'Fisch'];
+const showDiet = d => d.diet.includes('Vegan') ? d.diet.filter(x => x !== 'Veggie') : d.diet;   // vegan schließt veggie ein
 function buildModel(data){
   const recipes = [];
   const rrows = data.tabs[CONFIG.recipesTab] || [];
@@ -691,6 +693,7 @@ function buildModel(data){
     const iDur = col(x => x === 'dauer');
     const iPers = col(x => x === 'personen' || x === 'portionen');
     const iGrp = col(x => x === 'gruppe' || x.startsWith('gruppe'));
+    const iVegan = col(x => x === 'vegan');
     const iImg = col(x => x === 'bild');
     const get = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '';
     for (let ri = 1; ri < rows.length; ri++){
@@ -698,14 +701,16 @@ function buildModel(data){
       const diet = new Set();
       if (get(r, iV)) diet.add('Veggie'); if (get(r, iM)) diet.add('Fleisch'); if (get(r, iF)) diet.add('Fisch');
       if (iDiet >= 0) get(r, iDiet).toLowerCase().split(/[\/,]/).map(s => s.trim()).forEach(s => {
-        if (s.startsWith('veg')) diet.add('Veggie'); else if (s.startsWith('fleisch')) diet.add('Fleisch'); else if (s.startsWith('fisch')) diet.add('Fisch'); });
+        if (s.startsWith('vegan')) { diet.add('Vegan'); diet.add('Veggie'); } else if (s.startsWith('veg')) diet.add('Veggie'); else if (s.startsWith('fleisch')) diet.add('Fleisch'); else if (s.startsWith('fisch')) diet.add('Fisch'); });
       const kRaw = get(r, iK).toLowerCase();
       const tags = [];
       if (iSweet >= 0){ const s = get(r, iSweet).toLowerCase(); if (s.includes('beides') || (s.includes('süß') && s.includes('herz'))){ tags.push('Süß', 'Herzhaft'); } else if (s) tags.push(cap(s)); }
-      get(r, iTags).split(/[,;]/).map(s => s.trim()).filter(Boolean).forEach(s => tags.push(cap(s)));
+      get(r, iTags).split(/[,;]/).map(s => s.trim()).filter(Boolean).forEach(s => { if (/^vegan$/i.test(s)) diet.add('Vegan'); else tags.push(cap(s)); });
+      if (isYes(get(r, iVegan))) diet.add('Vegan');
+      if (diet.has('Vegan')) diet.add('Veggie');
       let id = fileSlug(name) || ('g' + dishes.length); if (used.has(id)) id += '-' + (ti + 1); while (used.has(id)) id += 'x'; used.add(id);
       dishes.push({
-        id, name, tab: ti, diet: [...diet], kitchenKey: kRaw, kitchen: kRaw ? (CONFIG.kitchenLabels[kRaw] || cap(kRaw)) : '',
+        id, name, tab: ti, diet: DIETS.filter(x => diet.has(x)), kitchenKey: kRaw, kitchen: kRaw ? (CONFIG.kitchenLabels[kRaw] || cap(kRaw)) : '',
         tags: [...new Set(tags)], variations: get(r, iVar), hint: get(r, iHint), rezept: classifyRezept(get(r, iRez)),
         dauer: get(r, iDur), bild: get(r, iImg), slug: fileSlug(name),
         minutes: parseMinutes(get(r, iDur)), persons: parseInt(get(r, iPers), 10) || 0, group: isYes(get(r, iGrp))
@@ -976,8 +981,8 @@ function imgSrc(d){
 function thumbHTML(d, cls){
   return `<div class="thumb ${cls || ''}" style="--bg-c:${dishColor(d)}"><span class="emo" aria-hidden="true">${d.emoji}</span><img src="${esc(imgSrc(d))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
 }
-const dotCls = x => x === 'Veggie' ? 'v' : x === 'Fleisch' ? 'm' : 'f';
-function dotsHTML(d){ return d.diet.map(x => `<i class="dot ${dotCls(x)}" title="${x}"></i>`).join(''); }
+const dotCls = x => x === 'Vegan' ? 'vg' : x === 'Veggie' ? 'v' : x === 'Fleisch' ? 'm' : 'f';
+function dotsHTML(d){ return showDiet(d).map(x => `<i class="dot ${dotCls(x)}" title="${x}"></i>`).join(''); }
 function matches(d, skip){
   const searching = !!S.q.trim();
   if (!(searching && S.all) && d.tab !== S.tab) return false;
@@ -999,7 +1004,7 @@ function renderTabs(){
 function renderPanel(){
   const scope = M.dishes.filter(d => (S.q.trim() && S.all) || d.tab === S.tab);
   const uniq = f => [...new Set(scope.flatMap(f))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
-  const diets = ['Veggie', 'Fleisch', 'Fisch'].filter(x => scope.some(d => d.diet.includes(x)));
+  const diets = ['Veggie', 'Vegan', 'Fleisch', 'Fisch'].filter(x => scope.some(d => d.diet.includes(x)));
   const kitchens = uniq(d => [d.kitchen]), tags = uniq(d => d.tags);
   const grp = (title, key, vals, dot) => vals.length ? `<div class="group"><h3>${title}</h3><div class="chips">${vals.map(v =>
     `<button class="chip" type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${S[key].has(v)}">${dot ? `<i class="dot ${dotCls(v)}"></i>` : ''}${esc(v)}</button>`).join('')}</div></div>` : '';
@@ -1090,7 +1095,7 @@ function refreshPlanButtons(){
 function showDetail(d, keepFactor){
   current = d; if (!keepFactor) factor = 1;
   const t = CONFIG.tabs[d.tab];
-  const facts = [`<span class="fact">${esc(t.label)}</span>`, ...d.diet.map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
+  const facts = [`<span class="fact">${esc(t.label)}</span>`, ...showDiet(d).map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
     d.kitchen ? `<span class="fact">${esc(d.kitchen)}</span>` : '', ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
     d.minutes ? `<span class="fact">⏱ ca. ${fmtMin(d.minutes)}</span>` : d.dauer ? `<span class="fact">⏱ ${esc(d.dauer)}</span>` : '',
     d.persons ? `<span class="fact">🍽 für ${d.persons} ${d.persons === 1 ? 'Person' : 'Personen'}</span>` : '',
@@ -1796,6 +1801,8 @@ const EN_WORDS = /\b(the|and|with|until|minutes|cup|cups|tablespoons?|teaspoons?
 const DE_WORDS = /\b(und|mit|bis|minuten|hinzufügen|geben|in die|den|der|die|das|esslöffel|teelöffel|zwiebel)\b/gi;
 function isEnglish(d){ const t = [d.name, ...d.ings.map(i => i.n), ...d.steps].join(' '); return (t.match(EN_WORDS) || []).length > (t.match(DE_WORDS) || []).length * 1.5 + 2; }
 const KW_FISH = /lachs|fisch|thunfisch|garnele|shrimp|prawn|kabeljau|sardell|forelle|makrele|hering|muschel|calamar|tintenfisch|krabbe|scampi|dorade|salmon|tuna|\bcod\b|anchov|mussel/;
+const KW_ANIMAL = /\b(eier?|eigelbe?|eiweiss|egg|eggs|butter\w*|milch|vollmilch|sahne|schlagsahne|schmand|quark|joghurt|yoghurt|kase|parmesan|mozzarella|feta|ricotta|paneer|panir|mascarpone|gouda|cheddar|frischkase|creme fraiche|honig|gelatine|ghee|mayo|mayonnaise|milk|cream|cheese|honey|yogurt|dashi|bonito\w*|fischsauce|austernsauce|worcester\w*)\b/;
+const isAnimalLine = s => !/vegan|pflanz|hafer|soja|kokos|mandel|erdnuss/.test(s) && (KW_ANIMAL.test(s) || KW_FISH.test(s) || KW_MEAT.test(s));
 const KW_MEAT = /hahnchen|huhn|hack|rind|schwein|speck|bacon|schinken|wurst|salami|chorizo|\blamm|pute|ente\b|steak|gulasch|chicken|beef|pork|turkey|\bham\b|sausage|lamb|duck/;
 const CUISINE_EN = { italian: 'italienisch', mexican: 'mexikanisch', 'tex-mex': 'texmex', indian: 'indisch', japanese: 'japanisch', chinese: 'chinesisch', thai: 'thailändisch', korean: 'koreanisch', greek: 'griechisch', french: 'französisch', american: 'amerikanisch', spanish: 'spanisch', 'middle eastern': 'orientalisch', lebanese: 'orientalisch', turkish: 'orientalisch', vietnamese: 'vietnamesisch', german: 'deutsch', british: 'britisch', mediterranean: 'mediterran' };
 function guess(d){
@@ -1809,6 +1816,7 @@ function guess(d){
   else if (has('Brot') && /\bbrot\b|bread|brotchen|focaccia|baguette|bagel|naan|ciabatta|sauerteig|sourdough/.test(all)) tab = 'Brot';
   if (!has(tab)) tab = 'Hauptgerichte';
   const diet = KW_FISH.test(ingT + ' ' + all) ? ['Fisch'] : KW_MEAT.test(ingT + ' ' + all) ? ['Fleisch'] : ['veggie'];
+  if (diet[0] === 'veggie' && !d.ings.some(i => isAnimalLine(norm(i.n)))) diet.push('vegan');
   let k = '';
   const c = norm(d.cuisine); for (const [en, de] of Object.entries(CUISINE_EN)) if (c.includes(norm(en)) || c.includes(norm(de))) { k = de; break; }
   if (!k){
@@ -1844,7 +1852,7 @@ function ngRender(){
     <div class="ng-grid">
       <label class="ng-full">Name<input id="ngName" type="text" value="${esc(g.name)}"></label>
       <label>Reiter<select id="ngTab">${CONFIG.tabs.map(t => `<option${t.name === g.tab ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
-      <div class="ng-full" style="grid-column:auto"><span>Ernährung</span><div class="ng-diet">${[['veggie', 'Veggie'], ['Fleisch', 'Fleisch'], ['Fisch', 'Fisch']].map(([v, l]) => `<label><input type="checkbox" data-diet="${v}"${g.diet.includes(v) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
+      <div class="ng-full" style="grid-column:auto"><span>Ernährung</span><div class="ng-diet">${[['veggie', 'Veggie'], ['vegan', 'Vegan'], ['Fleisch', 'Fleisch'], ['Fisch', 'Fisch']].map(([v, l]) => `<label><input type="checkbox" data-diet="${v}"${g.diet.includes(v) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
       <label>Küche<input id="ngK" type="text" list="ngKList" value="${esc(g.kueche)}"><datalist id="ngKList">${kitchens.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
       <label>Tags (mit Komma)<input id="ngTags" type="text" list="ngTList" value="${esc(g.tags)}"><datalist id="ngTList">${tags.map(k => `<option value="${esc(k)}">`).join('')}</datalist></label>
       <label>Süß/herzhaft<select id="ngSweet">${['herzhaft', 'süß', 'beides', ''].map(x => `<option value="${x}"${x === g.suess ? ' selected' : ''}>${x || '–'}</option>`).join('')}</select></label>
@@ -1904,6 +1912,7 @@ async function ngSaveImage(name, url){
 async function ngSave(){
   const name = $('#ngName').value.trim(); if (!name){ ngSetMsg('Bitte einen Namen eintragen.', true); return; }
   const tab = $('#ngTab').value, diet = $$('[data-diet]:checked').map(x => x.dataset.diet);
+  if (diet.includes('vegan') && !diet.includes('veggie')) diet.unshift('veggie');
   if (M.dishes.some(x => norm(x.name) === norm(name))){ ngSetMsg('Ein Gericht mit diesem Namen gibt es schon.', true); return; }
   let recipe = $('#ngRecipe').value.trim();
   const firstLine = recipe.split('\n')[0]; if (firstLine && firstLine !== name && NG.form && firstLine === NG.form.name) recipe = name + recipe.slice(firstLine.length);
@@ -1933,7 +1942,7 @@ $('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = 
 $('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.id === 'ngGrp') NG.form.gruppe = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
 
 /* ============ Einmal-Import (Gerichte + Zeitaufwand/Personen/Gruppe) ============ */
-const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/neue-gerichte.json';
+const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/vegan.json';
 let IMP = null, impBusy = false;
 async function checkImport(){
   if (!isAdmin() || !CONFIG.guestEndpoint){ IMP = null; renderImport(); return; }
@@ -1942,14 +1951,20 @@ async function checkImport(){
   if (IMP && done === IMP.id) IMP = null;
   renderImport();
 }
-const impNew = () => IMP ? IMP.recipes.filter(r => !M.dishes.some(d => norm(d.name) === norm(r.name))) : [];
+const impNew = () => IMP ? (IMP.recipes || []).filter(r => !M.dishes.some(d => norm(d.name) === norm(r.name))) : [];
 function renderImport(){
   const el = $('#imp'); if (!el || impBusy) return;
   if (!IMP || !isAdmin()){ el.hidden = true; return; }
   const n = impNew().length;
-  el.innerHTML = `<div><b>Bereit zum Eintragen:</b> ${n ? n + ' neue Gerichte (japanisch &amp; chinesisch) und ' : ''}Zeitaufwand, Personenzahl und Gruppen-Eignung für alle Gerichte. Bereits vorhandene Werte in der Tabelle bleiben unverändert.</div>
+  el.innerHTML = `<div><b>Bereit zum Eintragen:</b> ${IMP.label ? esc(IMP.label) : (n ? n + ' neue Gerichte (japanisch &amp; chinesisch) und ' : '') + 'Zeitaufwand, Personenzahl und Gruppen-Eignung für alle Gerichte. Bereits vorhandene Werte in der Tabelle bleiben unverändert.'}</div>
     <div class="msg" id="impMsg" role="status"></div><button class="btn small primary" id="impGo" type="button">Jetzt in die Tabelle eintragen</button>`;
   el.hidden = false;
+}
+function estimateVegan(d){
+  const txt = d.rec ? d.rec.text : d.rezept && d.rezept.type === 'text' ? d.rezept.text : '';
+  const m = txt.match(/INGREDIENTS([\s\S]*?)(STEPS|$)/i); if (!m) return null;
+  const lines = m[1].split('\n').map(s => norm(s)).filter(Boolean); if (!lines.length) return null;
+  return { vegan: lines.some(isAnimalLine) ? 'nein' : 'ja' };
 }
 function estimateMeta(d){
   const txt = d.rec ? d.rec.text : d.rezept && d.rezept.type === 'text' ? d.rezept.text : '';
@@ -1969,8 +1984,10 @@ async function runImport(){
   const say = (s, err) => { msg.textContent = s; msg.className = 'msg' + (err ? ' err' : ''); };
   try {
     say('Apps Script wird geprüft …');
-    try { await gs('dishes.meta', { items: [] }); }
+    let probe;
+    try { probe = await gs('dishes.meta', { items: [] }); }
     catch(e){ throw new Error(/Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.' : e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich.' : (e.message || String(e))); }
+    if (IMP.need && !(probe.fields || []).includes(IMP.need)) throw new Error('Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.');
     const todo = impNew(), failed = []; let added = 0;
     for (let i = 0; i < todo.length; i++){
       const r = todo[i]; say(`Gericht ${i + 1} von ${todo.length}: ${r.name} …`);
@@ -1980,16 +1997,17 @@ async function runImport(){
       } catch(e){ if (!/schon/.test(e.message || '')) failed.push(r.name + ': ' + e.message); }
     }
     const covered = new Set(IMP.meta.map(x => x.tab + '|' + norm(x.name)));
-    IMP.recipes.forEach(r => covered.add(r.tab + '|' + norm(r.name)));
-    const est = M.dishes.filter(d => !d.minutes && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
-      .map(d => { const e = estimateMeta(d); return e && { tab: CONFIG.tabs[d.tab].name, name: d.name, ...e }; }).filter(Boolean);
-    say('Zeitaufwand, Personen und Gruppen-Eignung werden eingetragen …');
+    (IMP.recipes || []).forEach(r => covered.add(r.tab + '|' + norm(r.name)));
+    const offen = new Set((IMP.offen || []).map(norm)), vg = IMP.need === 'vegan';
+    const est = M.dishes.filter(d => (vg ? !d.diet.includes('Vegan') && !offen.has(norm(d.name)) : !d.minutes) && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
+      .map(d => { const e = vg ? estimateVegan(d) : estimateMeta(d); return e && { tab: CONFIG.tabs[d.tab].name, name: d.name, ...e }; }).filter(Boolean);
+    say('Wird in die Tabelle eingetragen …');
     const res = await gs('dishes.meta', { items: [...IMP.meta, ...est] });
     if (failed.length){ say('Teilweise fehlgeschlagen, bitte noch einmal tippen: ' + failed.join(' · '), true); btn.disabled = false; impBusy = false; return; }
     try { localStorage.setItem(IMP_KEY, IMP.id); } catch(e){}
     try { const ex = await ghGet(IMP_PATH); if (ex) await ghDelete(IMP_PATH, ex.sha, 'Import erledigt'); } catch(e){}
     impBusy = false; IMP = null; renderImport();
-    toast(`Fertig: ${added} neue Gerichte, ${res.updated} Gerichte mit Zeitaufwand und Personen ergänzt${est.length ? ' (' + est.length + ' davon geschätzt)' : ''}. Die Seite aktualisiert sich gleich.`);
+    toast(`Fertig: ${added ? added + ' neue Gerichte, ' : ''}${res.updated} Gerichte ergänzt${est.length ? ' (' + est.length + ' davon aus dem Rezept geschätzt)' : ''}. Die Seite aktualisiert sich gleich.`);
     [4000, 60000, 180000].forEach(t => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), t));
   } catch(e){ say('Fehlgeschlagen: ' + (e.message || e), true); btn.disabled = false; impBusy = false; }
 }
