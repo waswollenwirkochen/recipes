@@ -287,7 +287,7 @@ dialog[open]{display:flex;flex-direction:column}
 .nu-card:hover{box-shadow:0 0 0 2px var(--line)}
 .nu-emo{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--gc) 22%,var(--surface))}
 .nu-main{flex:1;min-width:0;display:grid;gap:3px}
-.nu-main b{font-size:1rem;line-height:1.2}
+.nu-main b{font-size:1rem;line-height:1.2;min-width:0;overflow-wrap:break-word}
 .nu-main small{color:var(--muted)}
 .nu-badges{display:flex;flex-wrap:wrap;gap:4px}
 .nb{font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#3FA34D 18%,transparent);color:inherit;white-space:nowrap}
@@ -1598,7 +1598,7 @@ const recCount = f => foodRecipes().get(f.id).length;
 function seasonNow(f, m = new Date().getMonth()){ return f.s ? f.s[m] : null; }
 function cardHTML(f){
   const st = strengths(f).slice(0, 3), s = seasonNow(f), n = recCount(f);
-  return `<a class="nu-card" href="#/n/${f.id}" style="--gc:${GROUP_C[f.g]}"><span class="nu-emo" aria-hidden="true">${fe(f)}</span><span class="nu-main"><b>${esc(f.n)}</b><small>${fmt(f.kcal, 'kcal')} · ${fmt(f.protein, 'g')} Eiweiß</small>${st.length ? `<span class="nu-badges">${st.map(badge).join('')}${isSpice(f) ? '<span class="nb s">Würzmenge</span>' : ''}</span>` : ''}</span><span class="nu-side">${s && s !== '.' ? `<span title="Jetzt ${SEASON_L[s]}"><span class="sdot ${s}"></span> Saison</span>` : ''}${n ? `<span>🍽️ ${n}</span>` : ''}</span></a>`;
+  return `<a class="nu-card" href="#/n/${f.id}" style="--gc:${GROUP_C[f.g]}"><span class="nu-emo" aria-hidden="true">${fe(f)}</span><span class="nu-main"><b>${esc(f.n).replace(/\//g, '/<wbr>')}</b><small>${fmt(f.kcal, 'kcal')} · ${fmt(f.protein, 'g')} Eiweiß</small>${st.length ? `<span class="nu-badges">${st.map(badge).join('')}${isSpice(f) ? '<span class="nb s">Würzmenge</span>' : ''}</span>` : ''}</span><span class="nu-side">${s && s !== '.' ? `<span title="Jetzt ${SEASON_L[s]}"><span class="sdot ${s}"></span> Saison</span>` : ''}${n ? `<span>🍽️ ${n}</span>` : ''}</span></a>`;
 }
 function subNav(){
   const L = [['lebensmittel', 'Lebensmittel', '#/naehrwerte'], ['rangliste', 'Rangliste', '#/naehrwerte/rangliste'], ['saison', 'Saison', '#/naehrwerte/saison']];
@@ -1681,7 +1681,7 @@ function foodSheetHTML(f){
     : (['gemuese', 'obst'].includes(f.g) ? `<div class="fx-box"><h3>Saison</h3><p class="none">Keine heimische Saison, kommt aus dem Import.</p></div>` : '');
   return `<div class="sheet">
     <div class="sheet-bar"><button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Schließen</button></div>
-    <div class="fx-head" style="--gc:${GROUP_C[f.g]}"><span class="nu-emo" aria-hidden="true">${fe(f)}</span><div><h2>${esc(f.n)}</h2><div class="fx-sub">${esc(FOODS.groups[f.g])} · Werte pro 100 g</div></div></div>
+    <div class="fx-head" style="--gc:${GROUP_C[f.g]}"><span class="nu-emo" aria-hidden="true">${fe(f)}</span><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${esc(f.n).replace(/\//g, '/<wbr>')}</h2><div class="fx-sub">${esc(FOODS.groups[f.g])} · Werte pro 100 g</div></div></div>
     ${st.length || w.length || isSpice(f) ? `<div class="nu-badges" style="margin-bottom:14px">${st.map(badge).join('')}${w.map(x => `<span class="nb w">${esc(x)}</span>`).join('')}${isSpice(f) ? '<span class="nb s">wird nur in kleinen Mengen gegessen</span>' : ''}</div>` : ''}
     ${f.h ? `<div class="fx-hint" style="margin-bottom:16px"><p><b>Worauf achten:</b> ${esc(f.h)}</p></div>` : ''}
     <div class="fx-grid">
