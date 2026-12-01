@@ -189,6 +189,14 @@ body.sheet-open{overflow:hidden}
 .psync label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .psync select{font:inherit;font-size:.9rem;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:62vw}
 .psync .pst.err{color:#C0392B}.entry .vl{display:block;font-size:.8rem;color:var(--muted);font-weight:500}
+.nutri{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface)}
+.nutri summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.nutri summary::-webkit-details-marker{display:none}.nutri summary::after{content:'▾';color:var(--muted)}.nutri:not([open]) summary::after{content:'▸'}
+.nutri .nk{margin-left:auto;font-weight:600;color:var(--muted)}
+.nutri dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:10px 0 6px}
+.nutri dl div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+.nutri dt{color:var(--muted)}.nutri dd{margin:0;font-weight:600}
+.nutri .hint{font-size:.8rem;margin:6px 0 0}
 .variants{display:flex;flex-wrap:wrap;gap:10px 18px;margin:4px 0 14px}
 .variants .vg{display:flex;flex-direction:column;gap:6px;min-width:0}
 .variants .vgl{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -748,9 +756,8 @@ function buildModel(data){
   const report = { byName: 0, byRow: 0, fuzzy: 0, weak: 0, unresolved: [], none: 0, ext: 0 };
   dishes.forEach(d => {
     d.rec = null; const rz = d.rezept;
-    if (rz.type === 'url'){ report.ext++; return; }
-    if (rz.type === 'text') return;
     const exact = recByNorm.get(norm(d.name));
+    if (rz.type === 'url' || rz.type === 'text'){ if (exact) d.rec = exact; else if (rz.type === 'url') report.ext++; return; }
     if (exact){ d.rec = exact; report.byName++; return; }
     if (rz.type === 'internal'){
       if (rz.row){
@@ -840,8 +847,14 @@ function lineOn(vs, groups, sel){
 function variantView(p, sel){
   sel = sel && sel.length ? sel : defaultSel(p);
   const on = vs => lineOn(vs, p.groups, sel);
-  const steps = p.steps.filter((s, i) => on(p.stepVs ? p.stepVs[i] : null));
-  return { ...p, ings: p.ings.filter(i => on(i.vs)), steps, notes: (p.noteLines || []).filter(n => on(n.vs)).map(n => n.t).join('\n') };
+  // Inline: „([Advanced] mit X)“ bzw. „… [Advanced] Rest der Zeile“
+  const tg = t => t.split(',').map(x => x.trim()).filter(Boolean);
+  const inl = s => String(s)
+    .replace(/\s*\(\[([^\]]+)\]\s*([^()]*)\)/g, (m, t, x) => on(tg(t)) ? ' (' + x.trim() + ')' : '')
+    .replace(/\s+\[([^\]]+)\]\s+(.*)$/, (m, t, x) => (p.groups || []).some(g => g.opts.some(o => tg(t).map(v => v.toLowerCase()).includes(o.toLowerCase()))) ? (on(tg(t)) ? ' ' + x : '') : m)
+    .replace(/\s+([.,;:])/g, '$1');
+  const steps = p.steps.filter((s, i) => on(p.stepVs ? p.stepVs[i] : null)).map(inl);
+  return { ...p, ings: p.ings.filter(i => on(i.vs)), steps, notes: (p.noteLines || []).filter(n => on(n.vs)).map(n => inl(n.t)).join('\n') };
 }
 const selLabel = (p, sel) => (p.groups || []).length && sel && sel.length ? sel.filter((s, i) => p.groups[i] && p.groups[i].opts.length).join(' · ') : '';
 
@@ -1192,6 +1205,12 @@ function spin(){ const b = $('#roll'); b.classList.remove('spin'); void b.offset
 
 /* ============ Detailansicht ============ */
 function recipeHTML(d){
+  if (d.rec && (d.rezept.type === 'url' || d.rezept.type === 'text')){
+    let extra = '';
+    if (d.rezept.type === 'url'){ let host = ''; try { host = new URL(d.rezept.url).hostname.replace(/^www\./, ''); } catch(e){} extra = `<div class="actions" style="margin-top:0"><a class="btn small" href="${esc(d.rezept.url)}" target="_blank" rel="noopener">Original-Rezept${host ? ' (' + esc(host) + ')' : ''}</a></div>`; }
+    else extra = `<div class="note"><b>Kurzfassung</b>${esc(d.rezept.text)}</div>`;
+    return extra + recipeHTML({ ...d, rezept: { type: 'none' } });
+  }
   if (d.rezept.type === 'url'){
     let host = ''; try { host = new URL(d.rezept.url).hostname.replace(/^www\./, ''); } catch(e){}
     return `<div class="actions"><a class="btn primary" href="${esc(d.rezept.url)}" target="_blank" rel="noopener">Rezept öffnen${host ? ' (' + esc(host) + ')' : ''}</a></div>`;
@@ -1209,6 +1228,7 @@ function recipeHTML(d){
     <div class="ings"><h3>Zutaten</h3>
       <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
       <ul class="ing-list" id="ings"></ul>
+      <div id="nutriBox"></div>
     </div>
     <div><h3>Zubereitung</h3>${p.intro ? `<p class="intro">${esc(p.intro)}</p>` : ''}<ol class="steps" id="steps"></ol>
       <div id="notesBox"></div></div>
@@ -1222,6 +1242,7 @@ function fillScaled(){
   $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, factor); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
   $('#steps').innerHTML = scaleSteps(p, factor).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
+  const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p);
   const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * factor * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
   refreshPlanButtons();
 }
@@ -2093,6 +2114,83 @@ $('#ngBody').addEventListener('click', e => {
 $('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe', ngVar: 'variationen', ngLink: 'link' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
 $('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.id === 'ngGrp') NG.form.gruppe = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
 
+/* ============ Nährwerte je Gericht (Schätzung aus den Zutaten) ============ */
+const PIECE = { ei: 55, eigelb: 18, zwiebel: 110, schalotte: 30, fruehlingszwiebel: 15, knoblauch: 4, moehre: 80, kartoffel: 150, suesskartoffel: 250,
+  tomate: 120, paprika_rot: 160, paprika_gruen: 160, aubergine: 300, zucchini: 250, gurke: 350, avocado: 150, chili: 6, jalapeno: 15, zitrone: 100,
+  limette: 60, orange: 150, apfel: 180, birne: 170, banane: 120, mango: 300, brokkoli: 450, blumenkohl: 800, weisskohl: 1000, rotkohl: 1000, wirsing: 800,
+  chinakohl: 800, pakchoi: 150, lauch: 200, staudensellerie: 40, knollensellerie: 600, fenchel: 250, rotebete: 150, kohlrabi: 300, hokkaido: 1000,
+  butternut: 1200, champignon: 20, shiitake: 15, haehnchenbrust: 180, haehnchenschenkel: 120, tortilla_mais: 30, vollkornbrot: 40, roggenbrot: 45,
+  eisberg: 500, kopfsalat: 300, romana: 300, ingwer: 15, lorbeer: 0.2, nelken: 0.1, kardamom: 0.2, sternanis: 1, zitronengras: 15, pfirsich: 150,
+  kiwi: 70, mandarine: 70, artischocke: 300, radieschen: 15, granatapfel: 300, datteln: 8, feige: 50, spargel: 20 };
+const NUT_MS = () => NUT_MS.c || (NUT_MS.c = FOODS.list.map(f => ({ f, inc: f.t.filter(x => x[0] !== '!'), exc: f.t.filter(x => x[0] === '!').map(x => x.slice(1)) })));
+const NUT_ALIAS = [[/\b(paneer|panir)\b/, 'queso_fresco'], [/halloumi/, 'feta'], [/gochujang|doubanjiang|toban/, 'miso'], [/\bmirin\b/, 'ahornsirup'],
+  [/\budon\b/, 'eiernudeln'], [/huhnerfett|schweinefett|schmalz|rindertalg/, 'ghee'], [/gochugaru/, 'paprikapulver'], [/kartoffelstarke|maisstarke|reisstarke/, 'speisestaerke']];
+const NUT_SKIP = /wasser|eiswurfel|bruhe|fond\b|dashi|\bwein\b|rotwein|weisswein|weinessig|\bbier\b|lagerbier|backpulver|natron|vanilleextrakt|vanillepaste|\bmsg\b|glutamat|safran|sake|shaoxing|sherry|wodka|rum\b|amaretto|zum servieren|spiesse|holzspiesse/;
+function bestFood(text){
+  const tn = norm(String(text || '').split(/[,(]/)[0]);
+  for (const [rx, id] of NUT_ALIAS) if (rx.test(tn) && FOODS.byId.get(id)) return FOODS.byId.get(id);
+  const t = ' ' + norm(String(text || '').split(/[,(]/)[0]) + ' ', words = new Set(t.trim().split(' '));
+  let best = null, bl = 0;
+  for (const m of NUT_MS()){
+    if (m.exc.some(e => t.includes(e))) continue;
+    for (const x of m.inc){
+      const ok = x[0] === '=' ? words.has(x.slice(1)) : x[0] === '^' ? t.includes(' ' + x.slice(1)) : t.includes(x);
+      const l = x.replace(/^[=^]/, '').length; if (ok && l > bl){ best = m.f; bl = l; }
+    }
+  }
+  return best;
+}
+function ingGrams(i, f){
+  const a = i.amount2 != null ? (i.amount + i.amount2) / 2 : i.amount; if (a == null || !f) return null;
+  const u = i.unit ? UNITS[i.unit] : '', g = f.g, txt = norm(i.text);
+  const dens = g === 'fette' ? .92 : f.id === 'honig' || f.id === 'ahornsirup' ? 1.35 : 1;
+  const tbsp = g === 'fette' ? 13 : g === 'kraeuter' ? (f.id === 'salz' ? 18 : 7) : g === 'getreide' || f.id === 'kakao' || f.id === 'speisestaerke' ? 8 : f.id === 'zucker' || f.id === 'brauner_zucker' ? 12.5 : f.id === 'honig' || f.id === 'ahornsirup' ? 21 : g === 'nuesse' ? 9 : 15;
+  const fresh = f.id === 'eiernudeln' && /udon|frisch/.test(txt) ? .35 : 1;
+  if (u === 'g') return a * fresh; if (u === 'kg') return a * 1000 * fresh;
+  if (u === 'ml') return a * dens; if (u === 'l') return a * 1000 * dens;
+  if (u === 'EL') return a * tbsp; if (u === 'TL') return a * tbsp / 3;
+  if (u === 'Prise' || u === 'Prisen') return a * .4;
+  if (u === 'Tasse' || u === 'Tassen') return a * 240 * (g === 'getreide' ? .55 : dens);
+  if (/zehe/.test(txt)) return a * 4;
+  if (/\bportion/.test(txt) && /nudel|ramen|pasta/.test(txt)) return a * 90;
+  if (/\bdose/.test(txt)) return a * (g === 'huelsen' ? 240 : 400);
+  if (/\bbund\b|handvoll/.test(txt)) return a * 30;
+  if (/\bscheibe/.test(txt)) return a * (g === 'getreide' ? 40 : 15);
+  if (/\bpackung|\bpck/.test(txt)) return a * 200;
+  if (/\bstuck\b/.test(txt)) return a * 15;
+  return PIECE[f.id] != null ? a * PIECE[f.id] : null;
+}
+const NUT_KEYS = [['kcal', 'kcal', 0], ['protein', 'Eiweiß', 1], ['fat', 'Fett', 1], ['carb', 'Kohlenhydrate', 1], ['sugar', 'davon Zucker', 1], ['fiber', 'Ballaststoffe', 1]];
+function dishNutrition(d, p){
+  const sum = { kcal: 0, protein: 0, fat: 0, carb: 0, sugar: 0, fiber: 0, na: 0 }; let counted = 0, total = 0;
+  for (const i of p.ings){
+    const txt = norm(i.text || '');
+    if (NUT_SKIP.test(txt.split(/[,(]/)[0]) && !/kokos/.test(txt)) continue;
+    if (i.amount == null) continue;
+    const f = bestFood(i.text);
+    let gr = ingGrams(i, f);
+    if (gr == null && f && f.g === 'kraeuter') continue;   // Gewürze ohne Mengenangabe in Gramm: vernachlässigbar
+    total++; if (gr == null) continue;
+    if (/frittier|ausbacken|zum braten \(|ca\. \d+ mm hoch/.test(txt)) gr *= .12;   // nur die aufgesogene Menge
+    counted++;
+    for (const k of Object.keys(sum)) sum[k] += (f[k] || 0) * gr / 100;
+  }
+  if (!counted) return null;
+  const pm = d.rec && String(d.rec.text).match(/f[üu]r\s*(?:ca\.\s*)?(\d+)(?:\s*[–-]\s*(\d+))?\s*(personen?|portionen?|stücke?|cookies|buns|gläser|glas|scheiben|rollen)\b/i);
+  const per = pm ? Math.round(((+pm[1]) + (+(pm[2] || pm[1]))) / 2) : d.persons || 0, div = per || 1;
+  const unit = pm && !/^(person|portion)/i.test(pm[3]) ? (/gl[aä]s/i.test(pm[3]) ? 'Glas' : 'Stück') : 'Portion';
+  const out = {}; for (const k of Object.keys(sum)) out[k] = sum[k] / div;
+  return { v: out, counted, total, per, unit };
+}
+function nutriBoxHTML(d, p){
+  const n = d && p ? dishNutrition(d, p) : null; if (!n || n.counted < 2) return '';
+  const r = (x, dgt) => x >= 100 || !dgt ? Math.round(x).toLocaleString('de-DE') : (Math.round(x * 10) / 10).toLocaleString('de-DE');
+  const cov = n.counted / n.total, salt = n.v.na * 2.5 / 1000;
+  return `<details class="nutri"${cov >= .7 ? ' open' : ''}><summary>Nährwerte ${n.per ? 'pro ' + n.unit : 'fürs ganze Rezept'} <span class="nk">ca. ${r(n.v.kcal)} kcal</span></summary>
+    <dl>${NUT_KEYS.slice(1).map(([k, l, dg]) => `<div><dt>${l}</dt><dd>${r(n.v[k], dg)} g</dd></div>`).join('')}<div><dt>Salz</dt><dd>${r(salt, 1)} g</dd></div></dl>
+    <p class="hint">Grobe Schätzung aus ${n.counted} von ${n.total} Zutaten${n.per ? ', gerechnet für ' + n.per + (n.unit === 'Portion' ? ' Personen' : n.unit === 'Glas' ? ' Gläser' : ' Stück') : ''}. Quelle: USDA-Nährwerte, ohne Garverluste.${cov < .7 ? ' Einige Zutaten fehlen, die Werte sind eher zu niedrig.' : ''}</p></details>`;
+}
+
 /* ============ Gericht bearbeiten ============ */
 let RAW = null;
 const EDITS_KEY = 'gerichte-roster-edits-v1', EDIT_TTL = 15 * 60 * 1000;
@@ -2275,8 +2373,8 @@ async function runImport(){
     try { probe = await gs('dishes.meta', { items: [] }); }
     catch(e){ throw new Error(/Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.' : e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich.' : (e.message || String(e))); }
     if (IMP.need && !(probe.fields || []).includes(IMP.need)) throw new Error('Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.');
-    const ups = IMP.updates || [], rws = IMP.rewrites || [];
-    if (ups.length || rws.length){
+    const ups = IMP.updates || [], rws = IMP.rewrites || [], nrs = IMP.newRecipes || [];
+    if (ups.length || rws.length || nrs.length){
       try { await gs('dish.update', { tab: '__probe__', name: 'x', set: {} }); }
       catch(e){ if (/Unbekannte Aktion/.test(e.message || '')) throw new Error('Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.'); }
     }
@@ -2301,6 +2399,8 @@ async function runImport(){
         (u.tagsAdd || []).forEach(x => { if (!tags.some(y => lc(y) === lc(x))) tags.push(x); });
         if (tags.join(', ') !== (rr.o.tags || '')) set.tags = tags.join(', ');
       }
+      if (u.personen != null && String(rr.o.personen || '') !== String(u.personen)) set.personen = String(u.personen);
+      if (u.dauer != null && String(rr.o.dauer || '') !== String(u.dauer)) set.dauer = String(u.dauer);
       if (!Object.keys(set).length) continue;
       try { await gs('dish.update', { tab: u.tab, name: d.name, set }); changedN++; edits.push({ t: Date.now(), tab: u.tab, old: d.name, name: d.name, set, rec: null }); }
       catch(e){ failed.push(u.name + ': ' + e.message); }
@@ -2312,6 +2412,13 @@ async function runImport(){
       if (ws(d.rec.text) === ws(r.recipe)) continue;
       if (!(Array.isArray(r.old) ? r.old : [r.old]).some(o => ws(o) === ws(d.rec.text))){ skipped.push(r.name + ' (inzwischen bearbeitet)'); continue; }
       try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: { row: d.rec.row, name: d.rec.name } }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.rec.name, text: r.recipe } }); }
+      catch(e){ failed.push(r.name + ': ' + e.message); }
+    }
+    for (let i = 0; i < nrs.length; i++){
+      const r = nrs[i]; say(`Neue Rezepte: ${i + 1} von ${nrs.length} …`);
+      const d = findD(r.tab, r.name); if (!d){ skipped.push(r.name); continue; }
+      if (d.rec){ if (ws(d.rec.text) !== ws(r.recipe)) skipped.push(r.name + ' (hat schon ein Rezept)'); continue; }
+      try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: null }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.name, text: r.recipe } }); }
       catch(e){ failed.push(r.name + ': ' + e.message); }
     }
     saveEdits(edits);
@@ -2473,7 +2580,7 @@ function setStatus(kind, data){
 function applyData(data, kind){
   FOODREC = null; data = patchData(data); RAW = data; schedulePlanSync(600);
   M = buildModel(data); M.byId = new Map(M.dishes.map(d => [d.id, d]));
-  window.__roster = M; window.__plan = () => plan; setStatus(kind, data);
+  window.__roster = M; window.__plan = () => plan; window.__nutd = (d) => d.rec.parsed.ings.map(i => { const f = bestFood(i.text); const g = ingGrams(i, f); return [i.raw.slice(0,40), f ? f.id : "-", g == null ? null : Math.round(g), f && g ? Math.round(f.kcal * g / 100) : 0]; }); window.__nut = (d) => d.rec && d.rec.parsed.kind === "structured" ? dishNutrition(d, variantView(d.rec.parsed, [])) : null; setStatus(kind, data);
   if (!M.dishes.some(d => d.tab === S.tab)){ const first = CONFIG.tabs.findIndex((t, i) => M.dishes.some(d => d.tab === i)); S.tab = Math.max(0, first); }
   const keep = view === 'detail' && current ? { id: current.id, f: factor, y: $('#detailView').scrollTop } : null;
   renderAll(); updateBadge(); route(); renderImport();
