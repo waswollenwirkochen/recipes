@@ -214,8 +214,8 @@ function dishAdd_(b) {
 }
 
 /* Zusatzspalten für Zeitaufwand, Personenzahl, Gruppen-Eignung und vegan */
-const META_COLS = ['Dauer', 'Personen', 'Gruppe', 'Vegan'];
-const META_FIELDS = ['dauer', 'personen', 'gruppe', 'vegan'];
+const META_COLS = ['Dauer', 'Personen', 'Gruppe', 'Vegan', 'Küche', 'Tags'];
+const META_FIELDS = ['dauer', 'personen', 'gruppe', 'vegan', 'küche', 'tags'];
 function ensureCols_(sh, names) {
   const n = sh.getLastColumn();
   const headers = sh.getRange(1, 1, 1, n).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });

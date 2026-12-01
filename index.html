@@ -185,6 +185,16 @@ body.sheet-open{overflow:hidden}
 .entry .thumb{width:52px;flex:none;border-radius:10px}
 .entry .emo{font-size:1.7rem}
 .entry .nm{font-size:1rem}
+.psync{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 4px;font-size:.92rem;color:var(--muted)}
+.psync label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.psync select{font:inherit;font-size:.9rem;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:62vw}
+.psync .pst.err{color:#C0392B}.entry .vl{display:block;font-size:.8rem;color:var(--muted);font-weight:500}
+.variants{display:flex;flex-wrap:wrap;gap:10px 18px;margin:4px 0 14px}
+.variants .vg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.variants .vgl{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.variants .seg{display:flex;flex-wrap:wrap;gap:6px}
+.variants .seg button{font:inherit;font-size:.9rem;font-weight:600;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.variants .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .entry select{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;font-weight:600}
 .xbtn{border:0;background:none;cursor:pointer;width:38px;height:38px;border-radius:50%;font-size:1.4rem;line-height:1;color:var(--muted)}
 .xbtn:hover{background:var(--bg);color:var(--ink)}
@@ -512,7 +522,9 @@ const CONFIG = {
   kitchenColors: {
     asiatisch:'#B8381F', deutsch:'#2F5D8A', italienisch:'#2B7A4B', mexikanisch:'#B8791A',
     texmex:'#9A4F17', amerikanisch:'#3A4FA3', orientalisch:'#7E3A93', 'französisch':'#B53C6E',
-    griechisch:'#1B7F96', spanisch:'#C2531A', kanadisch:'#5F6F80', englisch:'#55642A'
+    griechisch:'#1B7F96', spanisch:'#C2531A', kanadisch:'#5F6F80', englisch:'#55642A', britisch:'#55642A',
+    japanisch:'#C23B3B', chinesisch:'#A8281A', koreanisch:'#8C3A6B', 'thailändisch':'#3F7F3A', vietnamesisch:'#2E7D6B',
+    indisch:'#C46A12', 'sri-lankisch':'#B5651D', indonesisch:'#8A5A2B', karibisch:'#14808C'
   },
   kitchenLabels: { texmex:'Tex-Mex' },
   // Platzhalter-Emoji nach Stichwort im Namen (erste Übereinstimmung gewinnt)
@@ -702,7 +714,9 @@ function buildModel(data){
       if (get(r, iV)) diet.add('Veggie'); if (get(r, iM)) diet.add('Fleisch'); if (get(r, iF)) diet.add('Fisch');
       if (iDiet >= 0) get(r, iDiet).toLowerCase().split(/[\/,]/).map(s => s.trim()).forEach(s => {
         if (s.startsWith('vegan')) { diet.add('Vegan'); diet.add('Veggie'); } else if (s.startsWith('veg')) diet.add('Veggie'); else if (s.startsWith('fleisch')) diet.add('Fleisch'); else if (s.startsWith('fisch')) diet.add('Fisch'); });
-      const kRaw = get(r, iK).toLowerCase();
+      const kKeys = [...new Set(get(r, iK).toLowerCase().split(/[,;\/]/).map(s => s.trim()).filter(Boolean))];
+      const kRaw = [...kKeys].reverse().find(k => CONFIG.kitchenColors[k]) || kKeys[0] || '';
+      const kitchens = kKeys.map(k => CONFIG.kitchenLabels[k] || cap(k));
       const tags = [];
       if (iSweet >= 0){ const s = get(r, iSweet).toLowerCase(); if (s.includes('beides') || (s.includes('süß') && s.includes('herz'))){ tags.push('Süß', 'Herzhaft'); } else if (s) tags.push(cap(s)); }
       get(r, iTags).split(/[,;]/).map(s => s.trim()).filter(Boolean).forEach(s => { if (/^vegan$/i.test(s)) diet.add('Vegan'); else tags.push(cap(s)); });
@@ -710,7 +724,7 @@ function buildModel(data){
       if (diet.has('Vegan')) diet.add('Veggie');
       let id = fileSlug(name) || ('g' + dishes.length); if (used.has(id)) id += '-' + (ti + 1); while (used.has(id)) id += 'x'; used.add(id);
       dishes.push({
-        id, name, tab: ti, diet: DIETS.filter(x => diet.has(x)), kitchenKey: kRaw, kitchen: kRaw ? (CONFIG.kitchenLabels[kRaw] || cap(kRaw)) : '',
+        id, name, tab: ti, diet: DIETS.filter(x => diet.has(x)), kitchenKey: kRaw, kitchenKeys: kKeys, kitchens, kitchen: kitchens.join(' · '),
         tags: [...new Set(tags)], variations: get(r, iVar), hint: get(r, iHint), rezept: classifyRezept(get(r, iRez)),
         dauer: get(r, iDur), bild: get(r, iImg), slug: fileSlug(name),
         minutes: parseMinutes(get(r, iDur)), persons: parseInt(get(r, iPers), 10) || 0, group: isYes(get(r, iGrp))
@@ -789,20 +803,47 @@ function parseRecipe(text){
   const lines = t.split('\n');
   const iIng = lines.findIndex(l => l.trim() === 'INGREDIENTS');
   if (iIng < 0) return { kind: 'free', text: t };
-  const head = lines.slice(0, iIng).filter(l => l.trim());
-  const rec = { kind: 'structured', title: head[0] || '', intro: head.slice(1).join(' '), ings: [], steps: [], notes: '' };
+  const iVar = lines.findIndex(l => l.trim() === 'VARIANTS');
+  const head = lines.slice(0, iVar >= 0 && iVar < iIng ? iVar : iIng).filter(l => l.trim());
+  const rec = { kind: 'structured', title: head[0] || '', intro: head.slice(1).join(' '), ings: [], steps: [], stepVs: [], notes: '', noteLines: [], groups: [] };
+  if (iVar >= 0 && iVar < iIng) lines.slice(iVar + 1, iIng).forEach(l => {
+    l = l.trim(); if (!l) return;
+    const m = l.match(/^([^:|]{1,40}):\s*(.+)$/), opts = (m ? m[2] : l).split('|').map(s => s.trim()).filter(Boolean);
+    if (opts.length > 1) rec.groups.push({ name: m ? m[1].trim() : '', opts });
+  });
+  // „[Veggie, Vegan] …“ am Zeilenanfang = Zeile gilt nur für diese Varianten
+  const tagged = l => { const m = l.match(/^\[([^\]]+)\]\s*(.*)$/); return m ? [m[1].split(',').map(s => s.trim()).filter(Boolean), m[2]] : [null, l]; };
   let st = 'ing';
   for (const l0 of lines.slice(iIng + 1)){
-    const l = l0.trim();
+    let l = l0.trim();
     if (l === 'STEPS'){ st = 'steps'; continue; }
     if (l === 'NOTES'){ st = 'notes'; continue; }
     if (!l) continue;
-    if (st === 'ing'){ rec.ings.push(parseIng(l.replace(/^[•*\-]\s*/, ''))); }
-    else if (st === 'steps'){ const m = l.match(/^\d+\.\s*(.*)$/); if (m) rec.steps.push(m[1]); else if (rec.steps.length) rec.steps[rec.steps.length - 1] += ' ' + l; }
-    else rec.notes += (rec.notes ? '\n' : '') + l;
+    if (st === 'ing'){ let [vs, r] = tagged(l.replace(/^[•*\-]\s*/, '')); r = r.replace(/^[•*\-]\s*/, ''); const ing = parseIng(r); ing.vs = vs; rec.ings.push(ing); }
+    else if (st === 'steps'){
+      let [vs, r] = tagged(l); const m = r.match(/^\d+\.\s*(.*)$/);
+      if (m){ const [vs2, r2] = vs ? [vs, m[1]] : tagged(m[1]); rec.steps.push(r2); rec.stepVs.push(vs2); }
+      else if (rec.steps.length) rec.steps[rec.steps.length - 1] += ' ' + l;
+    }
+    else { const [vs, r] = tagged(l); rec.noteLines.push({ vs, t: r }); rec.notes += (rec.notes ? '\n' : '') + r; }
   }
   return rec;
 }
+
+/* ============ Varianten ============ */
+const defaultSel = p => (p.groups || []).map(g => g.opts[0]);
+function lineOn(vs, groups, sel){
+  if (!vs || !groups || !groups.length) return true;
+  const L = vs.map(v => v.toLowerCase());
+  return groups.every((g, gi) => { const inG = g.opts.filter(o => L.includes(o.toLowerCase())); return !inG.length || inG.some(o => o.toLowerCase() === String(sel[gi] || g.opts[0]).toLowerCase()); });
+}
+function variantView(p, sel){
+  sel = sel && sel.length ? sel : defaultSel(p);
+  const on = vs => lineOn(vs, p.groups, sel);
+  const steps = p.steps.filter((s, i) => on(p.stepVs ? p.stepVs[i] : null));
+  return { ...p, ings: p.ings.filter(i => on(i.vs)), steps, notes: (p.noteLines || []).filter(n => on(n.vs)).map(n => n.t).join('\n') };
+}
+const selLabel = (p, sel) => (p.groups || []).length && sel && sel.length ? sel.filter((s, i) => p.groups[i] && p.groups[i].opts.length).join(' · ') : '';
 
 /* ============ Mengen umrechnen ============ */
 const FR = { .25:'¼', .5:'½', .75:'¾' };
@@ -858,11 +899,102 @@ function loadPlan(){
   try { const p = JSON.parse(localStorage.getItem(PLAN_KEY)); if (p && Array.isArray(p.entries)) return { entries: p.entries, manual: p.manual || [], checked: p.checked || {}, cats: p.cats || {} }; } catch(e){}
   return { entries: [], manual: [], checked: {}, cats: {} };
 }
-function savePlan(){ try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} updateBadge(); }
+function savePlan(quiet){ try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} updateBadge(); if (!quiet) schedulePlanSync(); }
 const uid = () => Math.random().toString(36).slice(2, 9);
-function addEntry(id, day, f){ plan.entries.push({ u: uid(), id, day, f: f || 1 }); savePlan(); }
+function addEntry(id, day, f, v){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); plan.entries.push(e); savePlan(); }
 function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); savePlan(); }
 function updateBadge(){ const n = plan.entries.length; const b = $('#pbadge'); b.hidden = !n; b.textContent = n; }
+
+/* ============ Wochenplan synchronisieren (verschlüsselt über die Einkaufs-App-Verbindung) ============ */
+const PLAN_BASE = 'gerichte-roster-plan-base-v1', PLAN_SHARE = 'gerichte-roster-plan-share-v1';
+let planSyncT = null, planSyncing = false, planSyncAgain = false, planSyncState = { ok: 0, err: '' };
+function planShareKey(conn){
+  if (!conn) return null;
+  let k = ''; try { k = localStorage.getItem(PLAN_SHARE) || ''; } catch(e){}
+  if (k === 'off') return null;
+  const l = conn.l.find(x => x.k === k) || conn.l.find(x => /gemeinsam|geteilt|zusammen|wir|uns|jenny|familie|wg/i.test(x.n || '')) || null;
+  return l;
+}
+function planSyncHTML(){
+  const conn = shopConn();
+  if (!conn) return `<div class="psync"><span>📱 Der Plan liegt nur auf diesem Gerät. Zum Teilen und Synchronisieren einmal die <a href="${esc(CONFIG.shopUrl)}">Einkaufs-App</a> verbinden (⋯ → „Mit Gerichte-Roster verbinden“).</span></div>`;
+  const l = planShareKey(conn);
+  const opts = `<option value="off"${!l ? ' selected' : ''}>nur auf diesem Gerät</option>` + conn.l.map(x => `<option value="${esc(x.k)}"${l && l.k === x.k ? ' selected' : ''}>mit allen in „${esc(x.n || 'Liste')}“</option>`).join('');
+  const st = !l ? '' : planSyncState.err ? `<span class="pst err">${esc(planSyncState.err)}</span>` : planSyncState.ok ? `<span class="pst">✓ synchron · ${new Date(planSyncState.ok).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>` : `<span class="pst">wird synchronisiert …</span>`;
+  return `<div class="psync"><label>👥 Plan teilen <select id="planShare">${opts}</select></label>${st}</div>`;
+}
+const planMaps = p => ({
+  entries: Object.fromEntries((p.entries || []).map(e => [e.u, JSON.stringify({ id: e.id, day: e.day, f: e.f, v: e.v || null })])),
+  manual: Object.fromEntries((p.manual || []).map(m => [m.t, m.done ? '1' : '0'])),
+  checked: Object.fromEntries(Object.keys(p.checked || {}).filter(k => p.checked[k]).map(k => [k, '1'])),
+  cats: Object.fromEntries(Object.entries(p.cats || {}).map(([k, v]) => [k, String(v)]))
+});
+function merge3(B, L, S){
+  const R = { ...S };
+  new Set([...Object.keys(L), ...Object.keys(B)]).forEach(k => { if (L[k] !== B[k]){ if (L[k] === undefined) delete R[k]; else R[k] = L[k]; } });
+  return R;
+}
+function fromMaps(m, order){
+  const pos = new Map(order.map((u, i) => [u, i]));
+  const entries = Object.entries(m.entries).map(([u, s]) => { const o = JSON.parse(s); const e = { u, id: o.id, day: o.day, f: o.f || 1 }; if (o.v) e.v = o.v; return e; })
+    .sort((a, b) => (pos.has(a.u) ? pos.get(a.u) : 1e9) - (pos.has(b.u) ? pos.get(b.u) : 1e9));
+  return { entries, manual: Object.entries(m.manual).map(([t, d]) => ({ t, done: d === '1' })), checked: Object.fromEntries(Object.keys(m.checked).map(k => [k, true])), cats: { ...m.cats } };
+}
+function schedulePlanSync(ms){ clearTimeout(planSyncT); planSyncT = setTimeout(syncPlan, ms == null ? 1500 : ms); }
+async function syncPlan(){
+  const conn = shopConn(), l = planShareKey(conn); if (!conn || !l || !shopRepo()) return;
+  if (planSyncing){ planSyncAgain = true; return; }
+  planSyncing = true;
+  try {
+    const fid = [...new Uint8Array(await crypto.subtle.digest('SHA-256', shTe.encode('plan:' + l.k)))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', shTe.encode('plankey:' + l.k)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const api = 'https://api.github.com/repos/' + shopRepo() + '/contents/plans/' + fid + '.json';
+    const H = { Authorization: 'Bearer ' + conn.t, Accept: 'application/vnd.github+json' };
+    let base = null; try { const b = JSON.parse(localStorage.getItem(PLAN_BASE) || 'null'); if (b && b.k === l.k) base = b.m; } catch(e){}
+    for (let attempt = 0; attempt < 4; attempt++){
+      const r = await fetch(api + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: H });
+      let S = { entries: {}, manual: {}, checked: {}, cats: {} }, sha = null;
+      if (r.ok){
+        const j = await r.json(); sha = j.sha;
+        const o = JSON.parse(atob(String(j.content).replace(/\s/g, '')));
+        S = { ...S, ...JSON.parse(shTd.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: shUnB64(o.iv) }, key, shUnB64(o.ct)))) };
+      } else if (r.status !== 404) throw new Error(r.status === 401 || r.status === 403 ? 'Zugang zur Einkaufs-App abgelaufen' : 'GitHub ' + r.status);
+      const L = planMaps(plan), B = base || { entries: {}, manual: {}, checked: {}, cats: {} };
+      const R = {}; ['entries', 'manual', 'checked', 'cats'].forEach(c => R[c] = merge3(B[c] || {}, L[c], S[c] || {}));
+      if (JSON.stringify(R) !== JSON.stringify(S)){
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, shTe.encode(JSON.stringify(R))));
+        const body = { message: 'Wochenplan', content: btoa(JSON.stringify({ v: 1, iv: shB64(iv), ct: shB64(ct) })), branch: 'main' }; if (sha) body.sha = sha;
+        const w = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (w.status === 409 || w.status === 422) continue;
+        if (!w.ok) throw new Error('GitHub ' + w.status);
+      }
+      let changed = false;
+      if (JSON.stringify(planMaps(plan)) === JSON.stringify(L)){   // keine lokale Änderung während des Abgleichs
+        changed = JSON.stringify(R) !== JSON.stringify(L);
+        if (changed){ plan = fromMaps(R, plan.entries.map(e => e.u)); savePlan(true); }
+        try { localStorage.setItem(PLAN_BASE, JSON.stringify({ k: l.k, m: R })); } catch(e){}
+      } else planSyncAgain = true;
+      planSyncState = { ok: Date.now(), err: '' };
+      refreshPlanViews(!changed);
+      break;
+    }
+  } catch(e){ planSyncState = { ok: 0, err: 'Nicht synchron: ' + (e.message || e) }; refreshPlanViews(true); }
+  finally { planSyncing = false; if (planSyncAgain){ planSyncAgain = false; schedulePlanSync(300); } }
+}
+function refreshPlanViews(statusOnly){
+  const ps = $('.psync');
+  if (statusOnly){ if (ps && !(document.activeElement && document.activeElement.id === 'planShare')) ps.outerHTML = planSyncHTML(); return; }
+  if (view === 'plan') renderPlan(location.hash.includes('einkauf') ? 'einkauf' : 'plan');
+  else if (view === 'detail') refreshPlanButtons();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedulePlanSync(200); });
+setInterval(() => { if (document.visibilityState === 'visible') syncPlan(); }, 45000);
+document.addEventListener('change', e => {
+  if (e.target.id !== 'planShare') return;
+  try { localStorage.setItem(PLAN_SHARE, e.target.value); localStorage.removeItem(PLAN_BASE); } catch(er){}
+  planSyncState = { ok: 0, err: '' }; refreshPlanViews(); schedulePlanSync(50);
+});
 
 /* ============ Einkaufsliste ============ */
 const STOP = new Set(['kaltes','kalter','kalte','warmes','warmer','warme','lauwarmes','heisses','getrocknete','getrockneter','getrocknetes','grosse','grosser','grosses','grossen','kleine','kleiner','kleinen','mittelgrosse','mittelgrosser','frische','frischer','frisches','frischen','frisch','reife','reifer','feine','feiner','grobe','junge','junger']);
@@ -948,9 +1080,9 @@ function aggregate(){
   const lines = new Map(), nach = new Map(), noList = [];
   plan.entries.forEach(e => {
     const d = dishById(e.id); if (!d) return;
-    const p = d.rec && d.rec.parsed;
-    if (!p || p.kind !== 'structured'){ noList.push({ d, e }); return; }
-    p.ings.forEach(i => {
+    const p0 = d.rec && d.rec.parsed;
+    if (!p0 || p0.kind !== 'structured'){ noList.push({ d, e }); return; }
+    variantView(p0, e.v).ings.forEach(i => {
       const key = ingKey(i.text); if (!key) return;
       if (i.amount == null){ if (!nach.has(key) && !lines.has(key)) nach.set(key, { key, name: i.text }); return; }
       let a = (i.amount2 != null ? i.amount2 : i.amount) * e.f, unit = i.unit ? UNITS[i.unit] : '';
@@ -978,7 +1110,7 @@ function aggregate(){
 let M = { dishes: [], recipes: [], report: {}, byId: new Map() };
 let G = { v: {}, g: {} }; const localPrev = {};
 const S = { tab: 0, diet: new Set(), kitchen: new Set(), tag: new Set(), time: new Set(), grp: new Set(), q: '', all: false, filterOpen: false };
-let lastList = [], listScroll = 0, cameInApp = false, rolled = false, factor = 1, current = null, wake = null, incoming = null, pickDay = 0;
+let lastList = [], listScroll = 0, cameInApp = false, rolled = false, factor = 1, vsel = [], current = null, wake = null, incoming = null, pickDay = 0;
 
 function dishColor(d){ return CONFIG.kitchenColors[d.kitchenKey] || '#4F5E58'; }
 function imgSrc(d){
@@ -995,7 +1127,7 @@ function matches(d, skip){
   const searching = !!S.q.trim();
   if (!(searching && S.all) && d.tab !== S.tab) return false;
   if (S.diet.size && !d.diet.some(x => S.diet.has(x))) return false;
-  if (S.kitchen.size && !S.kitchen.has(d.kitchen)) return false;
+  if (S.kitchen.size && !d.kitchens.some(k => S.kitchen.has(k))) return false;
   if (S.tag.size && !d.tags.some(x => S.tag.has(x))) return false;
   if (S.time.size && ![...S.time].some(x => inTime(d, x))) return false;
   if (S.grp.size && !d.group) return false;
@@ -1013,7 +1145,7 @@ function renderPanel(){
   const scope = M.dishes.filter(d => (S.q.trim() && S.all) || d.tab === S.tab);
   const uniq = f => [...new Set(scope.flatMap(f))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
   const diets = ['Veggie', 'Vegan', 'Fleisch', 'Fisch'].filter(x => scope.some(d => d.diet.includes(x)));
-  const kitchens = uniq(d => [d.kitchen]), tags = uniq(d => d.tags);
+  const kitchens = uniq(d => d.kitchens), tags = uniq(d => d.tags);
   const grp = (title, key, vals, dot) => vals.length ? `<div class="group"><h3>${title}</h3><div class="chips">${vals.map(v =>
     `<button class="chip" type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${S[key].has(v)}">${dot ? `<i class="dot ${dotCls(v)}"></i>` : ''}${esc(v)}</button>`).join('')}</div></div>` : '';
   const times = scope.some(d => d.minutes) ? TIME.map(x => x[0]).filter(l => scope.some(d => inTime(d, l)) || S.time.has(l)) : [];
@@ -1072,17 +1204,21 @@ function recipeHTML(d){
     const looksMd = /(^|\n)#{1,4}\s|\*\*/.test(p.text);
     return `<div class="recipe"><div>${looksMd ? `<div class="md">${mdLite(p.text)}</div>` : `<p class="rtext">${linkify(esc(p.text))}</p>`}</div></div>`;
   }
-  return `<div class="recipe two">
+  const vg = (p.groups || []).length ? `<div class="variants" id="variants">${p.groups.map((g, gi) => `<div class="vg">${g.name ? `<span class="vgl">${esc(g.name)}</span>` : ''}<div class="seg" role="group" aria-label="${esc(g.name || 'Variante')}">${g.opts.map(o => `<button type="button" data-vg="${gi}" data-vo="${esc(o)}" aria-pressed="${o === vsel[gi]}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>` : '';
+  return `${vg}<div class="recipe two">
     <div class="ings"><h3>Zutaten</h3>
       <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
       <ul class="ing-list" id="ings"></ul>
     </div>
     <div><h3>Zubereitung</h3>${p.intro ? `<p class="intro">${esc(p.intro)}</p>` : ''}<ol class="steps" id="steps"></ol>
-      ${p.notes ? `<div class="note notes"><b>Hinweise</b>${esc(p.notes).replace(/\n/g, '<br>')}</div>` : ''}</div>
+      <div id="notesBox"></div></div>
   </div>`;
 }
 function fillScaled(){
-  const p = current && current.rec && current.rec.parsed; if (!p || p.kind !== 'structured') return;
+  const p0 = current && current.rec && current.rec.parsed; if (!p0 || p0.kind !== 'structured') return;
+  const p = variantView(p0, vsel);
+  $$('#variants [data-vg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vo === vsel[+b.dataset.vg]));
+  const nb = $('#notesBox'); if (nb) nb.innerHTML = p.notes ? `<div class="note notes"><b>Hinweise</b>${esc(p.notes).replace(/\n/g, '<br>')}</div>` : '';
   $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, factor); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
   $('#steps').innerHTML = scaleSteps(p, factor).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
@@ -1101,10 +1237,10 @@ function refreshPlanButtons(){
   }
 }
 function showDetail(d, keepFactor){
-  current = d; if (!keepFactor) factor = 1;
+  current = d; if (!keepFactor){ factor = 1; vsel = d.rec && d.rec.parsed && d.rec.parsed.groups ? defaultSel(d.rec.parsed) : []; }
   const t = CONFIG.tabs[d.tab];
   const facts = [`<span class="fact">${esc(t.label)}</span>`, ...showDiet(d).map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
-    d.kitchen ? `<span class="fact">${esc(d.kitchen)}</span>` : '', ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
+    ...d.kitchens.map(k => `<span class="fact">${esc(k)}</span>`), ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
     d.minutes ? `<span class="fact">⏱ ca. ${fmtMin(d.minutes)}</span>` : d.dauer ? `<span class="fact">⏱ ${esc(d.dauer)}</span>` : '',
     d.persons ? `<span class="fact">🍽 für ${d.persons} ${d.persons === 1 ? 'Person' : 'Personen'}</span>` : '',
     d.group ? `<span class="fact">👥 gut für Gruppen</span>` : ''].join('');
@@ -1151,13 +1287,14 @@ function entryHTML(e){
   const d = dishById(e.id);
   const sel = `<select data-u="${e.u}" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<option value="${f}"${f === e.f ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   if (!d) return `<div class="entry"><span class="mini"><span class="nm">Gericht nicht mehr vorhanden</span></span><button class="xbtn" data-rm="${e.u}" aria-label="Entfernen">×</button></div>`;
-  return `<div class="entry"><a class="mini" href="#/g/${esc(d.id)}">${thumbHTML(d)}<span class="nm">${esc(d.name)}</span></a>${sel}<button class="xbtn" data-rm="${e.u}" aria-label="${esc(d.name)} entfernen">×</button></div>`;
+  const vl = d.rec && d.rec.parsed && d.rec.parsed.groups && d.rec.parsed.groups.length ? selLabel(d.rec.parsed, e.v && e.v.length ? e.v : defaultSel(d.rec.parsed)) : '';
+  return `<div class="entry"><a class="mini" href="#/g/${esc(d.id)}">${thumbHTML(d)}<span class="nm">${esc(d.name)}${vl ? `<small class="vl">${esc(vl)}</small>` : ''}</span></a>${sel}<button class="xbtn" data-rm="${e.u}" aria-label="${esc(d.name)} entfernen">×</button></div>`;
 }
 function renderPlan(sub){
   const agg = aggregate();
   const toBuy = agg.items.filter(i => i.cat !== 'ess');
   const nShop = toBuy.length + plan.manual.length;
-  let html = `<h1>Wochenplan</h1><p class="lead">Gerichte auf Wochentage legen, Mengen anpassen und die Zutaten als Einkaufsliste sammeln. Der Plan wird auf diesem Gerät gespeichert.</p>`;
+  let html = `<h1>Wochenplan</h1><p class="lead">Gerichte auf Wochentage legen, Mengen anpassen und die Zutaten als Einkaufsliste sammeln.</p>${planSyncHTML()}`;
   if (incoming) html += `<div class="banner" id="incoming"><span>Dieser Link enthält einen Wochenplan mit ${incoming.length} ${incoming.length === 1 ? 'Eintrag' : 'Einträgen'}. Der aktuelle Plan wird dabei ersetzt.</span><span class="actions" style="margin:0"><button class="btn primary small" id="inYes" type="button">Übernehmen</button><button class="btn small" id="inNo" type="button">Verwerfen</button></span></div>`;
   html += `<div class="tabs"><a class="tab" href="#/plan" aria-selected="${sub !== 'einkauf'}">Plan <span class="n2">${plan.entries.length}</span></a><a class="tab" href="#/plan/einkauf" aria-selected="${sub === 'einkauf'}">Einkaufsliste <span class="n2">${nShop}</span></a></div>`;
   if (sub !== 'einkauf'){
@@ -1835,7 +1972,7 @@ function guess(d){
       : (t.match(/parmesan|pasta|risotto|mozzarella|pesto|gnocchi|basilikum|spaghetti|penne|lasagne|ricotta|oregano/g) || []).length >= 2 ? 'italienisch' : /sojasauce|sesamol|sichuan|wok/.test(t) ? 'chinesisch' : '';
   }
   // an vorhandene Schreibweise anpassen
-  const known = [...new Set(M.dishes.map(x => x.kitchenKey).filter(Boolean))];
+  const known = [...new Set(M.dishes.flatMap(x => x.kitchenKeys))];
   const kk = known.find(x => norm(x) === norm(k)) || k;
   return { tab, diet, kueche: kk, suess: tab === 'Desserts' ? 'süß' : 'herzhaft' };
 }
@@ -1857,7 +1994,7 @@ function ngRender(){
   }
   const d = NG.data, g = NG.form, ed = NG.mode === 'edit';
   $('#ngTitle').textContent = ed ? 'Gericht bearbeiten' : 'Gericht hinzufügen';
-  const kitchens = [...new Set(M.dishes.map(x => x.kitchenKey).filter(Boolean))].sort(), tags = [...new Set(M.dishes.flatMap(x => x.tags))].filter(t => !/^(süß|herzhaft)$/i.test(t)).sort();
+  const kitchens = [...new Set(M.dishes.flatMap(x => x.kitchenKeys))].sort(), tags = [...new Set(M.dishes.flatMap(x => x.tags))].filter(t => !/^(süß|herzhaft)$/i.test(t)).sort();
   b.innerHTML = `${NG.note ? `<div class="ng-note">${esc(NG.note)}</div>` : ''}
     <div class="ng-grid">
       <label class="ng-full">Name<input id="ngName" type="text" value="${esc(g.name)}"></label>
@@ -1959,7 +2096,7 @@ $('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.targe
 /* ============ Gericht bearbeiten ============ */
 let RAW = null;
 const EDITS_KEY = 'gerichte-roster-edits-v1', EDIT_TTL = 15 * 60 * 1000;
-const META_NAME = { dauer: 'Dauer', personen: 'Personen', gruppe: 'Gruppe', vegan: 'Vegan' };
+const META_NAME = { dauer: 'Dauer', personen: 'Personen', gruppe: 'Gruppe', vegan: 'Vegan', 'küche': 'Küche', tags: 'Tags' };
 function loadEdits(){ try { return (JSON.parse(localStorage.getItem(EDITS_KEY)) || []).filter(e => Date.now() - e.t < EDIT_TTL); } catch(e){ return []; } }
 function saveEdits(l){ try { localStorage.setItem(EDITS_KEY, JSON.stringify(l)); } catch(e){} }
 const lc = s => String(s == null ? '' : s).trim().toLowerCase();
@@ -2023,9 +2160,9 @@ function edDiff(){
   const cDiet = hdrOf(h, x => x.includes('veggie') && x.includes('/'));
   if (cDiet && ['veggie', 'Fleisch', 'Fisch', 'vegan'].some(v => has(v) !== was(v))) put(cDiet, diet.filter(x => x !== 'vegan' || !h.includes('vegan')).join('/'));
   if (has('vegan') !== was('vegan') || (h.includes('vegan') && !o.vegan && has('vegan'))) set.vegan = has('vegan') ? 'ja' : 'nein';
-  if (E.kK) put(E.kK, $('#ngK').value.trim()); else if ($('#ngK').value.trim()) toast('Hinweis: Dieser Reiter hat keine Spalte „Küche“.');
+  put(E.kK || 'küche', $('#ngK').value.trim());
   let tags = $('#ngTags').value.trim(); if (/vegan/i.test(o.tags || '') && has('vegan') && !h.includes('vegan')) tags = [tags, 'Vegan'].filter(Boolean).join(', ');
-  if ('tags' in o) put('tags', tags);
+  put('tags', tags);
   if (E.kS) put(E.kS, $('#ngSweet').value);
   const dur = $('#ngDur').value.trim(); put('dauer', parseMinutes(dur) && /^\d+$/.test(dur) ? dur : (parseMinutes(dur) ? String(parseMinutes(dur)) : dur));
   put('personen', String(parseInt($('#ngPers').value, 10) || ''));
@@ -2138,6 +2275,11 @@ async function runImport(){
     try { probe = await gs('dishes.meta', { items: [] }); }
     catch(e){ throw new Error(/Unbekannte Aktion/.test(e.message || '') ? 'Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.' : e.message === 'Keine Berechtigung' || e.message === 'Nicht angemeldet' ? 'Nur als Admin möglich.' : (e.message || String(e))); }
     if (IMP.need && !(probe.fields || []).includes(IMP.need)) throw new Error('Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.');
+    const ups = IMP.updates || [], rws = IMP.rewrites || [];
+    if (ups.length || rws.length){
+      try { await gs('dish.update', { tab: '__probe__', name: 'x', set: {} }); }
+      catch(e){ if (/Unbekannte Aktion/.test(e.message || '')) throw new Error('Das Apps Script ist noch auf dem alten Stand: bitte die neue Code.gs einfügen und eine neue Version bereitstellen.'); }
+    }
     const todo = impNew(), failed = []; let added = 0;
     for (let i = 0; i < todo.length; i++){
       const r = todo[i]; say(`Gericht ${i + 1} von ${todo.length}: ${r.name} …`);
@@ -2146,18 +2288,46 @@ async function runImport(){
         added++;
       } catch(e){ if (!/schon/.test(e.message || '')) failed.push(r.name + ': ' + e.message); }
     }
+    // Küche/Tags bestehender Gerichte und Rezept-Umstellungen
+    const skipped = [], edits = loadEdits(); let changedN = 0;
+    const findD = (tab, name) => M.dishes.find(x => CONFIG.tabs[x.tab].name === tab && norm(x.name) === norm(name));
+    for (let i = 0; i < ups.length; i++){
+      const u = ups[i]; say(`Küche und Tags: ${i + 1} von ${ups.length} …`);
+      const d = findD(u.tab, u.name), rr = d && rawRow(d); if (!rr){ skipped.push(u.name); continue; }
+      const set = {}, kk = Object.keys(rr.o).find(k => k === 'küche' || k === 'kueche');
+      if (u.kueche != null && lc(rr.o[kk || 'küche']) !== lc(u.kueche)) set[kk || 'küche'] = u.kueche;
+      if (u.tagsAdd || u.tagsRemove){
+        let tags = (rr.o.tags || '').split(/[,;]/).map(s => s.trim()).filter(Boolean).filter(x => !(u.tagsRemove || []).some(y => lc(y) === lc(x)));
+        (u.tagsAdd || []).forEach(x => { if (!tags.some(y => lc(y) === lc(x))) tags.push(x); });
+        if (tags.join(', ') !== (rr.o.tags || '')) set.tags = tags.join(', ');
+      }
+      if (!Object.keys(set).length) continue;
+      try { await gs('dish.update', { tab: u.tab, name: d.name, set }); changedN++; edits.push({ t: Date.now(), tab: u.tab, old: d.name, name: d.name, set, rec: null }); }
+      catch(e){ failed.push(u.name + ': ' + e.message); }
+    }
+    const ws = s => String(s || '').replace(/\s+/g, ' ').trim();
+    for (let i = 0; i < rws.length; i++){
+      const r = rws[i]; say(`Rezepte mit Varianten: ${i + 1} von ${rws.length} …`);
+      const d = findD(r.tab, r.name); if (!d || !d.rec){ skipped.push(r.name); continue; }
+      if (ws(d.rec.text) === ws(r.recipe)) continue;
+      if (ws(d.rec.text) !== ws(r.old)){ skipped.push(r.name + ' (inzwischen bearbeitet)'); continue; }
+      try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: { row: d.rec.row, name: d.rec.name } }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.rec.name, text: r.recipe } }); }
+      catch(e){ failed.push(r.name + ': ' + e.message); }
+    }
+    saveEdits(edits);
     const covered = new Set(IMP.meta.map(x => x.tab + '|' + norm(x.name)));
     (IMP.recipes || []).forEach(r => covered.add(r.tab + '|' + norm(r.name)));
     const offen = new Set((IMP.offen || []).map(norm)), vg = IMP.need === 'vegan';
     const est = !(vg || IMP.estimate) ? [] : M.dishes.filter(d => (vg ? !d.diet.includes('Vegan') && !offen.has(norm(d.name)) : !d.minutes) && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
       .map(d => { const e = vg ? estimateVegan(d) : estimateMeta(d); return e && { tab: CONFIG.tabs[d.tab].name, name: d.name, ...e }; }).filter(Boolean);
     say('Wird in die Tabelle eingetragen …');
-    const res = await gs('dishes.meta', { items: [...IMP.meta, ...est] });
+    const res = IMP.meta.length || est.length ? await gs('dishes.meta', { items: [...IMP.meta, ...est] }) : { updated: 0 };
+    applyData(readCache() || RAW, 'live');
     if (failed.length){ say('Teilweise fehlgeschlagen, bitte noch einmal tippen: ' + failed.join(' · '), true); btn.disabled = false; impBusy = false; return; }
     try { localStorage.setItem(IMP_KEY, IMP.id); } catch(e){}
     try { const ex = await ghGet(IMP_PATH); if (ex) await ghDelete(IMP_PATH, ex.sha, 'Import erledigt'); } catch(e){}
     impBusy = false; IMP = null; renderImport();
-    toast(`Fertig: ${added ? added + ' neue Gerichte, ' : ''}${res.updated} Gerichte ergänzt${est.length ? ' (' + est.length + ' davon aus dem Rezept geschätzt)' : ''}. Die Seite aktualisiert sich gleich.`);
+    toast(`Fertig: ${added ? added + ' neue Gerichte' : ''}${changedN ? (added ? ', ' : '') + changedN + ' Gerichte angepasst' : ''}${res.updated ? ', ' + res.updated + ' Gerichte ergänzt' : ''}${est.length ? ' (' + est.length + ' davon aus dem Rezept geschätzt)' : ''}.${skipped.length ? ' Übersprungen: ' + skipped.join(', ') + '.' : ''}`);
     [4000, 60000, 180000].forEach(t => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), t));
   } catch(e){ say('Fehlgeschlagen: ' + (e.message || e), true); btn.disabled = false; impBusy = false; }
 }
@@ -2238,12 +2408,13 @@ $('#detailView').addEventListener('click', e => {
   const pb = e.target.closest('#planbtn'); if (pb){ const dp = $('#daypick'); dp.hidden = !dp.hidden; pb.setAttribute('aria-expanded', !dp.hidden); return; }
   const dy = e.target.closest('#daypick .day'); if (dy){
     const day = +dy.dataset.day, ex = plan.entries.find(x => x.id === current.id && x.day === day);
-    if (ex) removeEntry(ex.u); else addEntry(current.id, day, factor);
+    if (ex) removeEntry(ex.u); else addEntry(current.id, day, factor, vsel);
     refreshPlanButtons(); return;
   }
   const f = e.target.closest('.scale button'); if (f){ factor = +f.dataset.f; fillScaled(); return; }
   if (e.target.closest('#imgAdd')){ openCropper('main', current); return; }
   if (e.target.closest('#editDish')){ openEdit(current); return; }
+  const vb = e.target.closest('[data-vg]'); if (vb){ vsel[+vb.dataset.vg] = vb.dataset.vo; fillScaled(); return; }
   if (e.target.closest('#guestAdd')){ openCropper('guest', current); return; }
   const gb = e.target.closest('.gal-row button'); if (gb){ openLightbox(current.slug, +gb.dataset.gi); }
 });
@@ -2300,7 +2471,7 @@ function setStatus(kind, data){
   }
 }
 function applyData(data, kind){
-  FOODREC = null; data = patchData(data); RAW = data;
+  FOODREC = null; data = patchData(data); RAW = data; schedulePlanSync(600);
   M = buildModel(data); M.byId = new Map(M.dishes.map(d => [d.id, d]));
   window.__roster = M; window.__plan = () => plan; setStatus(kind, data);
   if (!M.dishes.some(d => d.tab === S.tab)){ const first = CONFIG.tabs.findIndex((t, i) => M.dishes.some(d => d.tab === i)); S.tab = Math.max(0, first); }
