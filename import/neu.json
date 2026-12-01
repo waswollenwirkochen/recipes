@@ -1,0 +1,36 @@
+{
+ "id": "2026-12-curd-chutney",
+ "label": "2 neue Rezepte: Lemon Curd und Zwiebel-Chutney (Reiter Dips, Snacks & Spreads).",
+ "recipes": [
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Lemon Curd",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "britisch",
+   "tags": "Aufstrich, Einmachen",
+   "suess": "süß",
+   "dauer": "140",
+   "personen": "",
+   "gruppe": "ja",
+   "recipe": "Lemon Curd\nCremiger, frisch-säuerlicher Zitronenaufstrich für Scones, Toast, Tartes oder Joghurt.\n\nINGREDIENTS\n• 3 Bio-Zitronen (Saft und Abrieb)\n• 150 grams Zucker\n• 2 Eier\n• 2 Eigelb\n• 100 grams kalte Butter, gewürfelt\n• 1 pinch Salz\n\nSTEPS\n1. Zwei kleine Schraubgläser mit kochendem Wasser ausspülen oder 10 Minuten bei 120 °C in den Ofen stellen.\n2. Die Zitronenschale fein abreiben, dann die Zitronen auspressen (ca. 120 ml Saft).\n3. Zitronensaft, Abrieb, Zucker, Eier, Eigelb und Salz in einer hitzefesten Schüssel glatt verquirlen.\n4. Die Schüssel über einen Topf mit leicht siedendem Wasser setzen (sie darf das Wasser nicht berühren). Ständig rühren, bis die Masse nach ca. 10 Minuten puddingartig eindickt und am Löffelrücken haften bleibt (ca. 82 °C). Nicht kochen lassen, sonst stockt das Ei.\n5. Vom Wasserbad nehmen und die Butter Stück für Stück unterrühren, bis der Curd glänzend und seidig ist. Für eine ganz glatte Konsistenz durch ein feines Sieb streichen.\n6. Heiß in die Gläser füllen, verschließen, abkühlen lassen und kalt stellen. Beim Abkühlen wird er noch fester.\n\nNOTES\nErgibt ca. 2 kleine Gläser (400 g), ca. 20 Minuten plus Abkühlen.\nHält sich im Kühlschrank etwa 2 Wochen.\nFunktioniert auch mit Limetten, Blutorangen oder Maracuja (dann 30 g weniger Zucker).\nÜbrige Eiweiße eignen sich für Baiser.\nVegan: Eier durch 2 EL Speisestärke ersetzen, die mit dem Saft und 100 ml Wasser verrührt wird; Butter durch vegane Butter oder Kokosöl ersetzen und direkt im Topf aufkochen, bis die Masse eindickt."
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Zwiebel-Chutney",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "britisch",
+   "tags": "Aufstrich, Einmachen",
+   "suess": "herzhaft",
+   "dauer": "75",
+   "personen": "",
+   "gruppe": "ja",
+   "recipe": "Zwiebel-Chutney\nSüß-säuerliches, langsam karamellisiertes Zwiebelchutney zu Käse, Burgern, Brotzeit oder Bratwurst.\n\nINGREDIENTS\n• 1 kilograms rote Zwiebeln\n• 3 tablespoons Olivenöl\n• 100 grams brauner Zucker\n• 80 milliliters Balsamico-Essig\n• 60 milliliters Rotweinessig\n• 100 milliliters Rotwein (oder Traubensaft)\n• 1 teaspoons Salz\n• 1 teaspoons Senfkörner\n• 1 teaspoons Thymian, getrocknet\n• 2 Lorbeerblätter\n• 0.5 teaspoons Chiliflocken\n• 0.5 teaspoons schwarzer Pfeffer\n\nSTEPS\n1. Zwiebeln halbieren und in dünne Halbringe schneiden.\n2. Olivenöl in einem breiten Topf erhitzen. Zwiebeln, Salz, Senfkörner, Thymian und Lorbeer dazugeben und bei mittlerer bis niedriger Hitze mit Deckel ca. 20 Minuten weich dünsten.\n3. Deckel abnehmen, Zucker unterrühren und offen ca. 20 Minuten weitergaren, bis die Zwiebeln tief goldbraun sind. Regelmäßig rühren.\n4. Beide Essige, Rotwein, Chili und Pfeffer dazugeben und offen ca. 25 Minuten köcheln, bis die Flüssigkeit sirupartig ist und ein Löffel eine Spur über den Topfboden zieht.\n5. Lorbeer entfernen, abschmecken, heiß in sterilisierte Schraubgläser füllen, sofort verschließen und 5 Minuten auf den Deckel stellen.\n\nNOTES\nErgibt ca. 3 Gläser (600 g), ca. 75 Minuten.\nSchmeckt nach ein paar Tagen Durchziehen am besten. Ungeöffnet mehrere Monate haltbar, geöffnet im Kühlschrank ca. 4 Wochen.\nFruchtiger mit einem geriebenen Apfel oder 50 g Cranberries.\nVegan, wenn der Rotwein vegan ist oder Traubensaft verwendet wird."
+  }
+ ],
+ "meta": []
+}

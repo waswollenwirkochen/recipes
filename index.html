@@ -2084,7 +2084,7 @@ async function moveImages(from, to, name){
 }
 
 /* ============ Einmal-Import (Gerichte + Zeitaufwand/Personen/Gruppe) ============ */
-const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/vegan.json';
+const IMP_KEY = 'gerichte-roster-import-v1', IMP_PATH = 'import/neu.json';
 let IMP = null, impBusy = false;
 async function checkImport(){
   if (!isAdmin() || !CONFIG.guestEndpoint){ IMP = null; renderImport(); return; }
@@ -2141,7 +2141,7 @@ async function runImport(){
     const covered = new Set(IMP.meta.map(x => x.tab + '|' + norm(x.name)));
     (IMP.recipes || []).forEach(r => covered.add(r.tab + '|' + norm(r.name)));
     const offen = new Set((IMP.offen || []).map(norm)), vg = IMP.need === 'vegan';
-    const est = M.dishes.filter(d => (vg ? !d.diet.includes('Vegan') && !offen.has(norm(d.name)) : !d.minutes) && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
+    const est = !(vg || IMP.estimate) ? [] : M.dishes.filter(d => (vg ? !d.diet.includes('Vegan') && !offen.has(norm(d.name)) : !d.minutes) && !covered.has(CONFIG.tabs[d.tab].name + '|' + norm(d.name)))
       .map(d => { const e = vg ? estimateVegan(d) : estimateMeta(d); return e && { tab: CONFIG.tabs[d.tab].name, name: d.name, ...e }; }).filter(Boolean);
     say('Wird in die Tabelle eingetragen …');
     const res = await gs('dishes.meta', { items: [...IMP.meta, ...est] });
