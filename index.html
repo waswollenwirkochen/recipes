@@ -767,13 +767,21 @@ function buildModel(data){
 /* ============ Rezepttext lesen ============ */
 const UNITS = { gram:'g', grams:'g', kilogram:'kg', kilograms:'kg', milliliter:'ml', milliliters:'ml', liter:'l', liters:'l',
   tablespoon:'EL', tablespoons:'EL', teaspoon:'TL', teaspoons:'TL', pinch:'Prise', pinches:'Prisen', cup:'Tasse', cups:'Tassen' };
+/* Abkürzungen und deutsche Einheiten (z. B. „400 g“, „400g“, „2 EL“) auf die Format-Einheiten abbilden */
+const UNIT_ALIAS = { g:'grams', gr:'grams', 'gr.':'grams', gramm:'grams', kg:'kilograms', kilo:'kilograms', kilogramm:'kilograms',
+  ml:'milliliters', millilitre:'milliliters', millilitres:'milliliters', l:'liters', ltr:'liters', liter:'liters', litre:'liters', litres:'liters',
+  el:'tablespoons', 'el.':'tablespoons', essl:'tablespoons', 'essl.':'tablespoons', esslöffel:'tablespoons', tbsp:'tablespoons',
+  tl:'teaspoons', 'tl.':'teaspoons', teel:'teaspoons', 'teel.':'teaspoons', teelöffel:'teaspoons', tsp:'teaspoons',
+  prise:'pinch', prisen:'pinches', tasse:'cup', tassen:'cups' };
+const unitKey = w => { const k = w.toLowerCase().replace(/,$/, ''); return UNITS[k] ? k : UNIT_ALIAS[k] || null; };
 function parseIng(line){
+  line = line.replace(/^(\d+(?:[.,]\d+)?)(g|gr|kg|ml|l|el|tl)(?=\s)/i, '$1 $2');   // „400g“ → „400 g“
   const m = line.match(/^(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s+(.*)$/);
   if (!m) return { raw: line, text: line, amount: null };
   const a = parseFloat(m[1].replace(',', '.')), b = m[2] ? parseFloat(m[2].replace(',', '.')) : null;
   let rest = m[3], unit = null;
-  const w = rest.split(/\s+/)[0]; const wl = w.toLowerCase().replace(/,$/, '');
-  if (UNITS[wl]){ unit = wl; rest = rest.slice(w.length).trim(); }
+  const w = rest.split(/\s+/)[0], uk = unitKey(w);
+  if (uk && rest.length > w.length){ unit = uk; rest = rest.slice(w.length).trim(); }
   return { raw: line, text: rest, amount: a, amount2: b, unit };
 }
 function parseRecipe(text){
