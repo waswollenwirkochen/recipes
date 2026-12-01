@@ -151,6 +151,11 @@ body.sheet-open{overflow:hidden}
 .scale{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .scale button{min-width:52px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
+.wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.wfield{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--muted)}
+.wfield input{width:72px;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-weight:700;text-align:right;background:var(--bg);color:var(--ink)}
+.whint{margin:6px 0 0;color:var(--muted);font-size:.82rem;line-height:1.35}
 .meta{flex-wrap:wrap;row-gap:2px}.meta .mt{white-space:nowrap}
 .scale button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ing-list{list-style:none;margin:0;padding:0}
@@ -812,7 +817,7 @@ function parseRecipe(text){
   if (iIng < 0) return { kind: 'free', text: t };
   const iVar = lines.findIndex(l => l.trim() === 'VARIANTS');
   const head = lines.slice(0, iVar >= 0 && iVar < iIng ? iVar : iIng).filter(l => l.trim());
-  const rec = { kind: 'structured', title: head[0] || '', intro: head.slice(1).join(' '), ings: [], steps: [], stepVs: [], notes: '', noteLines: [], groups: [] };
+  const rec = { kind: 'structured', title: head[0] || '', intro: head.slice(1).join(' '), ings: [], steps: [], stepVs: [], notes: '', noteLines: [], groups: [], weights: [] };
   if (iVar >= 0 && iVar < iIng) lines.slice(iVar + 1, iIng).forEach(l => {
     l = l.trim(); if (!l) return;
     const m = l.match(/^([^:|]{1,40}):\s*(.+)$/), opts = (m ? m[2] : l).split('|').map(s => s.trim()).filter(Boolean);
@@ -825,7 +830,12 @@ function parseRecipe(text){
     let l = l0.trim();
     if (l === 'STEPS'){ st = 'steps'; continue; }
     if (l === 'NOTES'){ st = 'notes'; continue; }
+    if (l === 'WEIGHT'){ st = 'weight'; continue; }
     if (!l) continue;
+    if (st === 'weight'){   // „[Ente] 2.5 kg, 120 min“ = Bezugsgewicht (und Bratzeit) für die Variante
+      const [vs, r] = tagged(l), m = r.match(/^(\d+(?:[.,]\d+)?)\s*kg(?:\s*,\s*(\d+)\s*min)?/i);
+      if (m) rec.weights.push({ vs, kg: +m[1].replace(',', '.'), min: m[2] ? +m[2] : 0 }); continue;
+    }
     if (st === 'ing'){ let [vs, r] = tagged(l.replace(/^[•*\-]\s*/, '')); r = r.replace(/^[•*\-]\s*/, ''); const ing = parseIng(r); ing.vs = vs; rec.ings.push(ing); }
     else if (st === 'steps'){
       let [vs, r] = tagged(l); const m = r.match(/^\d+\.\s*(.*)$/);
@@ -870,9 +880,22 @@ function fmtNum(x){
   }
   return String(Math.round(x * 100) / 100).replace('.', ',');
 }
+// Skalierte Mengen auf küchentaugliche Werte runden (kein „0,375 TL“)
+function niceRound(a, unit, text){
+  if (!(a > 0)) return a;
+  const step = (x, st) => Math.max(st, Math.round(x / st) * st);
+  if (unit === 'TL' || unit === 'EL') return a < 1 ? step(a, .25) : a < 3 ? step(a, .5) : Math.round(a);
+  if (unit === 'Prise' || unit === 'Prisen') return Math.max(1, Math.round(a));
+  if (unit === 'Tasse' || unit === 'Tassen' || unit === 'cups') return step(a, .25);
+  if (unit === 'g' || unit === 'ml') return a < 10 ? Math.max(1, Math.round(a)) : a < 100 ? step(a, 5) : a < 500 ? step(a, 10) : a < 1000 ? step(a, 25) : step(a, 50);
+  if (unit === 'kg' || unit === 'l') return a < 1 ? step(a * 1000, 25) / 1000 : step(a * 1000, 50) / 1000;
+  if (/^(eier?|eigelb|eiweiß|ganze?|knolle|zwiebel|ente|gans|erpel|mularde|truthahn|hähnchen|huhn|brötchen|brezen?)/i.test(text || '')) return Math.max(1, Math.round(a));
+  return a < 1 ? step(a, .25) : a < 5 ? step(a, .5) : Math.round(a);
+}
 function scaled(ing, f){
   if (ing.amount == null) return { amount: '', unit: '', text: ing.text, full: ing.text };
   let a = ing.amount * f, b = ing.amount2 != null ? ing.amount2 * f : null, unit = ing.unit ? UNITS[ing.unit] : '';
+  if (Math.abs(f - 1) > 1e-6){ a = niceRound(a, unit, ing.text); if (b != null) b = niceRound(b, unit, ing.text); }
   if (unit === 'g' && a >= 1000){ a /= 1000; if (b) b /= 1000; unit = 'kg'; }
   if (unit === 'ml' && a >= 1000){ a /= 1000; if (b) b /= 1000; unit = 'l'; }
   let n = fmtNum(a) + (b != null ? '–' + fmtNum(b) : '');
@@ -914,7 +937,7 @@ function loadPlan(){
 }
 function savePlan(quiet){ try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} updateBadge(); if (!quiet) schedulePlanSync(); }
 const uid = () => Math.random().toString(36).slice(2, 9);
-function addEntry(id, day, f, v){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); plan.entries.push(e); savePlan(); }
+function addEntry(id, day, f, v, w){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); if (w && Math.abs(w - 1) > .001) e.w = Math.round(w * 1000) / 1000; plan.entries.push(e); savePlan(); }
 function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); savePlan(); }
 function updateBadge(){ const n = plan.entries.length; const b = $('#pbadge'); b.hidden = !n; b.textContent = n; }
 
@@ -937,7 +960,7 @@ function planSyncHTML(){
   return `<div class="psync"><label>👥 Plan teilen <select id="planShare">${opts}</select></label>${st}</div>`;
 }
 const planMaps = p => ({
-  entries: Object.fromEntries((p.entries || []).map(e => [e.u, JSON.stringify({ id: e.id, day: e.day, f: e.f, v: e.v || null })])),
+  entries: Object.fromEntries((p.entries || []).map(e => [e.u, JSON.stringify(Object.assign({ id: e.id, day: e.day, f: e.f, v: e.v || null }, e.w ? { w: e.w } : {}))])),
   manual: Object.fromEntries((p.manual || []).map(m => [m.t, m.done ? '1' : '0'])),
   checked: Object.fromEntries(Object.keys(p.checked || {}).filter(k => p.checked[k]).map(k => [k, '1'])),
   cats: Object.fromEntries(Object.entries(p.cats || {}).map(([k, v]) => [k, String(v)]))
@@ -949,7 +972,7 @@ function merge3(B, L, S){
 }
 function fromMaps(m, order){
   const pos = new Map(order.map((u, i) => [u, i]));
-  const entries = Object.entries(m.entries).map(([u, s]) => { const o = JSON.parse(s); const e = { u, id: o.id, day: o.day, f: o.f || 1 }; if (o.v) e.v = o.v; return e; })
+  const entries = Object.entries(m.entries).map(([u, s]) => { const o = JSON.parse(s); const e = { u, id: o.id, day: o.day, f: o.f || 1 }; if (o.v) e.v = o.v; if (o.w) e.w = o.w; return e; })
     .sort((a, b) => (pos.has(a.u) ? pos.get(a.u) : 1e9) - (pos.has(b.u) ? pos.get(b.u) : 1e9));
   return { entries, manual: Object.entries(m.manual).map(([t, d]) => ({ t, done: d === '1' })), checked: Object.fromEntries(Object.keys(m.checked).map(k => [k, true])), cats: { ...m.cats } };
 }
@@ -1098,7 +1121,7 @@ function aggregate(){
     variantView(p0, e.v).ings.forEach(i => {
       const key = ingKey(i.text); if (!key) return;
       if (i.amount == null){ if (!nach.has(key) && !lines.has(key)) nach.set(key, { key, name: i.text }); return; }
-      let a = (i.amount2 != null ? i.amount2 : i.amount) * e.f, unit = i.unit ? UNITS[i.unit] : '';
+      let a = (i.amount2 != null ? i.amount2 : i.amount) * e.f * (isMainBird(i) ? 1 : e.w || 1), unit = i.unit ? UNITS[i.unit] : '';
       if (unit === 'kg'){ a *= 1000; unit = 'g'; } if (unit === 'l'){ a *= 1000; unit = 'ml'; }
       if (unit === 'Prisen') unit = 'Prise';
       let L = lines.get(key); if (!L){ L = { key, names: [], texts: [], units: new Map() }; lines.set(key, L); }
@@ -1123,6 +1146,7 @@ function aggregate(){
 let M = { dishes: [], recipes: [], report: {}, byId: new Map() };
 let G = { v: {}, g: {} }; const localPrev = {};
 const S = { tab: 0, diet: new Set(), kitchen: new Set(), tag: new Set(), time: new Set(), grp: new Set(), q: '', all: false, filterOpen: false };
+let wkg = null, wkey = '';
 let lastList = [], listScroll = 0, cameInApp = false, rolled = false, factor = 1, vsel = [], current = null, wake = null, incoming = null, pickDay = 0;
 
 function dishColor(d){ return CONFIG.kitchenColors[d.kitchenKey] || '#4F5E58'; }
@@ -1227,6 +1251,7 @@ function recipeHTML(d){
   return `${vg}<div class="recipe two">
     <div class="ings"><h3>Zutaten</h3>
       <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
+      <div class="wbox" id="wbox" hidden></div>
       <ul class="ing-list" id="ings"></ul>
       <div id="nutriBox"></div>
     </div>
@@ -1234,16 +1259,39 @@ function recipeHTML(d){
       <div id="notesBox"></div></div>
   </div>`;
 }
+// Das gewogene Tier selbst („1 Ente“) bleibt beim Gewicht-Umrechnen ein Stück
+const isMainBird = i => i.amount === 1 && !i.unit && /(ente|gans|erpel|mularde|truthahn|pute|hähnchen|huhn)\b/i.test(i.text);
+function weightRef(p0, sel){ return (p0.weights || []).find(w => lineOn(w.vs, p0.groups, sel && sel.length ? sel : defaultSel(p0))) || null; }
+function weightF(){
+  const p0 = current && current.rec && current.rec.parsed; const w = p0 && p0.kind === 'structured' && weightRef(p0, vsel);
+  return w && wkg ? wkg / w.kg : 1;
+}
+const fmtKg = x => String(Math.round(x * 100) / 100).replace('.', ',');
+const fmtDur = m => { m = Math.round(m / 5) * 5; const h = Math.floor(m / 60), r = m % 60; return (h ? h + ' Std.' : '') + (h && r ? ' ' : '') + (r ? r + ' Min.' : ''); };
+function fillWeight(p0){
+  const box = $('#wbox'); if (!box) return;
+  const w = weightRef(p0, vsel), key = w ? JSON.stringify(w) : '';
+  if (key !== wkey){ wkey = key; wkg = null; }
+  if (!w){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const kg = wkg || w.kg, inp = $('#wkg');
+  if (!inp) box.innerHTML = `<label class="wrow"><span>Gewicht des Bratens</span><span class="wfield"><input id="wkg" type="text" inputmode="decimal" autocomplete="off" aria-label="Gewicht in kg"> kg</span></label><p class="whint" id="whint"></p>`;
+  const i2 = $('#wkg'); if (document.activeElement !== i2) i2.value = fmtKg(kg);
+  const t = w.min ? w.min * Math.pow(kg / w.kg, .6) : 0;
+  $('#whint').textContent = (wkg && Math.abs(wkg - w.kg) > .01 ? `Zutaten umgerechnet von ${fmtKg(w.kg)} kg auf ${fmtKg(kg)} kg. ` : `Das Rezept ist für ${fmtKg(w.kg)} kg gerechnet. Eigenes Gewicht eintragen, dann passen sich alle Mengen an. `)
+    + (factor !== 1 ? `Bei ${fmtNum(factor)}× sind es ${fmtNum(factor)} Tiere dieser Größe, die Bratzeit bleibt gleich. ` : '') + (t ? `Bratzeit ca. ${fmtDur(t)}${wkg && Math.abs(wkg - w.kg) > .01 ? ' (Rezept: ' + fmtDur(w.min) + ')' : ''}, ein Thermometer gibt Sicherheit.` : '');
+}
 function fillScaled(){
   const p0 = current && current.rec && current.rec.parsed; if (!p0 || p0.kind !== 'structured') return;
   const p = variantView(p0, vsel);
+  fillWeight(p0); const F = factor * weightF();
   $$('#variants [data-vg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vo === vsel[+b.dataset.vg]));
   const nb = $('#notesBox'); if (nb) nb.innerHTML = p.notes ? `<div class="note notes"><b>Hinweise</b>${esc(p.notes).replace(/\n/g, '<br>')}</div>` : '';
-  $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, factor); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
-  $('#steps').innerHTML = scaleSteps(p, factor).map(s => `<li><div>${s}</div></li>`).join('');
+  $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, isMainBird(i) ? factor : F); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
+  $('#steps').innerHTML = scaleSteps(p, F).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
-  const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p, factor);
-  const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * factor * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
+  const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p, F);
+  const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * F * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
   refreshPlanButtons();
 }
 function plannedDays(d){ return plan.entries.filter(e => e.id === d.id).map(e => e.day); }
@@ -1258,7 +1306,7 @@ function refreshPlanButtons(){
   }
 }
 function showDetail(d, keepFactor){
-  current = d; if (!keepFactor){ factor = 1; vsel = d.rec && d.rec.parsed && d.rec.parsed.groups ? defaultSel(d.rec.parsed) : []; }
+  current = d; if (!keepFactor){ factor = 1; wkg = null; wkey = ''; vsel = d.rec && d.rec.parsed && d.rec.parsed.groups ? defaultSel(d.rec.parsed) : []; }
   const t = CONFIG.tabs[d.tab];
   const facts = [`<span class="fact">${esc(t.label)}</span>`, ...showDiet(d).map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
     ...d.kitchens.map(k => `<span class="fact">${esc(k)}</span>`), ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
@@ -1308,7 +1356,8 @@ function entryHTML(e){
   const d = dishById(e.id);
   const sel = `<select data-u="${e.u}" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<option value="${f}"${f === e.f ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   if (!d) return `<div class="entry"><span class="mini"><span class="nm">Gericht nicht mehr vorhanden</span></span><button class="xbtn" data-rm="${e.u}" aria-label="Entfernen">×</button></div>`;
-  const vl = d.rec && d.rec.parsed && d.rec.parsed.groups && d.rec.parsed.groups.length ? selLabel(d.rec.parsed, e.v && e.v.length ? e.v : defaultSel(d.rec.parsed)) : '';
+  let vl = d.rec && d.rec.parsed && d.rec.parsed.groups && d.rec.parsed.groups.length ? selLabel(d.rec.parsed, e.v && e.v.length ? e.v : defaultSel(d.rec.parsed)) : '';
+  if (e.w && d.rec && d.rec.parsed && d.rec.parsed.kind === 'structured'){ const wr = weightRef(d.rec.parsed, e.v); if (wr) vl += (vl ? ' · ' : '') + fmtKg(Math.round(wr.kg * e.w * 10) / 10) + ' kg'; }
   return `<div class="entry"><a class="mini" href="#/g/${esc(d.id)}">${thumbHTML(d)}<span class="nm">${esc(d.name)}${vl ? `<small class="vl">${esc(vl)}</small>` : ''}</span></a>${sel}<button class="xbtn" data-rm="${e.u}" aria-label="${esc(d.name)} entfernen">×</button></div>`;
 }
 function renderPlan(sub){
@@ -2161,14 +2210,23 @@ function ingGrams(i, f){
   return PIECE[f.id] != null ? a * PIECE[f.id] : null;
 }
 const NUT_KEYS = [['kcal', 'kcal', 0], ['protein', 'Eiweiß', 1], ['fat', 'Fett', 1], ['carb', 'Kohlenhydrate', 1], ['sugar', 'davon Zucker', 1], ['fiber', 'Ballaststoffe', 1]];
+const BIRD = {
+  ente: { kcal: 337, protein: 19, fat: 28.4, carb: 0, sugar: 0, fiber: 0, na: 59, yield: .4 },
+  gans: { kcal: 305, protein: 25.2, fat: 21.9, carb: 0, sugar: 0, fiber: 0, na: 70, yield: .4 },
+  truthahn: { kcal: 208, protein: 28.1, fat: 9.7, carb: 0, sugar: 0, fiber: 0, na: 68, yield: .5 },
+  huhn: { kcal: 239, protein: 27.3, fat: 13.6, carb: 0, sugar: 0, fiber: 0, na: 82, yield: .5 } };
 function dishNutrition(d, p){
   const sum = { kcal: 0, protein: 0, fat: 0, carb: 0, sugar: 0, fiber: 0, na: 0 }; let counted = 0, total = 0;
   for (const i of p.ings){
     const txt = norm(i.text || '');
     if (NUT_SKIP.test(txt.split(/[,(]/)[0]) && !/kokos/.test(txt)) continue;
     if (i.amount == null) continue;
-    const f = bestFood(i.text);
-    let gr = ingGrams(i, f);
+    let f = bestFood(i.text), gr;
+    if (isMainBird(i) && (p.weights || []).length){   // ganzes Geflügel: essbarer Anteil vom Bezugsgewicht (USDA, gebraten mit Haut)
+      const w = p.weights.find(w => w.vs && w.vs.some(v => txt.includes(norm(v)))) || p.weights[0];
+      const b = /gans/.test(txt) ? BIRD.gans : /truthahn|pute/.test(txt) ? BIRD.truthahn : /hahnchen|huhn/.test(txt) ? BIRD.huhn : BIRD.ente;
+      f = b; gr = w.kg * 1000 * b.yield * i.amount;
+    } else gr = ingGrams(i, f);
     if (gr == null && f && f.g === 'kraeuter') continue;   // Gewürze ohne Mengenangabe in Gramm: vernachlässigbar
     total++; if (gr == null) continue;
     if (/frittier|ausbacken|zum braten \(|ca\. \d+ mm hoch/.test(txt)) gr *= .12;   // nur die aufgesogene Menge
@@ -2190,7 +2248,7 @@ function nutriBoxHTML(d, p, f){
   const cov = n.counted / n.total, salt = n.v.na * 2.5 / 1000;
   return `<details class="nutri"${cov >= .7 ? ' open' : ''}><summary>Nährwerte ${n.per ? 'pro ' + n.unit : 'fürs ganze Rezept'} <span class="nk">ca. ${r(n.v.kcal)} kcal</span></summary>
     <dl>${NUT_KEYS.slice(1).map(([k, l, dg]) => `<div><dt>${l}</dt><dd>${r(n.v[k], dg)} g</dd></div>`).join('')}<div><dt>Salz</dt><dd>${r(salt, 1)} g</dd></div></dl>
-    <p class="hint">Grobe Schätzung aus ${n.counted} von ${n.total} Zutaten${n.per ? ', gerechnet für ' + fmtNum(n.per * f) + (n.unit === 'Portion' ? ' Personen' : n.unit === 'Glas' ? ' Gläser' : ' Stück') + ' (insgesamt ca. ' + r(tot) + ' kcal)' : f !== 1 ? ', für die ' + fmtNum(f) + '-fache Menge' : ''}. Quelle: USDA-Nährwerte, ohne Garverluste.${cov < .7 ? ' Einige Zutaten fehlen, die Werte sind eher zu niedrig.' : ''}</p></details>`;
+    <p class="hint">Grobe Schätzung aus ${n.counted} von ${n.total} Zutaten${n.per ? ', gerechnet für ' + fmtNum(Math.max(1, Math.round(n.per * f * 2) / 2)) + (n.unit === 'Portion' ? ' Personen' : n.unit === 'Glas' ? ' Gläser' : ' Stück') + ' (insgesamt ca. ' + r(tot) + ' kcal)' : f !== 1 ? ', für die ' + fmtNum(f) + '-fache Menge' : ''}. Quelle: USDA-Nährwerte, ohne Garverluste.${cov < .7 ? ' Einige Zutaten fehlen, die Werte sind eher zu niedrig.' : ''}</p></details>`;
 }
 
 /* ============ Gericht bearbeiten ============ */
@@ -2505,6 +2563,11 @@ $('#panel').addEventListener('click', e => { const b = e.target.closest('.chip')
 $('#fbtn').addEventListener('click', () => { S.filterOpen = !S.filterOpen; renderList(); });
 const resetAll = () => { S.diet.clear(); S.kitchen.clear(); S.tag.clear(); S.time.clear(); S.grp.clear(); S.q = ''; $('#q').value = ''; renderAll(); };
 $('#reset').addEventListener('click', resetAll); $('#reset2').addEventListener('click', resetAll);
+document.addEventListener('input', e => {
+  if (e.target.id !== 'wkg') return;
+  const v = parseFloat(String(e.target.value).replace(',', '.'));
+  wkg = v >= .3 && v <= 15 ? v : null; fillScaled();
+});
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderTabs(); renderPanel(); renderList(); });
 $('#scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.all = b.dataset.s === 'all'; S.kitchen.clear(); S.tag.clear(); renderAll(); });
 $('#roll').addEventListener('click', () => { spin(); rollRandom(); });
@@ -2517,7 +2580,7 @@ $('#detailView').addEventListener('click', e => {
   const pb = e.target.closest('#planbtn'); if (pb){ const dp = $('#daypick'); dp.hidden = !dp.hidden; pb.setAttribute('aria-expanded', !dp.hidden); return; }
   const dy = e.target.closest('#daypick .day'); if (dy){
     const day = +dy.dataset.day, ex = plan.entries.find(x => x.id === current.id && x.day === day);
-    if (ex) removeEntry(ex.u); else addEntry(current.id, day, factor, vsel);
+    if (ex) removeEntry(ex.u); else addEntry(current.id, day, factor, vsel, weightF());
     refreshPlanButtons(); return;
   }
   const f = e.target.closest('.scale button'); if (f){ factor = +f.dataset.f; fillScaled(); return; }
