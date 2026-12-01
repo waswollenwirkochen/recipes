@@ -2310,7 +2310,7 @@ async function runImport(){
       const r = rws[i]; say(`Rezepte mit Varianten: ${i + 1} von ${rws.length} …`);
       const d = findD(r.tab, r.name); if (!d || !d.rec){ skipped.push(r.name); continue; }
       if (ws(d.rec.text) === ws(r.recipe)) continue;
-      if (ws(d.rec.text) !== ws(r.old)){ skipped.push(r.name + ' (inzwischen bearbeitet)'); continue; }
+      if (!(Array.isArray(r.old) ? r.old : [r.old]).some(o => ws(o) === ws(d.rec.text))){ skipped.push(r.name + ' (inzwischen bearbeitet)'); continue; }
       try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: { row: d.rec.row, name: d.rec.name } }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.rec.name, text: r.recipe } }); }
       catch(e){ failed.push(r.name + ': ' + e.message); }
     }
@@ -2327,7 +2327,7 @@ async function runImport(){
     try { localStorage.setItem(IMP_KEY, IMP.id); } catch(e){}
     try { const ex = await ghGet(IMP_PATH); if (ex) await ghDelete(IMP_PATH, ex.sha, 'Import erledigt'); } catch(e){}
     impBusy = false; IMP = null; renderImport();
-    toast(`Fertig: ${added ? added + ' neue Gerichte' : ''}${changedN ? (added ? ', ' : '') + changedN + ' Gerichte angepasst' : ''}${res.updated ? ', ' + res.updated + ' Gerichte ergänzt' : ''}${est.length ? ' (' + est.length + ' davon aus dem Rezept geschätzt)' : ''}.${skipped.length ? ' Übersprungen: ' + skipped.join(', ') + '.' : ''}`);
+    toast(`Fertig: ${added ? added + ' neue Gerichte' : ''}${changedN ? (added ? ', ' : '') + changedN + ' Gerichte angepasst' : ''}${res.updated ? ', ' + res.updated + ' Gerichte ergänzt' : ''}${est.length ? ' (' + est.length + ' davon aus dem Rezept geschätzt)' : ''}.${skipped.length ? ' Übersprungen: ' + skipped.slice(0, 8).join(', ') + (skipped.length > 8 ? ' und ' + (skipped.length - 8) + ' weitere' : '') + '.' : ''}`);
     [4000, 60000, 180000].forEach(t => setTimeout(() => fetchLive().then(live => { writeCache(live); applyData(live, 'live'); }).catch(() => {}), t));
   } catch(e){ say('Fehlgeschlagen: ' + (e.message || e), true); btn.disabled = false; impBusy = false; }
 }
