@@ -1242,7 +1242,7 @@ function fillScaled(){
   $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, factor); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
   $('#steps').innerHTML = scaleSteps(p, factor).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
-  const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p);
+  const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p, factor);
   const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * factor * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
   refreshPlanButtons();
 }
@@ -2182,13 +2182,15 @@ function dishNutrition(d, p){
   const out = {}; for (const k of Object.keys(sum)) out[k] = sum[k] / div;
   return { v: out, counted, total, per, unit };
 }
-function nutriBoxHTML(d, p){
+function nutriBoxHTML(d, p, f){
   const n = d && p ? dishNutrition(d, p) : null; if (!n || n.counted < 2) return '';
+  f = f || 1; const tot = n.v.kcal * (n.per || 1) * f;
+  if (!n.per) for (const k of Object.keys(n.v)) n.v[k] *= f;   // ganzes Rezept: mit der Menge skalieren
   const r = (x, dgt) => x >= 100 || !dgt ? Math.round(x).toLocaleString('de-DE') : (Math.round(x * 10) / 10).toLocaleString('de-DE');
   const cov = n.counted / n.total, salt = n.v.na * 2.5 / 1000;
   return `<details class="nutri"${cov >= .7 ? ' open' : ''}><summary>Nährwerte ${n.per ? 'pro ' + n.unit : 'fürs ganze Rezept'} <span class="nk">ca. ${r(n.v.kcal)} kcal</span></summary>
     <dl>${NUT_KEYS.slice(1).map(([k, l, dg]) => `<div><dt>${l}</dt><dd>${r(n.v[k], dg)} g</dd></div>`).join('')}<div><dt>Salz</dt><dd>${r(salt, 1)} g</dd></div></dl>
-    <p class="hint">Grobe Schätzung aus ${n.counted} von ${n.total} Zutaten${n.per ? ', gerechnet für ' + n.per + (n.unit === 'Portion' ? ' Personen' : n.unit === 'Glas' ? ' Gläser' : ' Stück') : ''}. Quelle: USDA-Nährwerte, ohne Garverluste.${cov < .7 ? ' Einige Zutaten fehlen, die Werte sind eher zu niedrig.' : ''}</p></details>`;
+    <p class="hint">Grobe Schätzung aus ${n.counted} von ${n.total} Zutaten${n.per ? ', gerechnet für ' + fmtNum(n.per * f) + (n.unit === 'Portion' ? ' Personen' : n.unit === 'Glas' ? ' Gläser' : ' Stück') + ' (insgesamt ca. ' + r(tot) + ' kcal)' : f !== 1 ? ', für die ' + fmtNum(f) + '-fache Menge' : ''}. Quelle: USDA-Nährwerte, ohne Garverluste.${cov < .7 ? ' Einige Zutaten fehlen, die Werte sind eher zu niedrig.' : ''}</p></details>`;
 }
 
 /* ============ Gericht bearbeiten ============ */
