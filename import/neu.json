@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-papayasalat",
+ "label": "Neues Rezept: Papayasalat (Som Tam) mit Thai- und Lao-Variante.",
+ "need": "tags",
+ "recipes": [
+  {
+   "tab": "Hauptgerichte",
+   "name": "Papayasalat (Som Tam)",
+   "diet": [
+    "Fisch"
+   ],
+   "kueche": "asiatisch, thailändisch",
+   "tags": "Salat",
+   "suess": "herzhaft",
+   "dauer": "20",
+   "personen": "2",
+   "gruppe": "ja",
+   "recipe": "Papayasalat (Som Tam)\nKnackiger Salat aus grüner, unreifer Papaya im Mörser angestoßen: sauer, scharf, salzig und süß zugleich.\n\nVARIANTS\nStil: Thai | Lao\nVersion: Basis | Advanced\n\nINGREDIENTS\n• 300 grams grüne Papaya, geschält und in feine Streifen geschnitten\n• 2 Knoblauchzehen\n• 3 Thai-Chilis (nach Geschmack 1–6)\n• 50 grams Schlangenbohnen oder grüne Bohnen, in 3-cm-Stücken\n• 8 Kirschtomaten, halbiert\n• 1 Limette\n• 2 tablespoons Limettensaft\n• 2 tablespoons Fischsauce\n• [Thai] 1.5 tablespoons Palmzucker\n• [Lao] 1 teaspoons Palmzucker\n• [Thai] 1 tablespoons getrocknete Garnelen\n• [Thai] 2 tablespoons geröstete Erdnüsse\n• [Lao] 1 tablespoons Pla Ra (fermentierte Fischsauce, Asialaden)\n• [Lao] 1 teaspoons Garnelenpaste\n• [Advanced] 1 teaspoons Tamarindenpaste\n• [Advanced] 150 grams Klebreis\n• [Advanced] 0.25 Spitzkohl, in Spalten (zum Dazuessen)\n• [Advanced] 1 Bund Thai-Basilikum (zum Dazuessen)\n\nSTEPS\n1. [Basis] Papaya schälen, halbieren, Kerne entfernen und mit einem Julienne-Schäler in lange, feine Streifen hobeln.\n1. [Advanced] Papaya schälen und die Kerne entfernen. Die Hälfte in der Hand halten und mit einem großen Messer dicht nebeneinander längs einhacken, dann die Streifen dünn abschneiden (klassische Hack-Methode). Die Streifen 10 Minuten in Eiswasser legen und gut abtropfen lassen, so werden sie extra knackig.\n2. [Advanced] Klebreis mindestens 4 Stunden einweichen, abgießen und in einem Dämpfeinsatz über kochendem Wasser 25 Minuten dämpfen.\n3. Knoblauch und Chilis in einem großen Mörser grob zerstoßen. Ohne Mörser: in einer stabilen Schüssel mit dem Ende eines Nudelholzes.\n4. [Thai] Palmzucker, getrocknete Garnelen und die Hälfte der Erdnüsse zugeben und mit anstoßen, bis der Zucker gelöst ist.\n4. [Lao] Palmzucker, Pla Ra und Garnelenpaste zugeben und mit anstoßen, bis der Zucker gelöst ist.\n5. Bohnen, 2 Limettenspalten und Tomaten zugeben und leicht anquetschen, sodass sie Saft abgeben, aber nicht zerfallen.\n6. Fischsauce und Limettensaft ([Advanced] mit Tamarindenpaste) zugeben, dann die Papaya. Mit Mörser und Löffel gleichzeitig arbeiten: leicht stoßen, mit dem Löffel umwenden, etwa 1 Minute. Die Papaya soll das Dressing aufnehmen und leicht weich werden, aber knackig bleiben.\n7. Abschmecken: Die Balance soll sauer, scharf, salzig und dahinter süß sein. Nach Bedarf mit Limette, Fischsauce oder Zucker nachjustieren.\n8. [Thai] Mit den restlichen Erdnüssen bestreut servieren.\n9. [Advanced] Mit Klebreis, Spitzkohlspalten und Thai-Basilikum servieren, typisch auch mit gegrilltem Hähnchen (Gai Yang).\n\nNOTES\nFür 2 Personen als Hauptgericht, 4 als Beilage, ca. 20 Minuten (Advanced plus Einweichen des Klebreises).\nPapayasalat wird immer aus grüner, unreifer Papaya gemacht, gibt es im Asialaden. Reife orange Papaya ist zu weich und süß und zerfällt im Mörser.\n[Thai] Som Tam Thai ist die süßere, mildere Variante aus Zentralthailand, mit Erdnüssen und getrockneten Garnelen.\n[Lao] Tam Mak Hoong aus Laos bzw. dem Isaan schmeckt kräftiger und würzig-fermentiert durch Pla Ra, mit weniger Zucker und ohne Erdnüsse.\nVegan: Fischsauce durch helle Sojasauce ersetzen, Garnelen und Pla Ra weglassen und etwas fermentierten Tofu oder Miso anstoßen.\nErsatz für grüne Papaya: Kohlrabi, grüne Mango oder Gurke mit Möhre.\nErst kurz vor dem Essen anstoßen, sonst wird der Salat wässrig."
+  }
+ ],
+ "updates": [],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": []
+}
