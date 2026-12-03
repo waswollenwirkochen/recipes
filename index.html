@@ -150,6 +150,8 @@ body.sheet-open{overflow:hidden}
 .intro{color:var(--muted);margin:-4px 0 14px;max-width:62ch}
 .scale{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .scale button{min-width:52px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer}
+.cooked{margin:6px 0 0;color:var(--muted);font-size:.86rem}
+#cookedBtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
 .wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
@@ -929,16 +931,28 @@ function mdLite(t){
 }
 
 /* ============ Wochenplan: Speicher ============ */
-const PLAN_KEY = 'gerichte-roster-plan-v1';
+const PLAN_KEY = 'gerichte-roster-plan-v1', DAY_MS = 864e5;
 let plan = loadPlan();
 function loadPlan(){
-  try { const p = JSON.parse(localStorage.getItem(PLAN_KEY)); if (p && Array.isArray(p.entries)) return { entries: p.entries, manual: p.manual || [], checked: p.checked || {}, cats: p.cats || {} }; } catch(e){}
-  return { entries: [], manual: [], checked: {}, cats: {} };
+  try { const p = JSON.parse(localStorage.getItem(PLAN_KEY)); if (p && Array.isArray(p.entries)){
+    const log = p.log || {};
+    if (!p.log) p.entries.forEach(e => { log[e.u] = { id: e.id, t: Date.now() - 4 * DAY_MS }; });   // Altbestand: gilt als kürzlich gekocht
+    return { entries: p.entries, manual: p.manual || [], checked: p.checked || {}, cats: p.cats || {}, log }; } } catch(e){}
+  return { entries: [], manual: [], checked: {}, cats: {}, log: {} };
 }
 function savePlan(quiet){ try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} updateBadge(); if (!quiet) schedulePlanSync(); }
 const uid = () => Math.random().toString(36).slice(2, 9);
-function addEntry(id, day, f, v, w){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); if (w && Math.abs(w - 1) > .001) e.w = Math.round(w * 1000) / 1000; plan.entries.push(e); savePlan(); }
-function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); savePlan(); }
+function addEntry(id, day, f, v, w){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); if (w && Math.abs(w - 1) > .001) e.w = Math.round(w * 1000) / 1000; plan.entries.push(e); plan.log[e.u] = { id, t: Date.now() }; savePlan(); }
+function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); const l = plan.log[u]; if (l && Date.now() - l.t < 3 * DAY_MS) delete plan.log[u]; savePlan(); }   // gerade erst geplant und wieder entfernt: zählt nicht als gekocht
+// Koch-Verlauf: wann wurde ein Gericht zuletzt gekocht bzw. eingeplant?
+function lastCooked(id){ let t = 0; for (const k in plan.log){ const l = plan.log[k]; if (l.id === id && l.t > t) t = l.t; } return t; }
+function cookedToday(id){ const t0 = new Date().setHours(0, 0, 0, 0); return Object.entries(plan.log).find(([k, l]) => l.id === id && l.t >= t0 && k[0] === 'c'); }
+function toggleCooked(id){ const hit = cookedToday(id); if (hit) delete plan.log[hit[0]]; else plan.log['c' + uid()] = { id, t: Date.now() }; savePlan(); }
+function agoText(t){
+  if (!t) return 'noch nie gekocht oder eingeplant';
+  const d = Math.floor((Date.now() - t) / DAY_MS);
+  return 'zuletzt ' + (d < 1 ? 'heute' : d < 2 ? 'gestern' : d < 14 ? 'vor ' + d + ' Tagen' : d < 60 ? 'vor ' + Math.round(d / 7) + ' Wochen' : d < 365 ? 'vor ' + Math.round(d / 30) + ' Monaten' : 'vor über einem Jahr') + ' gekocht';
+}
 function updateBadge(){ const n = plan.entries.length; const b = $('#pbadge'); b.hidden = !n; b.textContent = n; }
 
 /* ============ Wochenplan synchronisieren (verschlüsselt über die Einkaufs-App-Verbindung) ============ */
@@ -963,7 +977,8 @@ const planMaps = p => ({
   entries: Object.fromEntries((p.entries || []).map(e => [e.u, JSON.stringify(Object.assign({ id: e.id, day: e.day, f: e.f, v: e.v || null }, e.w ? { w: e.w } : {}))])),
   manual: Object.fromEntries((p.manual || []).map(m => [m.t, m.done ? '1' : '0'])),
   checked: Object.fromEntries(Object.keys(p.checked || {}).filter(k => p.checked[k]).map(k => [k, '1'])),
-  cats: Object.fromEntries(Object.entries(p.cats || {}).map(([k, v]) => [k, String(v)]))
+  cats: Object.fromEntries(Object.entries(p.cats || {}).map(([k, v]) => [k, String(v)])),
+  log: Object.fromEntries(Object.entries(p.log || {}).map(([k, l]) => [k, JSON.stringify({ id: l.id, t: l.t })]))
 });
 function merge3(B, L, S){
   const R = { ...S };
@@ -974,7 +989,7 @@ function fromMaps(m, order){
   const pos = new Map(order.map((u, i) => [u, i]));
   const entries = Object.entries(m.entries).map(([u, s]) => { const o = JSON.parse(s); const e = { u, id: o.id, day: o.day, f: o.f || 1 }; if (o.v) e.v = o.v; if (o.w) e.w = o.w; return e; })
     .sort((a, b) => (pos.has(a.u) ? pos.get(a.u) : 1e9) - (pos.has(b.u) ? pos.get(b.u) : 1e9));
-  return { entries, manual: Object.entries(m.manual).map(([t, d]) => ({ t, done: d === '1' })), checked: Object.fromEntries(Object.keys(m.checked).map(k => [k, true])), cats: { ...m.cats } };
+  return { entries, manual: Object.entries(m.manual).map(([t, d]) => ({ t, done: d === '1' })), checked: Object.fromEntries(Object.keys(m.checked).map(k => [k, true])), cats: { ...m.cats }, log: Object.fromEntries(Object.entries(m.log || {}).map(([k, v]) => [k, JSON.parse(v)])) };
 }
 function schedulePlanSync(ms){ clearTimeout(planSyncT); planSyncT = setTimeout(syncPlan, ms == null ? 1500 : ms); }
 async function syncPlan(){
@@ -989,14 +1004,14 @@ async function syncPlan(){
     let base = null; try { const b = JSON.parse(localStorage.getItem(PLAN_BASE) || 'null'); if (b && b.k === l.k) base = b.m; } catch(e){}
     for (let attempt = 0; attempt < 4; attempt++){
       const r = await fetch(api + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: H });
-      let S = { entries: {}, manual: {}, checked: {}, cats: {} }, sha = null;
+      let S = { entries: {}, manual: {}, checked: {}, cats: {}, log: {} }, sha = null;
       if (r.ok){
         const j = await r.json(); sha = j.sha;
         const o = JSON.parse(atob(String(j.content).replace(/\s/g, '')));
         S = { ...S, ...JSON.parse(shTd.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: shUnB64(o.iv) }, key, shUnB64(o.ct)))) };
       } else if (r.status !== 404) throw new Error(r.status === 401 || r.status === 403 ? 'Zugang zur Einkaufs-App abgelaufen' : 'GitHub ' + r.status);
-      const L = planMaps(plan), B = base || { entries: {}, manual: {}, checked: {}, cats: {} };
-      const R = {}; ['entries', 'manual', 'checked', 'cats'].forEach(c => R[c] = merge3(B[c] || {}, L[c], S[c] || {}));
+      const L = planMaps(plan), B = base || { entries: {}, manual: {}, checked: {}, cats: {}, log: {} };
+      const R = {}; ['entries', 'manual', 'checked', 'cats', 'log'].forEach(c => R[c] = merge3(B[c] || {}, L[c] || {}, S[c] || {}));
       if (JSON.stringify(R) !== JSON.stringify(S)){
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, shTe.encode(JSON.stringify(R))));
@@ -1218,9 +1233,66 @@ function renderList(){
 }
 function renderAll(){ renderTabs(); renderPanel(); renderList(); }
 
+// Gericht-Art grob aus Name, Tags und Reiter ableiten (für die Abwechslung beim Würfeln)
+const KINDS = [   // Text ist per norm() klein, ohne Umlaute/Akzente (ü→u, ß→ss)
+  ['Suppe', /suppe|soup|ramen|pho\b|eintopf|bruhe|congee|chowder|tom kha|hot pot|borschtsch|minestrone/],
+  ['Teigtaschen', /dumpling|gyoza|wan ?tan|momo|maultasche|pierogi|empanada/],
+  ['Pasta', /pasta|spaghetti|lasagne|carbonara|gnocchi|bolognese|tagliatelle|penne|rigatoni|orecchiette|mac n cheese|spatzle|arrabbiata|aglio|limone|ravioli|tortellini|kritharaki/],
+  ['Nudeln', /nudel|noodle|udon|soba|mie\b|pad thai|dan dan|lo mein|ben ben|bun cha/],
+  ['Curry', /curry|dal\b|daal|masala|paneer|panir|korma|saag|vindaloo|tikka|aloo|palak|tandoori|bombay/],
+  ['Reis', /reis|risotto|bowl|bibimbap|donburi|pilaw|paella|onigiri|sushi|oyakodon|jambalaya|arancini/],
+  ['Tacos & Wraps', /taco|burrito|quesadil|enchilada|wrap|doner|fajita|tortilla|nachos|tostada|chilaquiles|gyros|falafel|fullung|nopales|papas con/],
+  ['Burger & Sandwich', /burger|sandwich|sando|banh mi|toast|croque|bagel|torta|brotzeit|bao\b/],
+  ['Pizza & Teig', /pizza|flammkuchen|quiche|focaccia|zwiebelkuchen|tarte|pide|borek|calzone|okonomiyaki|pfannkuchen|pancake|crepe|waffel|schnecken/],
+  ['Fisch', /fisch|lachs|kabeljau|garnele|shrimp|thunfisch|forelle|dorade/],
+  ['Ofen', /auflauf|gratin|ofen|blech|uberbacken|gefullt|gebacken/],
+  ['Braten & Schmorgericht', /braten|gulasch|schmor|ragout|pulled|chili con|chili sin|stew|birria|ente|gans|schnitzel|steak|klopse|frikadell|rouladen|carne|braised|bbq|chicken/],
+  ['Salat', /salat|salad|slaw/],
+  ['Eier', /\beier?\b|omelett|shakshuka|frittata|spiegelei|ruhrei|benedict/],
+  ['Kartoffel', /kartoffel|pommes|fries|rosti|kloss|klosse|knodel|puree|poutine/],
+  ['Fingerfood', /sommerrolle|tempura|dip\b|tapas|pakora|fritten|bratpaprika|artischocke/],
+  ['Wok & Tofu', /tofu|wok|stir fry|tempeh|seitan|gebraten|kase/]
+];
+function dishKind(d){
+  if (d._kind) return d._kind;
+  const t = norm(d.name + ' ' + (d.tags || []).join(' '));
+  const k = KINDS.find(([, rx]) => rx.test(t));
+  return (d._kind = k ? k[0] : 'Reiter ' + d.tab);
+}
+const FAMILIES = [['asiatisch', /asiat|japan|chines|thai|korea|vietnam|indisch|indones|malay|pakistan|sri lanka|nepal|tibet/],
+  ['lateinamerikanisch', /mexik|texmex|tex mex|latein|peru|brasil|argentin|karib|kuba/],
+  ['mediterran', /italien|spanisch|griech|turk|orient|libanes|israel|marokk|nahost|arabisch|persisch|mediterran/],
+  ['europäisch', /deutsch|franzos|osterreich|britisch|englisch|schweiz|polnisch|ungar|skandin|osteurop|russisch|ukrain/],
+  ['amerikanisch', /amerikan|usa|kanad|cajun|sudstaat/]];
+function kitchenFamily(keys){ const t = norm((keys || []).join(' ')); const f = FAMILIES.find(([, rx]) => rx.test(t)); return f ? f[0] : ''; }
+let rollHist = [];   // in dieser Sitzung gewürfelte Gerichte
+// Gewichtetes Würfeln: lange nicht Gekochtes bevorzugen und Küche sowie Gericht-Art abwechseln
+function rollWeights(pool){
+  const now = Date.now(), recent = [];
+  for (const k in plan.log){ const l = plan.log[k], age = (now - l.t) / DAY_MS; if (age < 21){ const d = dishById(l.id); if (d) recent.push([d, age < 8 ? 1 : .5]); } }
+  for (const e of plan.entries){ const d = dishById(e.id); if (d) recent.push([d, 1]); }
+  rollHist.slice(-6).forEach((id, i, a) => { const d = dishById(id); if (d) recent.push([d, .35 + .4 * (i + 1) / a.length]); });
+  return pool.map(d => {
+    const lc = lastCooked(d.id), days = lc ? (now - lc) / DAY_MS : 120;
+    let w = days < 7 ? .03 : Math.pow(Math.min(days, 120) + 10, 1.4);
+    const kind = dishKind(d), ks = d.kitchenKeys || [];
+    for (const [r, rw] of recent){
+      if (r.id === d.id) continue;
+      if (dishKind(r) === kind) w *= 1 - .45 * rw;
+      const rk = r.kitchenKeys || [], shared = ks.filter(k => rk.includes(k));
+      if (shared.some(k => k !== 'asiatisch')) w *= 1 - .35 * rw;       // gleiche Landesküche
+      if (kitchenFamily(ks) && kitchenFamily(ks) === kitchenFamily(rk)) w *= 1 - .35 * rw;   // gleiche Großregion (z. B. asiatisch)
+    }
+    return Math.max(w, 1e-4);
+  });
+}
+window.__roll = { rollWeights, dishKind, get plan(){ return plan; }, hist: () => rollHist };
 function rollRandom(){
-  const pool = lastList.length ? lastList : M.dishes; if (!pool.length) return;
-  let d; do { d = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && current && d.id === current.id);
+  const pool0 = lastList.length ? lastList : M.dishes; if (!pool0.length) return;
+  const pool = pool0.length > 1 && current ? pool0.filter(x => x.id !== current.id) : pool0;
+  const ws = rollWeights(pool), sum = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= ws[i]) > 0) i++;
+  const d = pool[i]; rollHist.push(d.id); if (rollHist.length > 12) rollHist.shift();
   rolled = true;
   if (view === 'detail') location.replace('#/g/' + d.id);   // im Pop-up: Eintrag ersetzen, damit Zurück das Pop-up schließt
   else { cameInApp = true; location.hash = '#/g/' + d.id; }
@@ -1299,6 +1371,8 @@ function refreshPlanButtons(){
   if (!current) return;
   const days = plannedDays(current), set = new Set(days);
   const btn = $('#planbtn'); if (btn) btn.textContent = days.length ? 'Im Wochenplan (' + days.length + ')' : 'Zum Wochenplan';
+  const ci = $('#cookedInfo'); if (ci) ci.textContent = '🕒 ' + agoText(lastCooked(current.id));
+  const cb = $('#cookedBtn'); if (cb){ const on = !!cookedToday(current.id); cb.setAttribute('aria-pressed', on); cb.textContent = on ? '✓ Heute gekocht' : 'Heute gekocht'; }
   $$('#daypick .day').forEach(b => b.setAttribute('aria-pressed', set.has(+b.dataset.day)));
   const info = $('#dayinfo'); if (info){
     const hasPortion = current.rec && current.rec.parsed && current.rec.parsed.kind === 'structured';
@@ -1320,7 +1394,9 @@ function showDetail(d, keepFactor){
       <div class="dtitle"><h2>${esc(d.name)}</h2><div class="facts">${facts}</div>
         ${d.variations ? `<div class="note"><b>Variationen</b>${esc(d.variations)}</div>` : ''}
         ${d.hint ? `<div class="note"><b>Hinweis</b>${esc(d.hint)}</div>` : ''}
+        <p class="cooked" id="cookedInfo"></p>
         <div class="actions"><button class="btn primary" id="planbtn" type="button" aria-expanded="false" aria-controls="daypick">Zum Wochenplan</button>
+          <button class="btn" id="cookedBtn" type="button" aria-pressed="false">Heute gekocht</button>
           ${rolled ? `<button class="btn" id="again" type="button">Nochmal würfeln</button>` : ''}
           ${structured && 'wakeLock' in navigator ? `<button class="btn" id="wake" type="button" aria-pressed="${!!wake}">Bildschirm anlassen</button>` : ''}
           ${isAdmin() && CONFIG.guestEndpoint ? `<button class="btn" id="editDish" type="button">✎ Bearbeiten</button>` : ''}</div>
@@ -2577,6 +2653,7 @@ $('#detailView').addEventListener('click', e => {
   if (e.target.closest('#back') || e.target === e.currentTarget){ closeSheetNav(); return; }
   if (e.target.closest('#again')){ rollRandom(); return; }
   if (e.target.closest('#wake')){ toggleWake(); return; }
+  if (e.target.closest('#cookedBtn') && current){ toggleCooked(current.id); refreshPlanButtons(); return; }
   const pb = e.target.closest('#planbtn'); if (pb){ const dp = $('#daypick'); dp.hidden = !dp.hidden; pb.setAttribute('aria-expanded', !dp.hidden); return; }
   const dy = e.target.closest('#daypick .day'); if (dy){
     const day = +dy.dataset.day, ex = plan.entries.find(x => x.id === current.id && x.day === day);
