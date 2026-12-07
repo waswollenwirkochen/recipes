@@ -937,20 +937,32 @@ function loadPlan(){
   try { const p = JSON.parse(localStorage.getItem(PLAN_KEY)); if (p && Array.isArray(p.entries)){
     const log = p.log || {};
     if (!p.log) p.entries.forEach(e => { log[e.u] = { id: e.id, t: Date.now() - 4 * DAY_MS }; });   // Altbestand: gilt als kürzlich gekocht
-    return { entries: p.entries, manual: p.manual || [], checked: p.checked || {}, cats: p.cats || {}, log }; } } catch(e){}
-  return { entries: [], manual: [], checked: {}, cats: {}, log: {} };
+    if (!p.logV){ p.entries.forEach(e => { const l = log[e.u]; if (l && !l.a){ l.a = l.t; l.t = dayDate(e.day, l.t); } }); }   // v2: Datum = geplanter Wochentag
+    return { entries: p.entries, manual: p.manual || [], checked: p.checked || {}, cats: p.cats || {}, log, logV: 2 }; } } catch(e){}
+  return { entries: [], manual: [], checked: {}, cats: {}, log: {}, logV: 2 };
 }
 function savePlan(quiet){ try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} updateBadge(); if (!quiet) schedulePlanSync(); }
 const uid = () => Math.random().toString(36).slice(2, 9);
-function addEntry(id, day, f, v, w){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); if (w && Math.abs(w - 1) > .001) e.w = Math.round(w * 1000) / 1000; plan.entries.push(e); plan.log[e.u] = { id, t: Date.now() }; savePlan(); }
-function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); const l = plan.log[u]; if (l && Date.now() - l.t < 3 * DAY_MS) delete plan.log[u]; savePlan(); }   // gerade erst geplant und wieder entfernt: zählt nicht als gekocht
+function addEntry(id, day, f, v, w){ const e = { u: uid(), id, day, f: f || 1 }; if (v && v.length) e.v = v.slice(); if (w && Math.abs(w - 1) > .001) e.w = Math.round(w * 1000) / 1000; plan.entries.push(e); plan.log[e.u] = { id, t: dayDate(day), a: Date.now() }; savePlan(); }
+function removeEntry(u){ plan.entries = plan.entries.filter(e => e.u !== u); const l = plan.log[u]; if (l && l.t > Date.now() - DAY_MS / 2) delete plan.log[u]; savePlan(); }   // vor dem geplanten Tag wieder entfernt: zählt nicht als gekocht
+// Datum (18 Uhr) des Wochentags im Plan: diese Woche (Mo–So); liegt er mehr als einen Tag zurück, ist die nächste Woche gemeint
+function dayDate(day, ref){
+  const r = new Date(ref || Date.now()), wd = (r.getDay() + 6) % 7, d = new Date(r);
+  d.setHours(18, 0, 0, 0); d.setDate(r.getDate() - wd + (+day || 0));
+  if (wd - day > 1) d.setDate(d.getDate() + 7);
+  return d.getTime();
+}
 // Koch-Verlauf: wann wurde ein Gericht zuletzt gekocht bzw. eingeplant?
-function lastCooked(id){ let t = 0; for (const k in plan.log){ const l = plan.log[k]; if (l.id === id && l.t > t) t = l.t; } return t; }
+function lastCooked(id){ let t = 0; const now = Date.now() + DAY_MS / 2; for (const k in plan.log){ const l = plan.log[k]; if (l.id === id && l.t > t && l.t <= now) t = l.t; } return t; }
+function nextPlanned(id){ let t = 0; const now = Date.now() + DAY_MS / 2; for (const k in plan.log){ const l = plan.log[k]; if (l.id === id && l.t > now && (!t || l.t < t)) t = l.t; } return t; }
 function cookedToday(id){ const t0 = new Date().setHours(0, 0, 0, 0); return Object.entries(plan.log).find(([k, l]) => l.id === id && l.t >= t0 && k[0] === 'c'); }
 function toggleCooked(id){ const hit = cookedToday(id); if (hit) delete plan.log[hit[0]]; else plan.log['c' + uid()] = { id, t: Date.now() }; savePlan(); }
-function agoText(t){
-  if (!t) return 'noch nie gekocht oder eingeplant';
-  const d = Math.floor((Date.now() - t) / DAY_MS);
+function agoText(t, id){
+  const nx = id && nextPlanned(id);
+  const plannedTxt = nx ? 'eingeplant für ' + DAYS[(new Date(nx).getDay() + 6) % 7] + ', ' + new Date(nx).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) : '';
+  if (!t) return plannedTxt || 'noch nie gekocht';
+  const d = Math.floor((new Date().setHours(23, 59, 0, 0) - t) / DAY_MS);
+  if (plannedTxt) return plannedTxt + ' · ' + agoText(t);
   return 'zuletzt ' + (d < 1 ? 'heute' : d < 2 ? 'gestern' : d < 14 ? 'vor ' + d + ' Tagen' : d < 60 ? 'vor ' + Math.round(d / 7) + ' Wochen' : d < 365 ? 'vor ' + Math.round(d / 30) + ' Monaten' : 'vor über einem Jahr') + ' gekocht';
 }
 function updateBadge(){ const n = plan.entries.length; const b = $('#pbadge'); b.hidden = !n; b.textContent = n; }
@@ -978,7 +990,7 @@ const planMaps = p => ({
   manual: Object.fromEntries((p.manual || []).map(m => [m.t, m.done ? '1' : '0'])),
   checked: Object.fromEntries(Object.keys(p.checked || {}).filter(k => p.checked[k]).map(k => [k, '1'])),
   cats: Object.fromEntries(Object.entries(p.cats || {}).map(([k, v]) => [k, String(v)])),
-  log: Object.fromEntries(Object.entries(p.log || {}).map(([k, l]) => [k, JSON.stringify({ id: l.id, t: l.t })]))
+  log: Object.fromEntries(Object.entries(p.log || {}).map(([k, l]) => [k, JSON.stringify(l.a ? { id: l.id, t: l.t, a: l.a } : { id: l.id, t: l.t })]))
 });
 function merge3(B, L, S){
   const R = { ...S };
@@ -1371,7 +1383,7 @@ function refreshPlanButtons(){
   if (!current) return;
   const days = plannedDays(current), set = new Set(days);
   const btn = $('#planbtn'); if (btn) btn.textContent = days.length ? 'Im Wochenplan (' + days.length + ')' : 'Zum Wochenplan';
-  const ci = $('#cookedInfo'); if (ci) ci.textContent = '🕒 ' + agoText(lastCooked(current.id));
+  const ci = $('#cookedInfo'); if (ci) ci.textContent = '🕒 ' + agoText(lastCooked(current.id), current.id);
   const cb = $('#cookedBtn'); if (cb){ const on = !!cookedToday(current.id); cb.setAttribute('aria-pressed', on); cb.textContent = on ? '✓ Heute gekocht' : 'Heute gekocht'; }
   $$('#daypick .day').forEach(b => b.setAttribute('aria-pressed', set.has(+b.dataset.day)));
   const info = $('#dayinfo'); if (info){
