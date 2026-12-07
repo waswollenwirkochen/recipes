@@ -1,0 +1,264 @@
+{
+ "id": "2026-12-asia-nudeln",
+ "label": "10 neue japanische und chinesische Nudelgerichte: Yakisoba, Yaki Udon, Kitsune Udon, Zaru Soba, Frühlingszwiebelöl-Nudeln, Zhajiangmian, You Po Mian, Chow Mein, Beef Chow Fun und taiwanesische Rindfleisch-Nudelsuppe (Tag „Nudeln“). Außerdem bekommen die 15 vorhandenen asiatischen Nudelgerichte (Ramen, Dan Dan, Ben Ben, Pho …) den Tag „Nudeln“.",
+ "need": "tags",
+ "recipes": [
+  {
+   "tab": "Hauptgerichte",
+   "name": "Yakisoba",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "asiatisch, japanisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "20",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Yakisoba\nJapanische gebratene Weizennudeln mit Kohl, Möhre und Schweinebauch oder Tofu in süß-würziger Yakisoba-Sauce, mit Aonori und Ingwer.\n\nVARIANTS\nErnährung: Schweinebauch | Tofu\n\nINGREDIENTS\n• 3 Packungen Yakisoba-Nudeln (frisch, je 150 g) oder 250 g Mie-Nudeln\n• [Schweinebauch] 200 grams Schweinebauch, in dünnen Scheiben\n• [Tofu] 200 grams fester Tofu, in Streifen\n• 0.25 Spitzkohl, in Streifen (ca. 250 g)\n• 1 Möhre, in Stiften\n• 1 Zwiebel, in Streifen\n• 100 grams Bohnensprossen\n• 2 tablespoons neutrales Öl\n• 3 tablespoons Worcestershiresauce (oder Bulldog-Sauce)\n• 2 tablespoons Austernsauce (veggie: Pilz-Austernsauce)\n• 1 tablespoons Ketchup\n• 1 tablespoons Sojasauce\n• 1 teaspoons Zucker\n• 1 tablespoons Aonori (Algenflocken)\n• 2 tablespoons Beni Shoga (roter eingelegter Ingwer)\n• 2 tablespoons Japanische Mayonnaise (optional)\n\nSTEPS\n1. Sauce aus Worcestershire, Austernsauce, Ketchup, Sojasauce und Zucker verrühren.\n2. Frische Nudeln kurz mit heißem Wasser übergießen, damit sie sich lösen (Mie-Nudeln nach Packung kochen und abtropfen lassen).\n3. [Schweinebauch] Öl in einer großen Pfanne oder einem Wok erhitzen, Schweinebauch knusprig braten.\n3. [Tofu] Öl in einer großen Pfanne oder einem Wok erhitzen, Tofu rundum goldbraun braten.\n4. Zwiebel, Möhre und Kohl zugeben und 3 Minuten bei hoher Hitze braten, bis der Kohl zusammenfällt, aber noch Biss hat.\n5. Nudeln und Sprossen zugeben, 2 Minuten mitbraten, dann die Sauce darüber gießen und alles schwenken, bis die Nudeln gleichmäßig überzogen und an einigen Stellen leicht angeröstet sind.\n6. Mit Aonori, Beni Shoga und nach Wunsch einem Strich Mayonnaise servieren.\n\nNOTES\nFür 2–3 Personen, ca. 20 Minuten.\nFertige Yakisoba-Sauce gibt es im Asialaden, die selbst gemischte schmeckt genauso."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Yaki Udon",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "asiatisch, japanisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "20",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Yaki Udon\nDicke, gebratene Udon-Nudeln mit Pilzen, Pak Choi und Hähnchen oder Tofu in Butter-Soja-Sauce, mit Katsuobushi.\n\nVARIANTS\nErnährung: Hähnchen | Tofu\n\nINGREDIENTS\n• 3 Portionen Udon-Nudeln (TK oder vakuumiert, je 200 g)\n• [Hähnchen] 250 grams Hähnchenschenkel, in Streifen\n• [Tofu] 200 grams fester Tofu, gewürfelt\n• 150 grams Shiitake oder Champignons, in Scheiben\n• 2 Pak Choi, längs geviertelt\n• 3 Frühlingszwiebeln, in 3-cm-Stücken\n• 1 tablespoons neutrales Öl\n• 20 grams Butter\n• 3 tablespoons Sojasauce\n• 2 tablespoons Mirin\n• 1 tablespoons Austernsauce (veggie: Pilz-Austernsauce)\n• 1 teaspoons Zucker\n• 2 tablespoons Katsuobushi (Bonitoflocken, veggie: weglassen)\n• 1 teaspoons Shichimi Togarashi\n\nSTEPS\n1. Sauce aus Sojasauce, Mirin, Austernsauce und Zucker verrühren.\n2. Udon 1 Minute in kochendem Wasser lockern, abgießen und abtropfen lassen.\n3. [Hähnchen] Öl in einer großen Pfanne erhitzen, Hähnchen 5 Minuten goldbraun braten.\n3. [Tofu] Öl in einer großen Pfanne erhitzen, Tofu rundum knusprig braten.\n4. Pilze und Pak Choi zugeben und 3 Minuten bei hoher Hitze braten.\n5. Udon, Butter, Frühlingszwiebeln und Sauce zugeben und 2 Minuten schwenken, bis die Nudeln glänzend überzogen sind.\n6. Mit Katsuobushi (sie „tanzen“ in der Hitze) und Shichimi servieren.\n\nNOTES\nFür 2–3 Personen, ca. 20 Minuten.\nTK-Udon sind deutlich besser als die vakuumierten, sie haben mehr Biss."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kitsune Udon",
+   "diet": [
+    "Fisch"
+   ],
+   "kueche": "asiatisch, japanisch",
+   "tags": "Nudeln, Suppe",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Kitsune Udon\nUdon-Nudelsuppe in klarer Dashi-Brühe mit süß geschmortem Aburaage (frittiertem Tofu), Frühlingszwiebeln und Kamaboko.\n\nVARIANTS\nVersion: Basis | Advanced\n\nINGREDIENTS\n• 3 Portionen Udon-Nudeln (TK, je 200 g)\n• [Basis] 2 teaspoons Dashi-Pulver\n• [Advanced] 1 Stück Kombu (10 × 10 cm)\n• [Advanced] 20 grams Katsuobushi (Bonitoflocken)\n• 1 liters Wasser\n• 3 tablespoons helle Sojasauce (Usukuchi)\n• 2 tablespoons Mirin\n• 1 teaspoons Salz\n• 6 Stück Aburaage (frittierte Tofutaschen, Asialaden)\n• 150 milliliters Wasser (Tofu)\n• 2 tablespoons Sojasauce (Tofu)\n• 2 tablespoons Zucker (Tofu)\n• 1 tablespoons Mirin (Tofu)\n• 3 Frühlingszwiebeln, in feinen Ringen\n• 6 Scheiben Kamaboko (Fischkuchen, optional)\n• 1 teaspoons Shichimi Togarashi\n\nSTEPS\n1. Aburaage mit kochendem Wasser übergießen (entfernt überschüssiges Öl) und ausdrücken. Mit 150 ml Wasser, Sojasauce, Zucker und Mirin in einem kleinen Topf mit aufgelegtem Backpapier als Deckel 10 Minuten köcheln, bis fast keine Flüssigkeit mehr übrig ist.\n2. [Basis] Dashi: Wasser aufkochen und Dashi-Pulver einrühren.\n2. [Advanced] Dashi: Kombu 30 Minuten im kalten Wasser einweichen, langsam erhitzen und kurz vor dem Kochen herausnehmen. Katsuobushi zugeben, aufkochen, Herd aus, 3 Minuten ziehen lassen und durch ein Sieb mit Küchenpapier gießen, ohne zu drücken. Selbst gemachte Dashi ist klarer und hat ein feineres, rauchiges Umami.\n3. Dashi mit heller Sojasauce, Mirin und Salz würzen und heiß halten.\n4. Udon in kochendem Wasser 1–2 Minuten garen, abgießen und in vorgewärmte Schalen verteilen.\n5. Mit der heißen Brühe übergießen, je 2 Aburaage, Kamaboko und Frühlingszwiebeln darauf legen und mit Shichimi servieren.\n\nNOTES\nFür 3 Personen, ca. 25 Minuten (Advanced ca. 55 Minuten).\n„Kitsune“ heißt Fuchs: Der Fuchs soll in der Legende frittierten Tofu lieben.\nVegetarisch: Dashi aus Kombu und getrockneten Shiitake statt Bonito, Kamaboko weglassen."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Zaru Soba",
+   "diet": [
+    "Fisch"
+   ],
+   "kueche": "asiatisch, japanisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Zaru Soba\nKalte Buchweizennudeln auf dem Bambusgitter mit Tsuyu-Dip, Frühlingszwiebeln, Wasabi und Nori, perfekt für heiße Tage.\n\nINGREDIENTS\n• 270 grams Soba (Buchweizennudeln)\n• 200 milliliters Wasser (Tsuyu)\n• 1 Stück Kombu (5 × 5 cm)\n• 10 grams Katsuobushi (Bonitoflocken)\n• 50 milliliters Sojasauce\n• 50 milliliters Mirin\n• 1 teaspoons Zucker\n• 2 Frühlingszwiebeln, in feinen Ringen\n• 1 teaspoons Wasabi\n• 1 Noriblatt, in feinen Streifen\n• 2 tablespoons Rettich (Daikon), gerieben\n• 1 tablespoons Sesam\n\nSTEPS\n1. Tsuyu: Mirin in einem kleinen Topf aufkochen, damit der Alkohol verfliegt. Wasser, Sojasauce, Zucker und Kombu zugeben, erhitzen, kurz vor dem Kochen Katsuobushi zugeben, 2 Minuten köcheln und abseihen. Vollständig abkühlen lassen, am besten im Kühlschrank.\n2. Soba in reichlich sprudelndem Wasser nach Packung garen (meist 4–5 Minuten), dabei einmal umrühren.\n3. Abgießen und sofort unter fließendem kaltem Wasser kräftig mit den Händen waschen, um die Stärke zu entfernen, dann kurz in Eiswasser legen. So werden sie fest und glatt.\n4. Gut abtropfen lassen und locker auf Bambusmatten oder Teller verteilen, mit Nori und Sesam bestreuen.\n5. Tsuyu in kleine Schälchen füllen. Frühlingszwiebeln, Rettich und Wasabi nach Geschmack in den Dip rühren, die Nudeln eintauchen und schlürfen.\n\nNOTES\nFür 3 Personen, ca. 25 Minuten plus Abkühlen.\nKlassisch wird zum Schluss heißes Sobawasser (Sobayu) in den restlichen Dip gegossen und getrunken.\nVegetarisch: Katsuobushi durch 2 getrocknete Shiitake ersetzen."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Cong You Ban Mian",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "asiatisch, chinesisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Cong You Ban Mian (Frühlingszwiebelöl-Nudeln)\nShanghaier Nudeln in tief aromatischem Frühlingszwiebelöl mit Sojasauce, einfach und unglaublich gut.\n\nINGREDIENTS\n• 300 grams dünne Weizennudeln (z. B. chinesische Nudeln oder Mie)\n• 1 Bund Frühlingszwiebeln (ca. 8 Stück)\n• 100 milliliters neutrales Öl\n• 3 tablespoons helle Sojasauce\n• 2 tablespoons dunkle Sojasauce\n• 1.5 tablespoons Zucker\n\nSTEPS\n1. Frühlingszwiebeln waschen, sehr gut trocknen, das Weiße und Grüne trennen und in 6 cm lange Stücke schneiden, das Weiße längs halbieren.\n2. Öl mit dem Weißen in einen Wok oder eine Pfanne geben und bei mittlerer bis niedriger Hitze 5 Minuten braten. Das Grüne zugeben und weitere 10–15 Minuten langsam frittieren, bis alles dunkelbraun und knusprig ist, aber nicht schwarz.\n3. Frühlingszwiebeln herausnehmen und beiseitelegen. Beide Sojasaucen und Zucker ins heiße Öl geben (zischt) und 1 Minute köcheln, bis sich der Zucker löst. Vom Herd nehmen.\n4. Nudeln nach Packung kochen und abtropfen lassen.\n5. In jede Schale 2–3 EL vom Würzöl geben, Nudeln darauf, mit den knusprigen Frühlingszwiebeln belegen und am Tisch gründlich vermengen.\n\nNOTES\nFür 3 Personen, ca. 30 Minuten.\nDas Würzöl hält sich im Glas im Kühlschrank 2 Wochen, für schnelle Nudeln unter der Woche.\nDazu passt ein Spiegelei oder etwas Gurke."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Zhajiangmian",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "asiatisch, chinesisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Zhajiangmian\nPekinger Nudeln mit dicker, dunkler Sauce aus süßer Bohnenpaste und Schweinehack oder Tofu, dazu frische Gurke.\n\nVARIANTS\nErnährung: Schwein | Tofu\n\nINGREDIENTS\n• 400 grams dicke Weizennudeln (oder Udon)\n• [Schwein] 300 grams Schweinehack (oder fein gewürfelter Schweinebauch)\n• [Tofu] 300 grams fester Tofu, zerbröselt, und 100 grams Shiitake, fein gehackt\n• 2 tablespoons neutrales Öl\n• 3 tablespoons süße Bohnenpaste (Tianmianjiang)\n• 2 tablespoons gelbe Sojabohnenpaste (Huangjiang) oder Miso\n• 1 tablespoons Shaoxing-Wein\n• 1 teaspoons Zucker\n• 150 milliliters Wasser\n• 3 Frühlingszwiebeln\n• 1 Stück Ingwer (2 cm), fein gehackt\n• 1 Gurke, in feinen Stiften\n• 100 grams Bohnensprossen, kurz blanchiert\n• 1 Möhre, in feinen Stiften\n\nSTEPS\n1. Beide Bohnenpasten mit Shaoxing, Zucker und Wasser glatt rühren.\n2. [Schwein] Öl im Wok erhitzen und das Hack bei mittlerer Hitze 5 Minuten braten, bis es Fett abgibt und leicht knusprig wird.\n2. [Tofu] Öl im Wok erhitzen, Tofu und Shiitake bei mittlerer Hitze 8 Minuten braten, bis sie trocken und gebräunt sind.\n3. Ingwer und das Weiße der Frühlingszwiebeln 1 Minute mitbraten.\n4. Die Pastenmischung zugeben und bei niedriger Hitze 8–10 Minuten köcheln lassen, bis die Sauce dick, dunkel und glänzend ist und sich etwas Öl absetzt.\n5. Nudeln nach Packung kochen, abgießen und auf Schalen verteilen.\n6. Sauce darauf geben, mit Gurke, Möhre, Sprossen und dem Grün der Frühlingszwiebeln belegen und am Tisch vermengen.\n\nNOTES\nFür 4 Personen, ca. 30 Minuten.\nSüße Bohnenpaste und gelbe Sojabohnenpaste gibt es im Asialaden."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "You Po Mian",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "asiatisch, chinesisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "20",
+   "personen": "2",
+   "gruppe": "ja",
+   "recipe": "You Po Mian (Nudeln mit heißem Öl)\nBreite Nudeln aus Xi'an, mit Chili, Knoblauch und Frühlingszwiebeln bestreut und mit zischend heißem Öl übergossen.\n\nVARIANTS\nVersion: Basis | Advanced\n\nINGREDIENTS\n• [Basis] 300 grams breite Weizennudeln (z. B. Pappardelle oder breite chinesische Nudeln)\n• [Advanced] 300 grams Weizenmehl Type 550\n• [Advanced] 165 milliliters Wasser\n• [Advanced] 0.5 teaspoons Salz (Teig)\n• [Advanced] 2 tablespoons neutrales Öl (zum Bestreichen)\n• 100 grams Pak Choi oder Spinat\n• 4 Knoblauchzehen, fein gehackt\n• 3 Frühlingszwiebeln, in feinen Ringen\n• 2 tablespoons Chiliflocken (Sichuan oder Gochugaru)\n• 0.5 teaspoons Sichuanpfeffer, gemahlen\n• 0.5 teaspoons Salz\n• 6 tablespoons neutrales Öl (zum Übergießen)\n• 3 tablespoons helle Sojasauce\n• 2 tablespoons Chinkiang-Essig\n\nSTEPS\n1. [Advanced] Biang-Biang-Nudeln: Mehl, Salz und Wasser 10 Minuten zu einem glatten Teig kneten, 30 Minuten ruhen lassen, nochmal kurz kneten. In 6 Stücke teilen, zu flachen Zungen rollen, rundum mit Öl bestreichen und abgedeckt mindestens 1 Stunde ruhen lassen. Jede Zunge auf 25 × 7 cm ausrollen, mit einem Stäbchen längs eine Rille eindrücken, an den Enden fassen und unter leichtem Auf-und-ab-Schlagen auf die Arbeitsfläche auf ca. 1 m Länge ziehen, dann an der Rille in zwei Bänder reißen.\n2. [Basis] Nudeln nach Packung in reichlich Wasser kochen, in den letzten 30 Sekunden den Pak Choi mitgaren.\n2. [Advanced] Die gezogenen Nudeln in reichlich kochendem Wasser 1–2 Minuten garen, bis sie oben schwimmen und weich sind, in den letzten 30 Sekunden den Pak Choi mitgaren.\n3. Nudeln und Pak Choi abtropfen lassen und in zwei große Schalen verteilen, Sojasauce und Essig darüber geben.\n4. Knoblauch, Frühlingszwiebeln, Chiliflocken, Sichuanpfeffer und Salz als Häufchen in die Mitte setzen.\n5. Das Öl stark erhitzen, bis es leicht raucht (ca. 200 °C), und direkt über die Gewürze gießen, sodass es zischt und brutzelt. Sofort am Tisch vermengen.\n\nNOTES\nFür 2 Personen, ca. 20 Minuten (Advanced ca. 2 Stunden mit Ruhezeit).\nVorsicht beim Übergießen: Hitzefeste Schalen verwenden und Abstand halten."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chow Mein",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "asiatisch, chinesisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "3",
+   "gruppe": "ja",
+   "recipe": "Chow Mein\nKantonesische gebratene Nudeln mit knusprigen Stellen, Gemüse und Hähnchen oder Tofu in Austern-Soja-Sauce.\n\nVARIANTS\nErnährung: Hähnchen | Tofu\n\nINGREDIENTS\n• 250 grams Eiernudeln (Chow-Mein- oder Mie-Nudeln)\n• [Hähnchen] 250 grams Hähnchenbrust, in dünnen Streifen\n• [Tofu] 200 grams fester Tofu, in Streifen\n• 1 teaspoons Speisestärke\n• 1 teaspoons Sojasauce (Marinade)\n• 3 tablespoons neutrales Öl\n• 150 grams Spitzkohl oder Chinakohl, in Streifen\n• 1 Möhre, in Stiften\n• 100 grams Bohnensprossen\n• 3 Frühlingszwiebeln, in 4-cm-Stücken\n• 2 Knoblauchzehen, gehackt\n• 2 tablespoons Austernsauce (veggie: Pilz-Austernsauce)\n• 1 tablespoons helle Sojasauce\n• 1 teaspoons dunkle Sojasauce\n• 1 tablespoons Shaoxing-Wein\n• 1 teaspoons Zucker\n• 1 teaspoons Sesamöl\n\nSTEPS\n1. Hähnchen bzw. Tofu mit Stärke und 1 TL Sojasauce mischen.\n2. Sauce aus Austernsauce, beiden Sojasaucen, Shaoxing, Zucker, Sesamöl und 2 EL Wasser verrühren.\n3. Nudeln 1 Minute kürzer als angegeben kochen, kalt abspülen und sehr gut abtropfen lassen (am besten 10 Minuten ausgebreitet trocknen lassen).\n4. 1 EL Öl im Wok stark erhitzen, Hähnchen bzw. Tofu 3 Minuten anbraten und herausnehmen.\n5. 1 EL Öl zugeben, die Nudeln flach im Wok verteilen und 2 Minuten ohne Rühren braten, bis sie unten knusprig werden. Wenden und weitere 1–2 Minuten braten, herausnehmen.\n6. Restliches Öl erhitzen, Knoblauch, Möhre und Kohl 2 Minuten pfannenrühren, Sprossen und Frühlingszwiebeln zugeben.\n7. Nudeln, Hähnchen bzw. Tofu und Sauce zugeben und alles mit zwei Pfannenwendern 1 Minute schwenken, bis die Nudeln gleichmäßig braun sind.\n\nNOTES\nFür 2–3 Personen, ca. 25 Minuten.\nTrockene Nudeln sind das Geheimnis, nasse Nudeln dämpfen statt zu braten."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Beef Chow Fun",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "asiatisch, chinesisch",
+   "tags": "Nudeln",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "2",
+   "gruppe": "ja",
+   "recipe": "Beef Chow Fun\nBreite Reisbandnudeln aus dem Wok mit zartem Rindfleisch, Sprossen und Frühlingszwiebeln, ein kantonesischer Klassiker.\n\nVARIANTS\nErnährung: Rind | Pilze\n\nINGREDIENTS\n• 500 grams frische breite Reisnudeln (Ho Fun) oder 250 g getrocknete\n• [Rind] 250 grams Rinderhüfte oder Flanksteak, quer zur Faser in dünnen Scheiben\n• [Rind] 0.25 teaspoons Natron\n• [Pilze] 250 grams Kräuterseitlinge, in dünnen Scheiben\n• 1 teaspoons Speisestärke\n• 1 tablespoons Sojasauce (Marinade)\n• 3 tablespoons neutrales Öl\n• 150 grams Bohnensprossen\n• 4 Frühlingszwiebeln, in 4-cm-Stücken\n• 2 tablespoons helle Sojasauce\n• 1 tablespoons dunkle Sojasauce\n• 1 tablespoons Shaoxing-Wein\n• 1 teaspoons Zucker\n\nSTEPS\n1. [Rind] Rind mit Natron, Stärke, 1 EL Sojasauce und 1 EL Wasser mischen und 20 Minuten marinieren. Das Natron macht es zart.\n1. [Pilze] Pilze mit Stärke und 1 EL Sojasauce mischen.\n2. Frische Reisnudeln 30 Sekunden in heißem Wasser vorsichtig lösen (getrocknete nach Packung einweichen) und gut abtropfen lassen.\n3. Beide Sojasaucen, Shaoxing und Zucker verrühren.\n4. 1 EL Öl im Wok sehr stark erhitzen, Rind bzw. Pilze flach verteilen, 1 Minute anbraten, wenden, nach 30 Sekunden herausnehmen.\n5. Restliches Öl erhitzen, die Nudeln zugeben und 1 Minute ohne Rühren braten, dann die Sauce zugeben und mit einem Pfannenwender vorsichtig wenden (nicht rühren, sie brechen).\n6. Sprossen, Frühlingszwiebeln und Rind bzw. Pilze zugeben und 1 Minute schwenken, bis die Nudeln gleichmäßig dunkel glänzen und an einigen Stellen angeröstet sind.\n\nNOTES\nFür 2 Personen, ca. 25 Minuten.\nIn Portionen braten: Bei zu viel Menge wird der Wok nicht heiß genug.\nFrische Ho Fun gibt es gekühlt im Asialaden."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Taiwanesische Rindfleisch-Nudelsuppe",
+   "diet": [
+    "Fleisch"
+   ],
+   "kueche": "asiatisch, taiwanisch",
+   "tags": "Nudeln, Suppe, Instant Pot",
+   "suess": "herzhaft",
+   "dauer": "180",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Taiwanesische Rindfleisch-Nudelsuppe (Niu Rou Mian)\nKräftige, würzige Brühe mit zart geschmortem Rindfleisch, Sternanis und Chili-Bohnenpaste, mit dicken Weizennudeln und Pak Choi.\n\nVARIANTS\nGerät: Topf | Instant Pot\n\nINGREDIENTS\n• 1 kilograms Rinderbeinscheibe oder -wade, in 4-cm-Würfeln\n• 2 tablespoons neutrales Öl\n• 1 Zwiebel, in Spalten\n• 1 Stück Ingwer (5 cm), in Scheiben\n• 6 Knoblauchzehen, angedrückt\n• 4 Frühlingszwiebeln, in Stücken\n• 2 Tomaten, geviertelt\n• 2 tablespoons Doubanjiang (Chili-Bohnenpaste)\n• 1 tablespoons Tomatenmark\n• 2 Sternanis\n• 1 Zimtstange\n• 1 teaspoons Sichuanpfeffer\n• 2 Lorbeerblätter\n• 100 milliliters Shaoxing-Wein\n• 80 milliliters helle Sojasauce\n• 2 tablespoons dunkle Sojasauce\n• 1 tablespoons Kandiszucker oder Zucker\n• [Topf] 2.5 liters Wasser\n• [Instant Pot] 1.8 liters Wasser\n• 400 grams dicke Weizennudeln\n• 4 Pak Choi, halbiert\n• 1 Bund Koriander\n• 50 grams eingelegtes Senfgemüse (Suan Cai, optional)\n\nSTEPS\n1. Fleisch in kaltem Wasser aufsetzen, aufkochen und 3 Minuten blanchieren. Abgießen und kalt abspülen, das hält die Brühe klar.\n2. [Topf] Öl in einem großen Topf erhitzen, Zwiebel, Ingwer, Knoblauch und Frühlingszwiebeln 3 Minuten anbraten.\n2. [Instant Pot] Öl mit „Sauté“ (Hoch) im Innentopf erhitzen, Zwiebel, Ingwer, Knoblauch und Frühlingszwiebeln 3 Minuten anbraten.\n3. Doubanjiang und Tomatenmark 1 Minute mitrösten, bis das Öl rot wird. Tomaten, Gewürze und Fleisch zugeben, mit Shaoxing ablöschen und den Boden gut abkratzen.\n4. [Topf] Sojasaucen, Zucker und Wasser zugeben, aufkochen und zugedeckt bei kleiner Hitze 2–2½ Stunden schmoren, bis das Fleisch weich ist.\n4. [Instant Pot] Sojasaucen, Zucker und Wasser zugeben (höchstens bis zur Max-Markierung). Deckel schließen, Ventil auf „Seal“, 45 Minuten Hochdruck, 20 Minuten natürlich abdampfen lassen.\n5. Die Brühe durch ein Sieb gießen, das Fleisch zurückgeben und mit Salz bzw. Sojasauce abschmecken.\n6. Nudeln nach Packung kochen, Pak Choi in den letzten 1–2 Minuten mitgaren. In große Schalen verteilen.\n7. Mit Brühe und Fleisch übergießen und mit Koriander und Senfgemüse servieren.\n\nNOTES\nFür 4 Personen, ca. 3 Stunden (Instant Pot ca. 1½ Stunden).\nSchmeckt am nächsten Tag noch besser. Die Brühe lässt sich gut einfrieren."
+  }
+ ],
+ "updates": [
+  {
+   "tab": "Hauptgerichte",
+   "name": "Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mi Noodle Salat",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Dan Dan Noodles",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Chicken Katsu Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shoyu-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shio-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tonkotsu-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kimchi-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Scharfes Miso-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tantanmen-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Miso-Ramen",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sesamnudeln mit spicy Sojahack",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Shiitake-Pho mit knusprigem Lauch",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Weißes Miso-Ramen mit Tofu & Spargel",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Nudeln \"Ben Ben\"",
+   "tagsAdd": [
+    "Nudeln"
+   ]
+  }
+ ],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": []
+}
