@@ -2661,7 +2661,7 @@ document.addEventListener('input', e => {
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderTabs(); renderPanel(); renderList(); });
 $('#scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.all = b.dataset.s === 'all'; S.kitchen.clear(); S.tag.clear(); renderAll(); });
 $('#roll').addEventListener('click', () => { spin(); rollRandom(); });
-$('#homeLink').addEventListener('click', () => { listScroll = 0; });
+$('#homeLink').addEventListener('click', () => { listScroll = 0; resetAll(); });   // Home = Startseite ohne Filter und Suche
 
 $('#detailView').addEventListener('click', e => {
   if (e.target.closest('#back') || e.target === e.currentTarget){ closeSheetNav(); return; }
