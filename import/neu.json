@@ -1,6 +1,6 @@
 {
- "id": "2026-12-asia-nudeln",
- "label": "10 neue japanische und chinesische Nudelgerichte: Yakisoba, Yaki Udon, Kitsune Udon, Zaru Soba, Frühlingszwiebelöl-Nudeln, Zhajiangmian, You Po Mian, Chow Mein, Beef Chow Fun und taiwanesische Rindfleisch-Nudelsuppe (Tag „Nudeln“). Außerdem bekommen die 15 vorhandenen asiatischen Nudelgerichte (Ramen, Dan Dan, Ben Ben, Pho …) den Tag „Nudeln“.",
+ "id": "2026-12-asia-nudeln-sommer",
+ "label": "10 neue japanische und chinesische Nudelgerichte: Yakisoba, Yaki Udon, Kitsune Udon, Zaru Soba, Frühlingszwiebelöl-Nudeln, Zhajiangmian, You Po Mian, Chow Mein, Beef Chow Fun und taiwanesische Rindfleisch-Nudelsuppe (Tag „Nudeln“). Außerdem bekommen die 15 vorhandenen asiatischen Nudelgerichte (Ramen, Dan Dan, Ben Ben, Pho …) den Tag „Nudeln“. Neuer Tag „Sommerlich“ für 38 Gerichte (Salate, kalte Nudeln, Sommerrollen, Grill, Salsas …).",
  "need": "tags",
  "recipes": [
   {
@@ -54,7 +54,7 @@
     "Fisch"
    ],
    "kueche": "asiatisch, japanisch",
-   "tags": "Nudeln",
+   "tags": "Nudeln, Sommerlich",
    "suess": "herzhaft",
    "dauer": "25",
    "personen": "3",
@@ -255,6 +255,265 @@
    "name": "Nudeln \"Ben Ben\"",
    "tagsAdd": [
     "Nudeln"
+   ]
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Overnight Oats",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Müsli",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Frühstück",
+   "name": "Lox Bagel",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Couscous Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Falafel Pita",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Fischtacos mit Chipotle Crema",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Carne Asada",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Burger",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta al Limone",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Greek Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Kritharaki Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Rote Beete + Kichererbsen Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Brotzeit",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Mi Noodle Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sushi",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sommerrollen",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Banh Mi",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Ceasar Salad",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Thunfisch Salat",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tuna Sandwich",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bun Cha mit Soja-Hackbällchen",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Bun Cha mit Tofu & Frühlingszwiebeln",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Sommerpilaw mit Tomaten, Cashewkernen & Kokosmilch",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Spinat-Tomaten-Salat mit Panir",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Onigiri gefüllt mit Walnuss-Miso",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pesto alla Genovese",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta alla Nerano",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta alla Norma",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Papayasalat (Som Tam)",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Desserts",
+   "name": "Thai Mango Sticky Rice",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Tomaten-Knoblauch Confit & Whipped Ricotta",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Coleslaw",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Spicy Cucumber Salad",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Pico de Gallo",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Guacamole",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Bratpaprika & Dip",
+   "tagsAdd": [
+    "Sommerlich"
+   ]
+  },
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Chimichurri",
+   "tagsAdd": [
+    "Sommerlich"
    ]
   }
  ],
