@@ -1279,34 +1279,54 @@ const FAMILIES = [['asiatisch', /asiat|japan|chines|thai|korea|vietnam|indisch|i
   ['europäisch', /deutsch|franzos|osterreich|britisch|englisch|schweiz|polnisch|ungar|skandin|osteurop|russisch|ukrain/],
   ['amerikanisch', /amerikan|usa|kanad|cajun|sudstaat/]];
 function kitchenFamily(keys){ const t = norm((keys || []).join(' ')); const f = FAMILIES.find(([, rx]) => rx.test(t)); return f ? f[0] : ''; }
-let rollHist = [];   // in dieser Sitzung gewürfelte Gerichte
-// Gewichtetes Würfeln: lange nicht Gekochtes bevorzugen und Küche sowie Gericht-Art abwechseln
-function rollWeights(pool){
-  const now = Date.now(), recent = [];
-  for (const k in plan.log){ const l = plan.log[k], age = (now - l.t) / DAY_MS; if (age < 21){ const d = dishById(l.id); if (d) recent.push([d, age < 8 ? 1 : .5]); } }
-  for (const e of plan.entries){ const d = dishById(e.id); if (d) recent.push([d, 1]); }
-  rollHist.slice(-6).forEach((id, i, a) => { const d = dishById(id); if (d) recent.push([d, .35 + .4 * (i + 1) / a.length]); });
-  return pool.map(d => {
-    const lc = lastCooked(d.id), days = lc ? (now - lc) / DAY_MS : 120;
-    let w = days < 7 ? .03 : Math.pow(Math.min(days, 120) + 10, 1.4);
-    const kind = dishKind(d), ks = d.kitchenKeys || [];
-    for (const [r, rw] of recent){
-      if (r.id === d.id) continue;
-      if (dishKind(r) === kind) w *= 1 - .45 * rw;
-      const rk = r.kitchenKeys || [], shared = ks.filter(k => rk.includes(k));
-      if (shared.some(k => k !== 'asiatisch')) w *= 1 - .35 * rw;       // gleiche Landesküche
-      if (kitchenFamily(ks) && kitchenFamily(ks) === kitchenFamily(rk)) w *= 1 - .35 * rw;   // gleiche Großregion (z. B. asiatisch)
-    }
-    return Math.max(w, 1e-4);
-  });
+// Würfel-Verlauf überlebt Neuladen der App (12 Stunden)
+const RH_KEY = 'gerichte-roster-rollhist';
+const rhLoad = (() => { try { const a = JSON.parse(localStorage.getItem(RH_KEY) || '[]'), cut = Date.now() - 12 * 36e5; return Array.isArray(a) ? a.filter(x => x && x.t > cut) : []; } catch(e){ return []; } })();
+let rollHist = rhLoad.map(x => x.id), rollHistT = rhLoad.map(x => x.t);
+function saveRollHist(){ try { const now = Date.now(); localStorage.setItem(RH_KEY, JSON.stringify(rollHist.map((id, i) => ({ id, t: rollHistT[i] || now })))); } catch(e){} }
+const famOf = d => { const ks = d.kitchenKeys || []; return kitchenFamily(ks) || ks[0] || '–'; };
+// Gewichtetes Würfeln in drei Stufen: erst Küchen-Region, dann Gericht-Art, dann Gericht.
+// Zuletzt Gewürfeltes, Geplantes und kürzlich Gekochtes drückt die Chance der gleichen Region/Art stark,
+// lange nicht Gekochtes wird bevorzugt, und in den letzten 12 Würfen gezeigte Gerichte kommen nicht wieder.
+function rollContext(){
+  const now = Date.now(), ctx = [];
+  rollHist.slice().reverse().slice(0, 6).forEach((id, i) => { const d = dishById(id); if (d) ctx.push([d, [.97, .85, .65, .45, .3, .2][i]]); });
+  for (const e of plan.entries){ const d = dishById(e.id); if (d) ctx.push([d, .5]); }
+  for (const k in plan.log){ const l = plan.log[k], age = (now - l.t) / DAY_MS; if (age < 21 && age > -7){ const d = dishById(l.id); if (d) ctx.push([d, age < 8 ? .5 : .25]); } }
+  return ctx;
 }
-window.__roll = { rollWeights, dishKind, get plan(){ return plan; }, hist: () => rollHist };
+function rollBase(pool){
+  const now = Date.now(), seen = new Set(rollHist);
+  const w = pool.map(d => { const lc = lastCooked(d.id), days = lc ? (now - lc) / DAY_MS : 120; return days < 7 ? .03 : Math.pow(Math.min(Math.max(days, 0), 120) + 10, 1.4); });
+  const fresh = pool.map((d, i) => seen.has(d.id) ? 0 : w[i]);
+  return fresh.some(x => x > 0) ? fresh : w;
+}
+function pickW(items, ws){ const sum = ws.reduce((a, b) => a + b, 0); if (!(sum > 0)) return items[Math.floor(Math.random() * items.length)]; let r = Math.random() * sum, i = 0; while (i < items.length - 1 && (r -= ws[i]) > 0) i++; return items[i]; }
+function rollPick(pool, dbg){
+  const base = rollBase(pool), ctx = rollContext();
+  const idx = pool.map((_, i) => i).filter(i => base[i] > 0);
+  const pen = (key, val, strength) => ctx.reduce((p, [r, rw]) => key(r) === val ? p * (1 - strength * rw) : p, 1);
+  const group = (ids, key) => { const g = new Map(); ids.forEach(i => { const k = key(pool[i]); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }); return [...g]; };
+  // 1. Region
+  const fams = group(idx, famOf);
+  const fw = fams.map(([f, ids]) => Math.sqrt(ids.reduce((a, i) => a + base[i], 0)) * pen(famOf, f, .9));
+  const [fam, fIds] = pickW(fams, fw);
+  // 2. Gericht-Art innerhalb der Region
+  const kinds = group(fIds, dishKind);
+  const kw = kinds.map(([k, ids]) => Math.sqrt(ids.reduce((a, i) => a + base[i], 0)) * pen(dishKind, k, .85));
+  const [kind, kIds] = pickW(kinds, kw);
+  // 3. Gericht, gleiche Landesküche (z. B. japanisch nach japanisch) zusätzlich gedämpft
+  const dw = kIds.map(i => { const ks = pool[i].kitchenKeys || []; return base[i] * ctx.reduce((p, [r, rw]) => (r.kitchenKeys || []).some(k => k !== 'asiatisch' && ks.includes(k)) ? p * (1 - .6 * rw) : p, 1); });
+  const i = pickW(kIds, dw);
+  if (dbg) return { fam, kind, fams: fams.map(([f, ids], j) => [f, ids.length, +fw[j].toFixed(2)]), kinds: kinds.map(([k, ids], j) => [k, ids.length, +kw[j].toFixed(2)]) };
+  return pool[i];
+}
+window.__roll = { rollPick, dishKind, famOf, get plan(){ return plan; }, hist: () => rollHist };
 function rollRandom(){
   const pool0 = lastList.length ? lastList : M.dishes; if (!pool0.length) return;
   const pool = pool0.length > 1 && current ? pool0.filter(x => x.id !== current.id) : pool0;
-  const ws = rollWeights(pool), sum = ws.reduce((a, b) => a + b, 0);
-  let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= ws[i]) > 0) i++;
-  const d = pool[i]; rollHist.push(d.id); if (rollHist.length > 12) rollHist.shift();
+  const d = rollPick(pool);
+  rollHist.push(d.id); rollHistT.push(Date.now()); while (rollHist.length > 12){ rollHist.shift(); rollHistT.shift(); } saveRollHist();
   rolled = true;
   if (view === 'detail') location.replace('#/g/' + d.id);   // im Pop-up: Eintrag ersetzen, damit Zurück das Pop-up schließt
   else { cameInApp = true; location.hash = '#/g/' + d.id; }
