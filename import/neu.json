@@ -1,0 +1,141 @@
+{
+ "id": "2026-12-pasta",
+ "label": "9 neue Pasta-Gerichte: Cacio e Pepe, Amatriciana, Puttanesca, Pesto Genovese, Norma, Orecchiette mit Brokkoli, Tagliatelle ai Funghi, Vongole und Nerano.",
+ "need": "tags",
+ "recipes": [
+  {
+   "tab": "Hauptgerichte",
+   "name": "Cacio e Pepe",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "20",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Cacio e Pepe\nRömischer Klassiker aus nur drei Zutaten: Spaghetti, Pecorino Romano und viel frisch gerösteter schwarzer Pfeffer, cremig gebunden mit Nudelwasser.\n\nINGREDIENTS\n• 400 grams Spaghetti oder Tonnarelli\n• 150 grams Pecorino Romano, sehr fein gerieben\n• 2 teaspoons schwarze Pfefferkörner\n• 1 teaspoons Salz (für das Nudelwasser)\n\nSTEPS\n1. Pfefferkörner in einer großen Pfanne ohne Fett 1–2 Minuten rösten, bis sie duften, dann im Mörser grob zerstoßen. Die Hälfte zurück in die Pfanne geben.\n2. Die Spaghetti in nur 2 Litern leicht gesalzenem Wasser kochen (das Wasser wird stärkehaltiger, Pecorino ist schon salzig). 2 Minuten vor Ende der Garzeit 400 ml Nudelwasser abnehmen.\n3. Pecorino mit 4–5 EL lauwarmem (nicht heißem) Nudelwasser mit einer Gabel zu einer glatten, dicken Creme verrühren.\n4. 150 ml Nudelwasser zum Pfeffer in die Pfanne geben, aufkochen, die Spaghetti hineingeben und unter Schwenken 2 Minuten fertig garen, bis die Flüssigkeit sirupartig wird.\n5. Die Pfanne vom Herd nehmen und 30 Sekunden abkühlen lassen. Die Pecorino-Creme zugeben und kräftig schwenken und rühren, dabei schluckweise Nudelwasser zugeben, bis eine glänzende, cremige Sauce entsteht. Ist die Pfanne zu heiß, verklumpt der Käse.\n6. Sofort auf warmen Tellern servieren und mit dem restlichen Pfeffer und etwas Pecorino bestreuen.\n\nNOTES\nFür 4 Personen, ca. 20 Minuten.\nDen Pecorino so fein wie möglich reiben (Microplane), sonst schmilzt er nicht glatt.\nRettung bei Klümpchen: einen Schuss kaltes Wasser zugeben und kräftig weiterrühren."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta all'Amatriciana",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Pasta all'Amatriciana\nBucatini oder Rigatoni in Tomatensauce mit knusprigem Guanciale, Chili und Pecorino, veggie mit Räuchertofu.\n\nVARIANTS\nErnährung: Guanciale | Veggie\n\nINGREDIENTS\n• 400 grams Bucatini oder Rigatoni\n• [Guanciale] 150 grams Guanciale (oder Pancetta), in Streifen\n• [Veggie] 180 grams Räuchertofu, in kleinen Stäbchen\n• [Veggie] 2 tablespoons Olivenöl\n• [Veggie] 1 tablespoons Sojasauce\n• 50 milliliters Weißwein\n• 400 grams geschälte Tomaten (Dose, San Marzano)\n• 0.5 teaspoons Chiliflocken\n• 60 grams Pecorino Romano, gerieben\n• 1 pinch Salz\n\nSTEPS\n1. [Guanciale] Guanciale ohne Fett in eine kalte Pfanne geben und bei mittlerer Hitze 8–10 Minuten langsam auslassen, bis er goldbraun und knusprig ist. Mit einer Schaumkelle herausnehmen, das Fett in der Pfanne lassen.\n1. [Veggie] Räuchertofu im Olivenöl 6–8 Minuten rundum knusprig braten, mit Sojasauce ablöschen und braten, bis er trocken ist. Herausnehmen, das Öl in der Pfanne lassen.\n2. Chiliflocken kurz im Fett anrösten, mit Weißwein ablöschen und einkochen lassen.\n3. Die Tomaten mit der Hand zerdrücken, zugeben und 12–15 Minuten bei mittlerer Hitze dicklich einkochen. Mit Salz abschmecken.\n4. Inzwischen die Pasta in Salzwasser 1 Minute kürzer als angegeben kochen, eine Tasse Nudelwasser aufheben.\n5. Pasta mit etwas Nudelwasser in der Sauce 1 Minute schwenken. Vom Herd nehmen, die Hälfte des Pecorinos und den Guanciale bzw. Tofu unterheben.\n6. Mit dem restlichen Pecorino servieren.\n\nNOTES\nFür 4 Personen, ca. 30 Minuten.\nIn Amatrice kommt weder Zwiebel noch Knoblauch in die Sauce."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta Puttanesca",
+   "diet": [
+    "Fisch",
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Spaghetti alla Puttanesca\nWürzige Tomatensauce aus der Vorratskammer mit Oliven, Kapern, Sardellen, Knoblauch und Chili.\n\nVARIANTS\nErnährung: Mit Sardellen | Vegan\n\nINGREDIENTS\n• 400 grams Spaghetti\n• 4 tablespoons Olivenöl\n• 4 Knoblauchzehen, in dünnen Scheiben\n• [Mit Sardellen] 6 Sardellenfilets\n• [Vegan] 1 tablespoons Misopaste (für die Würze)\n• 0.5 teaspoons Chiliflocken\n• 400 grams geschälte Tomaten (Dose)\n• 100 grams Oliven (Gaeta oder Kalamata), entsteint und halbiert\n• 2 tablespoons Kapern\n• 1 tablespoons Tomatenmark\n• 0.5 Bund glatte Petersilie, gehackt\n• 1 pinch Salz\n\nSTEPS\n1. Olivenöl in einer großen Pfanne bei mittlerer Hitze erhitzen, Knoblauch und Chiliflocken darin 1 Minute anschwitzen, ohne dass der Knoblauch braun wird.\n2. [Mit Sardellen] Sardellen zugeben und mit dem Kochlöffel zerdrücken, bis sie sich im Öl auflösen.\n2. [Vegan] Miso einrühren und kurz anschwitzen.\n3. Tomatenmark 1 Minute mitrösten, die mit der Hand zerdrückten Tomaten, Oliven und Kapern zugeben und 10–12 Minuten einkochen.\n4. Die Spaghetti in Salzwasser 1 Minute kürzer als angegeben kochen, mit etwas Nudelwasser in die Sauce geben und 1–2 Minuten schwenken, bis die Sauce an der Pasta haftet.\n5. Mit Petersilie und einem Schuss rohem Olivenöl servieren. Vorsichtig salzen, Oliven, Kapern und Sardellen sind schon salzig.\n\nNOTES\nFür 4 Personen, ca. 25 Minuten.\nTraditionell ohne Käse."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pesto alla Genovese",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Trofie al Pesto Genovese\nLigurisches Basilikumpesto mit Pinienkernen, Parmesan und Pecorino, klassisch mit Kartoffeln und grünen Bohnen in der Pasta.\n\nVARIANTS\nVersion: Basis | Advanced\n\nINGREDIENTS\n• 400 grams Trofie oder Linguine\n• 200 grams festkochende Kartoffeln, in 1-cm-Würfeln\n• 150 grams grüne Bohnen, in 3-cm-Stücken\n• 60 grams Basilikum (ca. 3 große Bund, nur Blätter)\n• 30 grams Pinienkerne\n• 1 Knoblauchzehe\n• 40 grams Parmigiano Reggiano, fein gerieben\n• 20 grams Pecorino (Fiore Sardo oder Romano), fein gerieben\n• 100 milliliters mildes Olivenöl (am besten ligurisches)\n• 1 pinch grobes Meersalz\n\nSTEPS\n1. [Basis] Pesto im Mixer: Basilikum, Pinienkerne, Knoblauch und Salz mit dem Olivenöl in kurzen Intervallen grob pürieren (nicht zu lange, sonst wird es warm und bitter). Käse unterrühren.\n1. [Advanced] Pesto im Mörser: Knoblauch mit dem groben Salz zu einer Paste zerreiben. Die Pinienkerne zugeben und fein zerstoßen. Dann das Basilikum portionsweise zugeben und mit kreisenden Bewegungen am Mörserrand zerreiben (nicht stampfen), bis eine grüne Creme entsteht. Den Käse einarbeiten und zum Schluss das Öl in dünnem Strahl unterrühren. Im Mörser werden die Blätter zerrieben statt geschnitten, das Pesto bleibt leuchtend grün und schmeckt runder.\n2. Reichlich Salzwasser aufkochen. Kartoffeln hineingeben, nach 5 Minuten die Pasta, die Bohnen 6 Minuten vor Ende der Garzeit. Alles zusammen garen, bis Pasta und Gemüse gar sind.\n3. Eine Tasse Nudelwasser aufheben, alles abgießen.\n4. Das Pesto in einer großen Schüssel mit 3–4 EL Nudelwasser glatt rühren, Pasta, Kartoffeln und Bohnen zugeben und vermengen. Die Kartoffelstärke macht die Sauce cremig. Pesto nie erhitzen.\n\nNOTES\nFür 4 Personen, ca. 30 Minuten (Advanced ca. 45 Minuten).\nBasilikum gut trocken tupfen, Feuchtigkeit macht das Pesto wässrig.\nÜbriges Pesto mit Öl bedeckt im Glas 3 Tage im Kühlschrank, oder portionsweise einfrieren (dann ohne Käse)."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta alla Norma",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "45",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Pasta alla Norma\nSizilianische Pasta mit gebratenen Auberginen, Tomatensauce, Basilikum und Ricotta salata.\n\nINGREDIENTS\n• 400 grams Rigatoni oder Penne\n• 2 Auberginen (ca. 600 g), in 2-cm-Würfeln\n• 1 teaspoons Salz (für die Auberginen)\n• 6 tablespoons Olivenöl\n• 2 Knoblauchzehen, in Scheiben\n• 0.5 teaspoons Chiliflocken\n• 800 grams geschälte Tomaten (Dose)\n• 1 Bund Basilikum\n• 80 grams Ricotta salata (oder Feta bzw. Pecorino), gerieben\n\nSTEPS\n1. Auberginenwürfel salzen und 30 Minuten in einem Sieb ziehen lassen, dann gut trocken tupfen.\n2. 4 EL Olivenöl in einer großen Pfanne erhitzen und die Auberginen portionsweise bei mittlerer bis hoher Hitze rundum goldbraun und weich braten. Auf Küchenpapier abtropfen lassen.\n3. Restliches Öl in der Pfanne erhitzen, Knoblauch und Chili 1 Minute anschwitzen. Die mit der Hand zerdrückten Tomaten und die Basilikumstiele zugeben und 15 Minuten einkochen. Stiele entfernen und salzen.\n4. Die Hälfte der Auberginen in die Sauce geben.\n5. Pasta in Salzwasser bissfest kochen und mit etwas Nudelwasser in der Sauce schwenken.\n6. Mit den übrigen Auberginen, zerzupftem Basilikum und reichlich Ricotta salata servieren.\n\nNOTES\nFür 4 Personen, ca. 45 Minuten.\nRicotta salata ist gesalzener, gereifter Ricotta, gut sortierte Käsetheken oder Feinkostläden haben ihn. Feta ist ein guter Ersatz."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Orecchiette mit Brokkoli",
+   "diet": [
+    "Fleisch",
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Orecchiette mit Brokkoli und Salsiccia\nApulische Öhrchennudeln mit zerfallenem Brokkoli, Knoblauch, Chili und Salsiccia, veggie mit knusprigen Kichererbsen.\n\nVARIANTS\nErnährung: Salsiccia | Veggie\nVersion: Basis | Advanced\n\nINGREDIENTS\n• [Basis] 400 grams Orecchiette (getrocknet)\n• [Advanced] 400 grams Hartweizengrieß (Semola rimacinata)\n• [Advanced] 200 milliliters lauwarmes Wasser\n• 500 grams Brokkoli (oder Cime di Rapa)\n• 5 tablespoons Olivenöl\n• 3 Knoblauchzehen, in Scheiben\n• 0.5 teaspoons Chiliflocken\n• [Salsiccia] 300 grams Salsiccia, ohne Darm\n• [Veggie] 240 grams Kichererbsen (Dose), abgetropft und trocken getupft\n• [Veggie] 1 teaspoons Fenchelsamen\n• [Veggie] 0.5 teaspoons geräuchertes Paprikapulver\n• 3 Sardellenfilets (optional)\n• 50 grams Pecorino oder Parmesan, gerieben\n• 30 grams Semmelbrösel, in Olivenöl geröstet\n\nSTEPS\n1. [Advanced] Orecchiette selbst machen: Grieß und Wasser 10 Minuten zu einem festen, glatten Teig kneten und 30 Minuten abgedeckt ruhen lassen. In Stücke teilen, zu 1,5 cm dicken Strängen rollen und in 1 cm lange Stücke schneiden. Jedes Stück mit einem stumpfen Messer über das Brett ziehen, sodass es sich einrollt, dann über die Fingerkuppe stülpen und umdrehen (Öhrchen). Auf einem bemehlten Tuch antrocknen lassen.\n2. Brokkoli in Röschen teilen, den Strunk schälen und würfeln.\n3. [Salsiccia] Salsiccia in 2 EL Öl krümelig braun braten und herausnehmen.\n3. [Veggie] Kichererbsen in 2 EL Öl 8–10 Minuten knusprig braten, Fenchelsamen und Paprikapulver 30 Sekunden mitrösten, salzen und herausnehmen.\n4. [Basis] Reichlich Salzwasser aufkochen. Orecchiette und Brokkoli zusammen hineingeben und garen, bis die Pasta bissfest ist (ca. 11 Minuten).\n4. [Advanced] Reichlich Salzwasser aufkochen. Erst den Brokkoli 4 Minuten kochen, dann die frischen Orecchiette zugeben und 4–5 Minuten mitgaren, bis sie bissfest sind.\n5. Inzwischen restliches Öl in der Pfanne erhitzen, Knoblauch, Chili und Sardellen darin anschwitzen, bis die Sardellen zerfallen.\n6. Pasta und Brokkoli mit einer Schaumkelle direkt in die Pfanne heben, mit etwas Nudelwasser kräftig schwenken, bis der Brokkoli teilweise zerfällt und eine grüne Sauce bildet.\n7. Salsiccia bzw. Kichererbsen und Käse unterheben und mit den gerösteten Bröseln servieren.\n\nNOTES\nFür 4 Personen, ca. 30 Minuten (Advanced ca. 90 Minuten).\nDer Brokkoli soll richtig weich werden, er ist hier Teil der Sauce."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Tagliatelle ai Funghi",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "35",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Tagliatelle ai Funghi\nTagliatelle mit gebratenen Pilzen, Steinpilzen, Knoblauch, Thymian und Parmesan, wahlweise mit einem Schuss Sahne.\n\nINGREDIENTS\n• 400 grams Tagliatelle (frisch oder getrocknet)\n• 20 grams getrocknete Steinpilze\n• 500 grams gemischte Pilze (Champignons, Kräuterseitlinge, Shiitake), in Scheiben\n• 3 tablespoons Olivenöl\n• 30 grams Butter\n• 2 Schalotten, fein gewürfelt\n• 2 Knoblauchzehen, gehackt\n• 4 Zweige Thymian\n• 100 milliliters Weißwein\n• 100 milliliters Sahne (optional)\n• 60 grams Parmesan, gerieben\n• 0.5 Bund glatte Petersilie, gehackt\n• 1 pinch Salz und Pfeffer\n\nSTEPS\n1. Steinpilze 20 Minuten in 200 ml heißem Wasser einweichen. Ausdrücken, hacken, das Einweichwasser durch ein Sieb aufheben.\n2. Öl in einer großen Pfanne stark erhitzen und die Pilze portionsweise ohne Rühren goldbraun braten, nicht zu viele auf einmal, sonst ziehen sie Wasser. Salzen und herausnehmen.\n3. Butter in der Pfanne schmelzen, Schalotten, Knoblauch, Thymian und die Steinpilze 3 Minuten anschwitzen. Mit Wein ablöschen, einkochen, dann das Pilzwasser zugeben und auf die Hälfte reduzieren. Nach Wunsch die Sahne zugeben.\n4. Die gebratenen Pilze zurück in die Pfanne geben.\n5. Tagliatelle in Salzwasser bissfest kochen und mit etwas Nudelwasser in der Pfanne schwenken. Vom Herd nehmen und den Parmesan unterziehen.\n6. Mit Petersilie, Pfeffer und etwas Parmesan servieren.\n\nNOTES\nFür 4 Personen, ca. 35 Minuten.\nSelbst gemachte Tagliatelle: siehe „Pasta Teig“ im Roster."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Spaghetti alle Vongole",
+   "diet": [
+    "Fisch"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Spaghetti alle Vongole\nSpaghetti mit Venusmuscheln in Weißwein, Knoblauch, Chili und Petersilie.\n\nINGREDIENTS\n• 400 grams Spaghetti oder Linguine\n• 1 kilograms Venusmuscheln (Vongole)\n• 5 tablespoons Olivenöl\n• 4 Knoblauchzehen, in dünnen Scheiben\n• 0.5 teaspoons Chiliflocken\n• 150 milliliters Weißwein\n• 1 Bund glatte Petersilie, gehackt (Stiele separat)\n• 1 Bio-Zitrone (Abrieb)\n\nSTEPS\n1. Muscheln 1 Stunde in kaltem Salzwasser wässern, damit sie Sand abgeben. Geöffnete Muscheln, die sich beim Antippen nicht schließen, aussortieren.\n2. Die Spaghetti in Salzwasser 2 Minuten kürzer als angegeben kochen.\n3. Inzwischen das Öl in einer großen Pfanne mit Deckel erhitzen, Knoblauch, Chili und Petersilienstiele 1 Minute anschwitzen. Muscheln und Wein zugeben, Deckel auflegen und 3–4 Minuten dämpfen, bis sie sich öffnen. Geschlossene Muscheln entfernen.\n4. Die Spaghetti in die Pfanne geben und im Muschelsud 2 Minuten fertig garen, dabei kräftig schwenken, bis der Sud eindickt und an der Pasta haftet. Bei Bedarf Nudelwasser zugeben.\n5. Mit Petersilie, Zitronenabrieb und einem Schuss rohem Olivenöl servieren.\n\nNOTES\nFür 4 Personen, ca. 30 Minuten (plus 1 Stunde Wässern).\nKein Käse, das ist in Italien bei Meeresfrüchten tabu.\nMuscheln am besten am Tag des Kaufs zubereiten."
+  },
+  {
+   "tab": "Hauptgerichte",
+   "name": "Pasta alla Nerano",
+   "diet": [
+    "veggie"
+   ],
+   "kueche": "italienisch",
+   "tags": "Pasta",
+   "suess": "herzhaft",
+   "dauer": "40",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Spaghetti alla Nerano\nSpaghetti mit frittierten Zucchini, die zu einer cremigen Sauce mit Provolone und Parmesan geschmolzen werden, von der Amalfiküste.\n\nINGREDIENTS\n• 400 grams Spaghetti\n• 800 grams Zucchini, in dünnen Scheiben\n• 250 milliliters Sonnenblumenöl (zum Frittieren)\n• 2 tablespoons Olivenöl\n• 1 Knoblauchzehe, angedrückt\n• 80 grams Provolone (oder Caciocavallo), fein gerieben\n• 40 grams Parmesan, fein gerieben\n• 1 Bund Basilikum\n• 1 pinch Salz und Pfeffer\n\nSTEPS\n1. Das Sonnenblumenöl in einer Pfanne erhitzen (ca. 170 °C) und die Zucchinischeiben portionsweise goldbraun frittieren. Auf Küchenpapier abtropfen lassen und salzen.\n2. Die Zucchini mit einigen Basilikumblättern in eine Schüssel geben, abdecken und mindestens 1 Stunde (besser über Nacht im Kühlschrank) ziehen lassen. Sie werden weich und aromatisch.\n3. Die Spaghetti in Salzwasser 2 Minuten kürzer als angegeben kochen, 300 ml Nudelwasser aufheben.\n4. Olivenöl mit Knoblauch in einer großen Pfanne erwärmen, Knoblauch entfernen. Zwei Drittel der Zucchini zugeben und mit etwas Nudelwasser zu einer groben Creme zerdrücken.\n5. Die Spaghetti zugeben und mit Nudelwasser unter Schwenken fertig garen. Vom Herd nehmen, beide Käse portionsweise einrühren und mit Nudelwasser zu einer cremigen Sauce schwenken.\n6. Mit den restlichen Zucchini, Basilikum und Pfeffer servieren.\n\nNOTES\nFür 4 Personen, ca. 40 Minuten plus 1 Stunde Ziehzeit.\nDie Zucchini lassen sich am Vortag frittieren."
+  }
+ ],
+ "updates": [],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": []
+}
