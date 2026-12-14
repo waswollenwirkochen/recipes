@@ -1,0 +1,73 @@
+{
+ "id": "2026-12-loaded-brot",
+ "label": "4 Loaded-Brot-Rezepte: Knoblauch-Kräuterbrot, Cheesy Pull-Apart-Brot, Pizza-Zupfbrot und Spinat-Artischocken-Brot – jeweils mit gekauftem Brot (Basis) oder selbst gebackenem (Advanced) und veganer Variante (Tag „Brot“).",
+ "need": "tags",
+ "recipes": [
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Knoblauch-Kräuterbrot",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "mediterran",
+   "tags": "Brot, Beilage, Party",
+   "suess": "herzhaft",
+   "dauer": "25",
+   "personen": "6",
+   "gruppe": "ja",
+   "recipe": "Knoblauch-Kräuterbrot\nKnuspriges Baguette, tief eingeschnitten und mit Knoblauch-Kräuter-Butter gefüllt, außen kross, innen saftig. Einfach mit gekauftem Brot oder mit selbst gebackenem Baguette.\n\nVARIANTS\nVersion: Basis | Advanced\nErnährung: Butter | Vegan\n\nINGREDIENTS\n• [Basis] 2 Baguettes (vom Bäcker, je ca. 250 g)\n• [Advanced] 500 grams Weizenmehl Type 550 (Baguette)\n• [Advanced] 350 milliliters kaltes Wasser (Baguette)\n• [Advanced] 10 grams Salz (Baguette)\n• [Advanced] 2 grams Trockenhefe (Baguette)\n• [Butter] 150 grams weiche Butter\n• [Vegan] 150 grams vegane Butter (Block, weich)\n• 6 Knoblauchzehen, sehr fein gerieben\n• 1 Bund glatte Petersilie, fein gehackt\n• 0.5 Bund Schnittlauch, in feinen Röllchen\n• 1 teaspoons getrockneter Oregano oder frischer Thymian\n• 0.5 teaspoons Salz (Butter)\n• 0.5 teaspoons Chiliflocken (optional)\n• 1 teaspoons Zitronenabrieb\n• [Butter] 30 grams Parmesan, fein gerieben (optional)\n• [Vegan] 2 tablespoons Hefeflocken (optional)\n• 1 tablespoons Olivenöl\n\nSTEPS\n1. [Advanced] Baguette-Teig (Vortag): Mehl, Hefe und Wasser verrühren, 30 Minuten quellen lassen, dann das Salz einarbeiten. In der nächsten Stunde 3-mal dehnen und falten (Teig an einer Seite hochziehen und zur Mitte falten, rundherum). Abgedeckt 12–24 Stunden in den Kühlschrank stellen.\n2. [Advanced] Formen und backen: Teig auf die bemehlte Fläche geben, halbieren, jede Hälfte locker zu einem Rechteck drücken, zu einer straffen Rolle aufrollen und auf 35 cm lang rollen. Auf ein bemehltes Tuch oder Backpapier legen und 45 Minuten gehen lassen. Den Ofen mit Blech auf 250 °C Ober-/Unterhitze vorheizen, eine ofenfeste Schale auf den Boden stellen. Baguettes schräg 3–4-mal einschneiden, aufs heiße Blech ziehen, ein Glas Wasser in die Schale gießen (Dampf) und 20–24 Minuten tief goldbraun backen. Mindestens 30 Minuten abkühlen lassen.\n3. [Butter] Kräuterbutter: Weiche Butter mit Knoblauch, Kräutern, Oregano, Salz, Chili, Zitronenabrieb und Parmesan glatt verrühren.\n3. [Vegan] Kräuterbutter: Vegane Butter mit Knoblauch, Kräutern, Oregano, Salz, Chili, Zitronenabrieb und Hefeflocken glatt verrühren.\n4. Ofen auf 200 °C Ober-/Unterhitze vorheizen. Die Baguettes im Abstand von 2–3 cm schräg tief einschneiden, aber nicht durchschneiden, der Boden bleibt ganz.\n5. Die Kräuterbutter großzügig in alle Einschnitte streichen, den Rest oben verteilen und mit Olivenöl beträufeln.\n6. Brote fest in Alufolie wickeln und 10 Minuten backen, damit die Butter schmilzt und ins Brot zieht. Folie oben öffnen und weitere 5–8 Minuten backen, bis die Oberseite knusprig ist. Sofort servieren.\n\nNOTES\nFür 4–6 Personen als Beilage, ca. 25 Minuten (Advanced plus Teig am Vortag und ca. 1½ Stunden Formen und Backen).\nKräuterbutter auf Vorrat: in Frischhaltefolie zur Rolle formen, hält im Kühlschrank 1 Woche, eingefroren 3 Monate.\nGrill: in Folie 10 Minuten bei indirekter Hitze, dann offen kurz über die Glut.\nPasst zu Pasta, Salat, Suppe oder Gegrilltem.\n[Advanced] Die lange kalte Gare gibt dem Baguette viel Aroma und eine offene Krume. Die Schale mit Wasser ersetzt den Profi-Dampf, ohne sie bleibt die Kruste matt."
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Cheesy Pull-Apart-Brot",
+   "diet": [
+    "Fleisch",
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "amerikanisch",
+   "tags": "Brot, Party",
+   "suess": "herzhaft",
+   "dauer": "40",
+   "personen": "6",
+   "gruppe": "ja",
+   "recipe": "Cheesy Pull-Apart-Brot\nRundes Brot im Rautenmuster eingeschnitten, prall gefüllt mit Käse und Knoblauchbutter, zum Abzupfen. Der Partyklassiker.\n\nVARIANTS\nVersion: Basis | Advanced\nFüllung: Klassisch | Jalapeño & Bacon | Vegan\n\nINGREDIENTS\n• [Basis] 1 rundes Bauernbrot oder Sauerteigbrot (ca. 750 g, vom Vortag geht gut)\n• [Advanced] 400 grams Weizenmehl Type 550 (Brot)\n• [Advanced] 100 grams Dinkel- oder Weizenvollkornmehl (Brot)\n• [Advanced] 360 milliliters kaltes Wasser (Brot)\n• [Advanced] 10 grams Salz (Brot)\n• [Advanced] 3 grams Trockenhefe (Brot)\n• [Klassisch, Jalapeño & Bacon] 100 grams Butter\n• [Vegan] 100 grams vegane Butter\n• 4 Knoblauchzehen, fein gerieben\n• 3 Frühlingszwiebeln, in feinen Ringen\n• 2 tablespoons Petersilie, gehackt\n• [Klassisch, Jalapeño & Bacon] 200 grams Mozzarella (am Stück, nicht in Lake), gerieben\n• [Klassisch, Jalapeño & Bacon] 100 grams Cheddar oder Bergkäse, gerieben\n• [Vegan] 250 grams veganer Reibekäse (gut schmelzend)\n• [Jalapeño & Bacon] 120 grams Bacon, knusprig gebraten und zerbröselt\n• [Jalapeño & Bacon] 2 Jalapeños, in feinen Ringen (oder eingelegte)\n• 0.5 teaspoons Salz\n\nSTEPS\n1. [Advanced] Brotteig (Vortag): Mehle, Hefe und Wasser verrühren, 30 Minuten quellen lassen, Salz einarbeiten. In der nächsten Stunde 3-mal dehnen und falten, dann abgedeckt 12–24 Stunden in den Kühlschrank.\n2. [Advanced] Formen und backen: Teig zu einer straffen Kugel formen, mit der Naht nach oben in eine bemehlte Schüssel mit Tuch legen und 1 Stunde gehen lassen. Ofen mit Blech auf 240 °C Ober-/Unterhitze vorheizen, eine ofenfeste Schale auf den Boden stellen. Teig auf Backpapier stürzen, oben kreuzweise einschneiden, aufs heiße Blech ziehen, ein Glas Wasser in die Schale gießen und 40–45 Minuten dunkel goldbraun backen. Vollständig abkühlen lassen (am besten am Vortag backen, dann lässt es sich sauber schneiden).\n3. Ofen auf 180 °C Ober-/Unterhitze vorheizen. Das Brot im Abstand von 2,5 cm tief einschneiden, ca. 1 cm vor dem Boden stoppen. Um 90 Grad drehen und noch einmal so einschneiden, sodass Würfel entstehen, die unten zusammenhängen.\n4. [Klassisch, Jalapeño & Bacon] Butter mit Knoblauch und Salz schmelzen.\n4. [Vegan] Vegane Butter mit Knoblauch und Salz schmelzen.\n5. Brot auf ein großes Stück Alufolie auf ein Blech setzen. Die Einschnitte vorsichtig aufziehen und mit einem Löffel oder Pinsel die Knoblauchbutter hineinträufeln.\n6. [Klassisch] Den Käse in alle Spalten stopfen, mit den Fingern gut verteilen.\n6. [Jalapeño & Bacon] Käse, Bacon und Jalapeños abwechselnd in alle Spalten stopfen.\n6. [Vegan] Den veganen Käse in alle Spalten stopfen, mit den Fingern gut verteilen.\n7. Mit der restlichen Butter beträufeln, in die Folie wickeln und 15 Minuten backen. Folie öffnen und weitere 10 Minuten backen, bis der Käse geschmolzen ist und blubbert.\n8. Mit Frühlingszwiebeln und Petersilie bestreuen und sofort servieren, am Tisch abzupfen.\n\nNOTES\nFür 6 Personen als Snack, ca. 40 Minuten (Advanced plus Teig am Vortag und ca. 2½ Stunden Formen und Backen).\nEin Brot vom Vortag lässt sich sauberer schneiden und saugt die Butter besser auf.\nDazu passt ein Dip, zum Beispiel Marinara oder Ranch.\n[Advanced] Der Vollkornanteil gibt dem Brot mehr Biss und Geschmack, sodass es unter dem Käse nicht pappig wird."
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Pizza-Zupfbrot",
+   "diet": [
+    "Fleisch",
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "italienisch",
+   "tags": "Brot, Party",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "4",
+   "gruppe": "ja",
+   "recipe": "Pizza-Zupfbrot\nCiabatta, gefüllt mit Tomatensauce, Mozzarella und Salami oder Gemüse, überbacken wie eine Pizza zum Abzupfen.\n\nVARIANTS\nVersion: Basis | Advanced\nBelag: Salami | Gemüse | Vegan\n\nINGREDIENTS\n• [Basis] 2 Ciabatta (je ca. 300 g)\n• [Advanced] 500 grams Weizenmehl Type 550 (Ciabatta)\n• [Advanced] 400 milliliters kaltes Wasser (Ciabatta)\n• [Advanced] 10 grams Salz (Ciabatta)\n• [Advanced] 3 grams Trockenhefe (Ciabatta)\n• [Advanced] 2 tablespoons Olivenöl (Teig)\n• 200 grams passierte Tomaten\n• 1 Knoblauchzehe, gerieben\n• 1 teaspoons getrockneter Oregano\n• 0.5 teaspoons Salz (Sauce)\n• 3 tablespoons Olivenöl\n• [Salami, Gemüse] 250 grams Mozzarella (am Stück, nicht in Lake), gerieben\n• [Salami, Gemüse] 40 grams Parmesan, gerieben\n• [Vegan] 250 grams veganer Reibekäse (gut schmelzend)\n• [Salami] 100 grams Salami oder Peperoni-Salami, in Scheiben\n• [Gemüse, Vegan] 150 grams Champignons, in dünnen Scheiben\n• [Gemüse, Vegan] 1 rote Paprika, in feinen Streifen\n• [Gemüse, Vegan] 50 grams schwarze Oliven, in Ringen\n• 1 Handvoll Basilikum\n\nSTEPS\n1. [Advanced] Ciabatta-Teig (Vortag): Mehl, Hefe und 350 ml vom Wasser verrühren, 30 Minuten quellen lassen. Salz, restliches Wasser und Olivenöl nach und nach einarbeiten, bis der sehr weiche Teig glatt ist. In einer geölten Box in der nächsten Stunde 3-mal dehnen und falten, dann 12–24 Stunden in den Kühlschrank.\n2. [Advanced] Formen und backen: Teig auf eine gut bemehlte Fläche stürzen, nicht kneten. Mit einer Teigkarte in zwei lange Stücke teilen, vorsichtig auf bemehltes Backpapier legen und 45 Minuten gehen lassen. Ofen mit Blech auf 250 °C Ober-/Unterhitze vorheizen, eine ofenfeste Schale auf den Boden stellen. Teiglinge mit dem Papier aufs heiße Blech ziehen, ein Glas Wasser in die Schale gießen und 22–25 Minuten goldbraun backen. Abkühlen lassen.\n3. Sauce: Passierte Tomaten mit Knoblauch, Oregano, Salz und 1 EL Olivenöl verrühren (nicht kochen).\n4. Ofen auf 200 °C Ober-/Unterhitze vorheizen. Die Ciabatta im Abstand von 3 cm quer tief einschneiden, unten 1 cm stehen lassen.\n5. In jeden Spalt einen Teelöffel Sauce streichen.\n6. [Salami] Mozzarella und Salami abwechselnd in die Spalten stecken, Parmesan darüber streuen.\n6. [Gemüse] Mozzarella, Pilze, Paprika und Oliven abwechselnd in die Spalten stecken, Parmesan darüber streuen.\n6. [Vegan] Veganen Käse, Pilze, Paprika und Oliven abwechselnd in die Spalten stecken.\n7. Mit dem restlichen Olivenöl beträufeln und auf dem Blech 12–15 Minuten backen, bis der Käse blubbert und die Ränder knusprig sind.\n8. Mit Basilikum bestreuen und warm servieren.\n\nNOTES\nFür 4 Personen als Hauptgericht mit Salat oder 8 als Snack, ca. 30 Minuten (Advanced plus Teig am Vortag und ca. 1½ Stunden Formen und Backen).\nRestliche Sauce als Dip dazu stellen.\n[Advanced] Ciabatta-Teig ist sehr nass, das gibt die großen Löcher. Mit nassen Händen und Teigkarte arbeiten, nicht mit Mehl nachhelfen."
+  },
+  {
+   "tab": "Dips, Snacks & Spreads",
+   "name": "Spinat-Artischocken-Brot",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "amerikanisch",
+   "tags": "Brot, Party",
+   "suess": "herzhaft",
+   "dauer": "30",
+   "personen": "6",
+   "gruppe": "ja",
+   "recipe": "Spinat-Artischocken-Brot\nAusgehöhltes Baguette, gefüllt mit warmem, cremigem Spinat-Artischocken-Dip und überbacken, aufgeschnitten in Scheiben.\n\nVARIANTS\nVersion: Basis | Advanced\nErnährung: Vegetarisch | Vegan\n\nINGREDIENTS\n• [Basis] 2 Baguettes (vom Bäcker, je ca. 250 g)\n• [Advanced] 500 grams Weizenmehl Type 550 (Baguette)\n• [Advanced] 350 milliliters kaltes Wasser (Baguette)\n• [Advanced] 10 grams Salz (Baguette)\n• [Advanced] 2 grams Trockenhefe (Baguette)\n• 200 grams TK-Blattspinat, aufgetaut und sehr gut ausgedrückt\n• 1 Glas Artischockenherzen (ca. 280 g, abgetropft), grob gehackt\n• 2 Knoblauchzehen, gerieben\n• [Vegetarisch] 200 grams Frischkäse\n• [Vegetarisch] 100 grams saure Sahne\n• [Vegetarisch] 150 grams Mozzarella, gerieben\n• [Vegetarisch] 50 grams Parmesan, gerieben\n• [Vegan] 200 grams veganer Frischkäse\n• [Vegan] 100 grams Sojajoghurt (ungesüßt)\n• [Vegan] 150 grams veganer Reibekäse\n• [Vegan] 2 tablespoons Hefeflocken\n• 1 teaspoons Zitronenabrieb\n• 0.5 teaspoons Salz\n• 0.25 teaspoons Chiliflocken\n• 2 tablespoons Olivenöl\n\nSTEPS\n1. [Advanced] Baguette-Teig (Vortag): Mehl, Hefe und Wasser verrühren, 30 Minuten quellen lassen, dann das Salz einarbeiten. In der nächsten Stunde 3-mal dehnen und falten. Abgedeckt 12–24 Stunden in den Kühlschrank stellen.\n2. [Advanced] Formen und backen: Teig halbieren, jede Hälfte zu einer straffen Rolle von 35 cm formen und 45 Minuten auf bemehltem Backpapier gehen lassen. Ofen mit Blech auf 250 °C Ober-/Unterhitze vorheizen, eine ofenfeste Schale auf den Boden stellen. Baguettes schräg einschneiden, aufs heiße Blech ziehen, ein Glas Wasser in die Schale gießen und 20–24 Minuten tief goldbraun backen. Abkühlen lassen.\n3. Ofen auf 200 °C Ober-/Unterhitze vorheizen. Die Baguettes längs halbieren und das weiche Innere bis auf 1 cm Rand herauszupfen (die Krume zu Semmelbröseln verarbeiten oder einfrieren).\n4. Den Spinat nochmals kräftig ausdrücken, damit die Füllung nicht wässrig wird.\n5. [Vegetarisch] Füllung: Frischkäse, saure Sahne, zwei Drittel vom Mozzarella, Parmesan, Spinat, Artischocken, Knoblauch, Zitronenabrieb, Salz und Chili verrühren.\n5. [Vegan] Füllung: Veganen Frischkäse, Sojajoghurt, zwei Drittel vom veganen Käse, Hefeflocken, Spinat, Artischocken, Knoblauch, Zitronenabrieb, Salz und Chili verrühren.\n6. Die Brothälften innen und am Rand mit Olivenöl bepinseln, die Füllung hineinstreichen und mit dem restlichen Käse bestreuen.\n7. Auf dem Blech 15–18 Minuten backen, bis die Füllung heiß ist und oben goldbraun blubbert. 5 Minuten ruhen lassen, dann in 4 cm breite Stücke schneiden.\n\nNOTES\nFür 4–6 Personen als Snack, ca. 30 Minuten (Advanced plus Teig am Vortag und ca. 1½ Stunden Formen und Backen).\nDie Füllung lässt sich einen Tag vorher mischen.\n[Advanced] Selbst gebackenes Baguette mit langer kalter Gare hat eine festere Kruste und weicht unter der cremigen Füllung weniger durch."
+  }
+ ],
+ "updates": [],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": []
+}
