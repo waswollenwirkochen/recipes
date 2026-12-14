@@ -149,9 +149,12 @@ body.sheet-open{overflow:hidden}
 .recipe h3{font:800 1.5rem var(--display);margin:0 0 12px}
 .intro{color:var(--muted);margin:-4px 0 14px;max-width:62ch}
 .scale{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.scale button{min-width:52px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer}
+.scale button{min-width:44px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:700;cursor:pointer}
 .cooked{margin:6px 0 0;color:var(--muted);font-size:.86rem}
 #cookedBtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scale .fx{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:0 8px 0 2px;font-weight:700}
+.scale .fx.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.scale .fx input{width:42px;border:0;background:transparent;color:inherit;font:inherit;padding:7px 4px;text-align:right;outline:none}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
 .wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
@@ -1356,7 +1359,7 @@ function recipeHTML(d){
   const vg = (p.groups || []).length ? `<div class="variants" id="variants">${p.groups.map((g, gi) => `<div class="vg">${g.name ? `<span class="vgl">${esc(g.name)}</span>` : ''}<div class="seg" role="group" aria-label="${esc(g.name || 'Variante')}">${g.opts.map(o => `<button type="button" data-vg="${gi}" data-vo="${esc(o)}" aria-pressed="${o === vsel[gi]}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>` : '';
   return `${vg}<div class="recipe two">
     <div class="ings"><h3>Zutaten</h3>
-      <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
+      <div class="scale" role="group" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<button type="button" data-f="${f}" aria-pressed="${f === factor}">${l}</button>`).join('')}<label class="fx"><input id="fx" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 10" aria-label="Eigene Menge (Faktor)" value="${[.5, 1, 2, 3, 4].includes(factor) ? '' : fmtNum(factor)}"><span>×</span></label>${d.persons ? '<span class="pers" id="pers"></span>' : ''}</div>
       <div class="wbox" id="wbox" hidden></div>
       <ul class="ing-list" id="ings"></ul>
       <div id="nutriBox"></div>
@@ -1396,6 +1399,7 @@ function fillScaled(){
   $('#ings').innerHTML = p.ings.map(i => { const s = scaled(i, isMainBird(i) ? factor : F); return `<li><label><input type="checkbox"><span>${s.amount ? `<b>${esc(s.amount)}</b> ` : ''}${esc(s.text)}</span></label></li>`; }).join('');
   $('#steps').innerHTML = scaleSteps(p, F).map(s => `<li><div>${s}</div></li>`).join('');
   $$('.scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === factor));
+  const fx = $('#fx'); if (fx){ const custom = ![.5, 1, 2, 3, 4].includes(factor); fx.parentNode.classList.toggle('on', custom); if (!custom && document.activeElement !== fx) fx.value = ''; }
   const nb2 = $('#nutriBox'); if (nb2) nb2.innerHTML = nutriBoxHTML(current, p, F);
   const pe = $('#pers'); if (pe && current.persons){ const n = Math.max(1, Math.round(current.persons * F * 2) / 2); pe.textContent = '= ' + String(n).replace('.5', '½') + (n === 1 ? ' Person' : ' Personen'); }
   refreshPlanButtons();
@@ -1410,7 +1414,7 @@ function refreshPlanButtons(){
   $$('#daypick .day').forEach(b => b.setAttribute('aria-pressed', set.has(+b.dataset.day)));
   const info = $('#dayinfo'); if (info){
     const hasPortion = current.rec && current.rec.parsed && current.rec.parsed.kind === 'structured';
-    info.textContent = 'Tag antippen zum Hinzufügen oder Entfernen.' + (hasPortion ? ' Es gilt die gewählte Menge (' + (factor === .5 ? '½' : factor) + '×).' : '');
+    info.textContent = 'Tag antippen zum Hinzufügen oder Entfernen.' + (hasPortion ? ' Es gilt die gewählte Menge (' + fmtNum(factor) + '×).' : '');
   }
 }
 function showDetail(d, keepFactor){
@@ -1464,7 +1468,7 @@ async function toggleWake(){
 /* ============ Wochenplan-Seite ============ */
 function entryHTML(e){
   const d = dishById(e.id);
-  const sel = `<select data-u="${e.u}" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].map(([f, l]) => `<option value="${f}"${f === e.f ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const sel = `<select data-u="${e.u}" aria-label="Menge">${[[.5,'½×'],[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']].concat([.5, 1, 2, 3, 4].includes(e.f) || !(e.f > 0) ? [] : [[e.f, fmtNum(e.f) + '×']]).map(([f, l]) => `<option value="${f}"${f === e.f ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   if (!d) return `<div class="entry"><span class="mini"><span class="nm">Gericht nicht mehr vorhanden</span></span><button class="xbtn" data-rm="${e.u}" aria-label="Entfernen">×</button></div>`;
   let vl = d.rec && d.rec.parsed && d.rec.parsed.groups && d.rec.parsed.groups.length ? selLabel(d.rec.parsed, e.v && e.v.length ? e.v : defaultSel(d.rec.parsed)) : '';
   if (e.w && d.rec && d.rec.parsed && d.rec.parsed.kind === 'structured'){ const wr = weightRef(d.rec.parsed, e.v); if (wr) vl += (vl ? ' · ' : '') + fmtKg(Math.round(wr.kg * e.w * 10) / 10) + ' kg'; }
@@ -2680,6 +2684,15 @@ document.addEventListener('input', e => {
 });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderTabs(); renderPanel(); renderList(); });
 $('#scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.all = b.dataset.s === 'all'; S.kitchen.clear(); S.tag.clear(); renderAll(); });
+// Freifeld für eigene Menge (z. B. 10 oder 1,5)
+document.addEventListener('input', e => {
+  if (e.target.id !== 'fx') return;
+  const raw = e.target.value.replace(',', '.').replace(/[^\d.\/]/g, '');
+  let v = raw.includes('/') ? raw.split('/').reduce((a, b) => a / +b) : +raw;
+  if (!raw || !(v > 0) || !isFinite(v)) return;
+  factor = Math.min(Math.round(v * 100) / 100, 100); fillScaled();
+});
+document.addEventListener('keydown', e => { if (e.target.id === 'fx' && e.key === 'Enter') e.target.blur(); });
 $('#roll').addEventListener('click', () => { spin(); rollRandom(); });
 $('#homeLink').addEventListener('click', () => { listScroll = 0; resetAll(); });   // Home = Startseite ohne Filter und Suche
 
@@ -2694,7 +2707,7 @@ $('#detailView').addEventListener('click', e => {
     if (ex) removeEntry(ex.u); else addEntry(current.id, day, factor, vsel, weightF());
     refreshPlanButtons(); return;
   }
-  const f = e.target.closest('.scale button'); if (f){ factor = +f.dataset.f; fillScaled(); return; }
+  const f = e.target.closest('.scale button'); if (f){ factor = +f.dataset.f; const fx = $('#fx'); if (fx) fx.value = ''; fillScaled(); return; }
   if (e.target.closest('#imgAdd')){ openCropper('main', current); return; }
   if (e.target.closest('#editDish')){ openEdit(current); return; }
   const vb = e.target.closest('[data-vg]'); if (vb){ vsel[+vb.dataset.vg] = vb.dataset.vo; fillScaled(); return; }
