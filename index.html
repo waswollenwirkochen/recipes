@@ -155,6 +155,7 @@ body.sheet-open{overflow:hidden}
 .scale .fx{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:0 8px 0 2px;font-weight:700}
 .scale .fx.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .scale .fx input{width:42px;border:0;background:transparent;color:inherit;font:inherit;padding:7px 4px;text-align:right;outline:none}
+.qa{color:var(--muted);font-weight:600;white-space:nowrap}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
 .wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
@@ -908,12 +909,79 @@ function scaled(ing, f){
   const full = n + (unit ? ' ' + unit : '') + ' ' + ing.text;
   return { amount: n + (unit ? ' ' + unit : ''), unit, text: ing.text, full };
 }
+/* Mengen im Anleitungstext: Zutaten, deren Menge nicht schon wörtlich im Schritt steht, bekommen beim ersten Nennen „(Menge)“ */
+const QA_SKIP = new Set(['stück','stücke','packung','packungen','dose','dosen','glas','gläser','bund','handvoll','scheibe','scheiben','prise','prisen','type','tl','el','g','kg','ml','l','tasse','tassen','portion','portionen','becher','zehe','zehen','stängel','stange','stangen','blatt','blätter','zweig','zweige','würfel','tube','beutel','msp','optional','veggie','vegan','oder','und','tk','alternative','rezept','siehe']);
+const QA_COUNT = /^(stück|stücke|packung(en)?|dosen?|gläser|glas|bund|handvoll|scheiben?|portion(en)?|becher|zehen?|stängel|stangen?|blatt|blätter|zweige?|knollen?|tuben?|beutel|köpfe?|kopf)$/i;
+const QA_CAT = [
+  [/^öl$/, /öl\b/i],
+  [/^kräuter$/, /(petersilie|schnittlauch|dill|thymian|rosmarin|basilikum|koriander(?!, gemahlen|samen)|minze|salbei|estragon|kerbel|kresse|kräuter)/i],
+  [/^gewürz(e|mischung)?$/, /(paprikapulver|kreuzkümmel|zimt|kurkuma|garam|chili|pfeffer|oregano|nelken|wacholder|piment|kardamom|muskat|knoblauchpulver|zwiebelpulver|cayenne|sternanis|lorbeer|kümmel|sumach|za'atar|currypulver|ingwerpulver|senfsaat|fenchelsaat|koriandersaat|koriander, gemahlen)/i],
+  [/^käse$/, /(cheddar|gouda|mozzarella|parmesan|pecorino|gruyère|emmentaler|bergkäse|feta|halloumi|käse|comté|manchego)/i],
+  [/^(pasta|nudeln)$/, /(spaghetti|rigatoni|penne|fusilli|tagliatelle|linguine|pappardelle|orecchiette|nudeln|pasta|makkaroni|farfalle|bucatini|paccheri|conchiglie|hörnchen|spiralen|maccheroni|tortiglioni|casarecce|mafaldine|ziti)/i],
+  [/^fleisch$/, /(hähnchen|rind|schwein|lamm|hack|steak|pute|bauch|schulter|keule)/i],
+  [/^(fisch|fischfilets?)$/, /(lachs|kabeljau|dorsch|seelachs|zander|forelle|thunfisch|fisch)/i],
+  [/^(brühe|fond)$/, /(brühe|fond|stock)/i],
+];
+const qaStem = w => w.length > 4 ? w.replace(/(ern|en|er|es|e|n|s)$/, '') : w;
+const qaMain = t => String(t).split(/[,(]/)[0];
+const qaKeys = t => (qaMain(t).match(/\p{L}+/gu) || []).filter(w => /^\p{Lu}/u.test(w) && !QA_SKIP.has(w.toLowerCase())).reverse().map(w => w.toLowerCase());
+function qaMatch(key, w){
+  if (w === key) return true;
+  if (w.length < 3) return false;
+  const sk = qaStem(key), sw = qaStem(w);
+  if (sk.length >= 3 && sk === sw) return true;
+  if (sw.length >= 5 && key.startsWith(sw)) return true;                         // Knoblauch ↔ Knoblauchzehen
+  if (w.length >= 4 && key.length > w.length && key.endsWith(w)) return true;      // Mehl ↔ Weizenmehl
+  if (sw.length >= 4 && sk.length > sw.length && sk.endsWith(sw)) return true;
+  return false;
+}
+// Liefert pro Schritt die Einfügestellen: [{ si, pos, ings:[{ing, unitWord}], cat }]
+function qaPlan(steps, ings){
+  const occ = [];
+  steps.forEach((s, si) => { const re = /\p{L}+/gu; let m; while ((m = re.exec(s))){
+    if (!/^\p{Lu}/u.test(m[0])) continue;                                         // nur Substantive
+    const before = s.slice(Math.max(0, m.index - 28), m.index);
+    const has = /(\d|½|¼|¾|⅓)\s*(?:[A-Za-zÄÖÜäöüß.]+\s+){0,2}$/.test(before) || /\(\s*$/.test(before);   // Menge steht schon davor
+    occ.push({ si, start: m.index, pos: m.index + m[0].length, w: m[0].toLowerCase(), has });
+  } });
+  const taken = new Map(), res = [], left = [];
+  const labOf = ing => { const lab = (String(ing.text).match(/\(([^()]{2,30})\)\s*$/) || [])[1]; return lab ? (lab.match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).map(x => x.toLowerCase()) : []; };
+  const pick = (cand, ing) => { const labs = labOf(ing); if (labs.length){ const p = cand.filter(o => labs.some(l => steps[o.si].toLowerCase().includes(l))); if (p.length) return p[0]; } return cand[0]; };
+  ings.forEach(ing => {
+    for (const k of qaKeys(ing.text)){
+      const cand = occ.filter(o => !taken.has(o) && qaMatch(k, o.w)); if (!cand.length) continue;
+      const o = pick(cand, ing); taken.set(o, 1); if (o.has) return;
+      // nachfolgende Wörter des Zutatennamens mitnehmen („Ricotta salata“)
+      const mainL = qaMain(ing.text).toLowerCase(); let pos = o.pos; const rest = steps[o.si].slice(pos).match(/^\s+(\p{L}+)/u);
+      if (rest && mainL.includes(rest[1].toLowerCase()) && rest[1].length > 3) pos += rest[0].length;
+      const uw = !ing.unit && k.startsWith(o.w) && k.length - o.w.length >= 3 ? k.slice(o.w.length) : (!ing.unit && QA_COUNT.test((String(ing.text).match(/^\S+/) || [''])[0]) ? (String(ing.text).match(/^\S+/) || [''])[0] : '');
+      res.push({ si: o.si, pos, ings: [{ ing, uw }] }); return;
+    }
+    left.push(ing);
+  });
+  // Sammelbegriffe: „Öl“, „Kräuter“, „Gewürze“, „Käse“, „Pasta“ …
+  left.forEach(ing => {
+    for (const [cw, ir] of QA_CAT){
+      if (!ir.test(qaMain(ing.text))) continue;
+      const cand = occ.filter(o => cw.test(o.w)); if (!cand.length) continue;
+      const o = pick(cand, ing); if (o.has) return;
+      let r = res.find(x => x.si === o.si && x.pos === o.pos && x.cat); if (!r){ r = { si: o.si, pos: o.pos, ings: [], cat: true }; res.push(r); }
+      r.ings.push({ ing }); return;
+    }
+  });
+  return res;
+}
+function qaText(x, f){
+  return x.ings.map(({ ing, uw }) => { const s = scaled(ing, f); if (x.cat) return s.amount + ' ' + qaMain(ing.text).trim(); return s.amount + (uw ? ' ' + uw.charAt(0).toUpperCase() + uw.slice(1) : ''); }).join(', ');
+}
 function scaleSteps(rec, f){
-  const order = rec.ings.filter(i => i.amount != null).sort((a, b) => b.raw.length - a.raw.length);
-  return rec.steps.map(s => {
-    const tokens = [];
-    order.forEach(i => { if (s.includes(i.raw)){ s = s.split(i.raw).join('\u0001' + tokens.length + '\u0002'); tokens.push(scaled(i, f).full); } });
-    return esc(s).replace(/\u0001(\d+)\u0002/g, (_, n) => '<b>' + esc(tokens[+n]) + '</b>');
+  const withA = rec.ings.filter(i => i.amount != null), order = withA.slice().sort((a, b) => b.raw.length - a.raw.length);
+  const used = new Set(), tokens = [];
+  const steps = rec.steps.map(s => { order.forEach(i => { if (s.includes(i.raw)){ used.add(i); s = s.split(i.raw).join('\u0001' + tokens.length + '\u0002'); tokens.push(scaled(i, f).full); } }); return s; });
+  const ann = qaPlan(steps, withA.filter(i => !used.has(i)));
+  return steps.map((s, si) => {
+    ann.filter(x => x.si === si).sort((a, b) => b.pos - a.pos).forEach(x => { s = s.slice(0, x.pos) + '\u0003' + tokens.length + '\u0004' + s.slice(x.pos); tokens.push(qaText(x, f)); });
+    return esc(s).replace(/\u0001(\d+)\u0002/g, (_, n) => '<b>' + esc(tokens[+n]) + '</b>').replace(/\u0003(\d+)\u0004/g, (_, n) => ' <span class="qa">(' + esc(tokens[+n]) + ')</span>');
   });
 }
 const linkify = h => h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
