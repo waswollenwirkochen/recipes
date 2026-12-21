@@ -2178,20 +2178,33 @@ const RE_ING = /^(zutaten|ingredients?|du brauchst|einkaufsliste|f[uü]r den tei
 const RE_STEP = /^(zubereitung|anleitung|instructions?|directions?|method|steps|so geht'?s|schritte|preparation|arbeitsschritte)\b/i;
 const RE_NOTE = /^(tipps?|notes?|hinweise?|notizen|servieren|serving|variationen?)\b/i;
 const RE_QTYONLY = /^(?:\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?|\d+\s*\/\s*\d+|[½⅓⅔¼¾⅛])\s*[½⅓⅔¼¾⅛]?\s*(?:g|gr|kg|ml|l|cl|dl|el|tl|essl[oö]ffel|teel[oö]ffel|tbsp|tbs|tsp|cups?|tassen?|oz|lbs?|prisen?|pinch|st[uü]ck|stk|pck|pk|packungen?|dosen?|bund|zehen?|x)?\.?$/i;
+const RE_JUNK = /^(save|print|share|jump to recipe|kg|metric|imperial|us( customary)?|new|keep screen on|start cooking|tap to start|send full list|try hands-free mode|made this\?.*|rate it|tap a star.*|already got some.*|tick what.*|.* - photo \d+|.* video|get cooking|chef[’']s tips|video|werbung|anzeige|rezept drucken|bewerten|merken|teilen)$/i;
+const RE_END = /^(nutrition|nährwerte|nährwertangaben|n[aä]hrwerte pro portion|kommentare|comments|reviews|bewertungen|related recipes|ähnliche rezepte|you might also like)\b/i;
 const RE_TIME = /^(vorbereitung|vorbereitungszeit|zubereitung|zubereitungszeit|arbeitszeit|kochzeit|garzeit|backzeit|ruhezeit|gesamtzeit|gesamt|prep(?:aration)?(?: time)?|cook(?:ing)?(?: time)?|total(?: time)?|ready in)\s*:?\s*(.*)$/i;
-function timeMin(t){ let m = 0; String(t).replace(/(\d+(?:[.,]\d+)?)\s*(stunden?|std\.?|hours?|hrs?|h\b|minuten|min\.?|mins?|minutes?)/gi, (_, n, u) => { m += /^(st|h)/i.test(u) ? parseFloat(n.replace(',', '.')) * 60 : +n; }); return Math.round(m); }
+function timeMin(t){ let m = 0; String(t).replace(/(\d+(?:[.,]\d+)?)\s*(stunden?|std\.?|hours?|hrs?|hr|h\b|minuten|min\.?|mins?|minutes?|m\b)/gi, (_, n, u) => { m += /^(st|h)/i.test(u) ? parseFloat(n.replace(',', '.')) * 60 : +n; }); return Math.round(m); }
 function fromText(text, page){
   // „300 g“ und „Hackfleisch“ in zwei Zeilen (Handy-Kopie, Rezeptseiten) zu einer Zeile zusammenziehen
-  const lines0 = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean), lines = [];
+  // Webseiten-Kopie aufräumen: Markdown-Links, Bedienelemente, Nährwert-Block am Ende
+  let lines0 = String(text).split(/\r?\n/).map(l => l.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim()).filter(l => l && !RE_JUNK.test(cleanLine(l)));
+  const cut = lines0.findIndex((l, i) => i > 3 && RE_END.test(cleanLine(l))); if (cut > 0) lines0 = lines0.slice(0, cut);
+  // Menge in eigener Zeile: vor der Zutat („300 g“ / „Hackfleisch“) oder dahinter („pork mince“ / „250g“)
+  const isHead = c => c === c.toUpperCase() && c.length >= 6 && /\s/.test(c) && /[A-ZÄÖÜ]{3}/.test(c), C = lines0.map(cleanLine), isQ = c => RE_QTYONLY.test(c), isPort = c => /^(serves|portionen?|personen|servings?|people|stück)$/i.test(c);
+  const nameLike = c => !!c && c.length < 80 && !isQ(c) && !parseQty(c) && !RE_ING.test(c) && !RE_STEP.test(c) && !RE_NOTE.test(c) && !/[?:!]$/.test(c) && !isHead(c) && !isPort(c) && !/^(f[uü]r\s+\d|schritt|step)/i.test(c);
+  let fw = 0, bw = 0;
+  C.forEach((c, i) => { if (!isQ(c) || isPort(C[i + 1] || '')) return; if (nameLike(C[i + 1])) fw++; if (nameLike(C[i - 1])) bw++; });
+  const lines = [];
   for (let i = 0; i < lines0.length; i++){
-    const c = cleanLine(lines0[i]), nx = lines0[i + 1] && cleanLine(lines0[i + 1]);
-    if (RE_QTYONLY.test(c) && nx && nx.length < 80 && !parseQty(nx) && !RE_ING.test(nx) && !RE_STEP.test(nx)){ lines.push(c + ' ' + nx); i++; }
-    else lines.push(lines0[i]);
+    const c = C[i];
+    if (isQ(c) && isPort(C[i + 1] || '')){ lines.push('Für ' + c + ' Portionen'); i++; continue; }
+    if (isQ(c) && bw > fw && lines.length && nameLike(cleanLine(lines[lines.length - 1])) && !lines[lines.length - 1].__m){ const t = new String(c + ' ' + cleanLine(lines.pop())); t.__m = 1; lines.push(t); continue; }
+    if (isQ(c) && bw <= fw && nameLike(C[i + 1])){ lines.push(c + ' ' + C[i + 1]); i++; continue; }
+    lines.push(lines0[i]);
   }
-  let name = page && page.title || '', desc = '', ings = [], steps = [], notes = [], mode = '', portions = '', tTotal = 0, tSum = 0;
+  for (let i = 0; i < lines.length; i++) lines[i] = String(lines[i]);
+  let sect = '', name = page && page.title || '', desc = '', ings = [], steps = [], notes = [], mode = '', portions = '', tTotal = 0, tSum = 0;
   const looksIng = l => { const c = cleanLine(l); return c.length < 90 && (!!parseQty(c) || /^\s*[•●▪◦▢☐*\-–]/.test(l)) && !/^(schritt|step)\s*\d/i.test(c); };
   const hasHeads = lines.some(l => RE_ING.test(cleanLine(l))) && lines.some(l => RE_STEP.test(cleanLine(l)));
-  const isStepLine = l => /^(?:schritt|step)\s*\d+/i.test(l);
+  const isStepLine = l => /^\d*\s*(?:schritt|step)\s*\d+/i.test(l);
   lines.forEach((raw, i) => {
     if (/^\s*[-–—_=*]{3,}\s*$/.test(raw)) return;
     const l = cleanLine(raw); if (!l) return;
@@ -2210,13 +2223,16 @@ function fromText(text, page){
       if (!hasHeads && looksIng(raw)){ mode = 'i'; }
       else if (!hasHeads && isStepLine(l)){ mode = 's'; }
       else if (!hasHeads && l.length > 90){ mode = 's'; }
-      else { if (!desc && l.length < 300 && !(name && norm(l).includes(norm(name)))) desc = l; return; }
+      else { if (!desc && l.length >= 40 && l.length < 300 && !/^(by|von|from|category|kategorie)\b/i.test(l) && !(name && norm(l).includes(norm(name)))) desc = l; return; }
     }
     if (mode === 'i'){
       if (!hasHeads && !looksIng(raw) && l.length > 60){ mode = 's'; }
       else {
         if (/^(?:f[uü]r\s+)?\d+\s*(?:personen|portionen|stück|servings?|people)\s*:?$/i.test(l) || /^f[uü]r\s+\d+/i.test(l) && l.length < 30) return;
+        // Zwischenüberschrift in der Zutatenliste („DIPPING SAUCE“, „Für die Füllung:“) als Zusatz an die folgenden Zutaten
+        if ((l === l.toUpperCase() && l.length >= 4 && /[A-ZÄÖÜ]{3}/.test(l) && !parseQty(l)) || (/:$/.test(l) && l.length < 50)){ if (ings.length) sect = l.replace(/:$/, '').replace(/^f[uü]r\s+(den|die|das)\s+/i, '').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase()); return; }
         const g = normIng(l); if (!g) return;
+        if (sect && g.n) g.n += ' (' + sect + ')';
         const prev = ings[ings.length - 1];
         if (prev && prev.q && !prev.n.replace(/\(optional\)/, '').trim() && !g.q){ prev.n = g.n; return; }   // „300 g“ und „Hackfleisch“ in zwei Zeilen (Handy-Kopie)
         ings.push(g); return;
@@ -2229,7 +2245,7 @@ function fromText(text, page){
   // ohne Überschriften: lange erste „Schritt“-Zeile ohne Schrittnummer vor „Schritt 1“ ist die Beschreibung
   if (!hasHeads && steps.length > 1 && !isStepLine(steps[0]) && steps.slice(1).some(isStepLine) && !desc){ desc = steps.shift(); }
   if (!hasHeads && steps.some(isStepLine)){ const pre = []; while (steps.length && !isStepLine(steps[0])){ pre.push(steps.shift()); } pre.forEach(x => { const g = normIng(x); if (g && x.length < 80) ings.push(g); else if (!desc) desc = x; }); }
-  steps = steps.map(x => x.replace(/^(?:schritt|step)\s*\d+\s*[.):]?\s*/i, ''));
+  steps = steps.map(x => x.replace(/^\d*\s*(?:schritt|step)\s*\d+\s*[.):]?\s*/i, ''));
   return { name: cleanLine(name), desc, ings, steps, notes, portions, minutes: tTotal || tSum || '', image: page && page.image || '', cuisine: '', category: '', keywords: '' };
 }
 const EN_WORDS = /\b(the|and|with|until|minutes|cup|cups|tablespoons?|teaspoons?|chopped|add|stir|heat|bake|into|large|cloves?)\b/gi;
