@@ -2177,16 +2177,30 @@ function fromLd(r, page){
 const RE_ING = /^(zutaten|ingredients?|du brauchst|einkaufsliste|f[uü]r den teig|f[uü]r die)\b/i;
 const RE_STEP = /^(zubereitung|anleitung|instructions?|directions?|method|steps|so geht'?s|schritte|preparation|arbeitsschritte)\b/i;
 const RE_NOTE = /^(tipps?|notes?|hinweise?|notizen|servieren|serving|variationen?)\b/i;
+const RE_QTYONLY = /^(?:\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?|\d+\s*\/\s*\d+|[½⅓⅔¼¾⅛])\s*[½⅓⅔¼¾⅛]?\s*(?:g|gr|kg|ml|l|cl|dl|el|tl|essl[oö]ffel|teel[oö]ffel|tbsp|tbs|tsp|cups?|tassen?|oz|lbs?|prisen?|pinch|st[uü]ck|stk|pck|pk|packungen?|dosen?|bund|zehen?|x)?\.?$/i;
+const RE_TIME = /^(vorbereitung|vorbereitungszeit|zubereitung|zubereitungszeit|arbeitszeit|kochzeit|garzeit|backzeit|ruhezeit|gesamtzeit|gesamt|prep(?:aration)?(?: time)?|cook(?:ing)?(?: time)?|total(?: time)?|ready in)\s*:?\s*(.*)$/i;
+function timeMin(t){ let m = 0; String(t).replace(/(\d+(?:[.,]\d+)?)\s*(stunden?|std\.?|hours?|hrs?|h\b|minuten|min\.?|mins?|minutes?)/gi, (_, n, u) => { m += /^(st|h)/i.test(u) ? parseFloat(n.replace(',', '.')) * 60 : +n; }); return Math.round(m); }
 function fromText(text, page){
-  const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let name = page && page.title || '', desc = '', ings = [], steps = [], notes = [], mode = '', portions = '';
+  // „300 g“ und „Hackfleisch“ in zwei Zeilen (Handy-Kopie, Rezeptseiten) zu einer Zeile zusammenziehen
+  const lines0 = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean), lines = [];
+  for (let i = 0; i < lines0.length; i++){
+    const c = cleanLine(lines0[i]), nx = lines0[i + 1] && cleanLine(lines0[i + 1]);
+    if (RE_QTYONLY.test(c) && nx && nx.length < 80 && !parseQty(nx) && !RE_ING.test(nx) && !RE_STEP.test(nx)){ lines.push(c + ' ' + nx); i++; }
+    else lines.push(lines0[i]);
+  }
+  let name = page && page.title || '', desc = '', ings = [], steps = [], notes = [], mode = '', portions = '', tTotal = 0, tSum = 0;
   const looksIng = l => { const c = cleanLine(l); return c.length < 90 && (!!parseQty(c) || /^\s*[•●▪◦▢☐*\-–]/.test(l)) && !/^(schritt|step)\s*\d/i.test(c); };
   const hasHeads = lines.some(l => RE_ING.test(cleanLine(l))) && lines.some(l => RE_STEP.test(cleanLine(l)));
+  const isStepLine = l => /^(?:schritt|step)\s*\d+/i.test(l);
   lines.forEach((raw, i) => {
     if (/^\s*[-–—_=*]{3,}\s*$/.test(raw)) return;
     const l = cleanLine(raw); if (!l) return;
+    const tm = l.length < 60 && l.match(RE_TIME);   // „Vorbereitung: 30 Minuten“, „Kochzeit 10 min“
+    if (tm && timeMin(tm[2])){ const v = timeMin(tm[2]); if (/^(gesamt|total|ready)/i.test(tm[1])) tTotal = v; else tSum += v; return; }
+    if (!hasHeads && mode && isStepLine(l)){ mode = 's'; }   // „Schritt 1: …“ beendet eine Zutatenliste ohne Überschrift
     if (mode === 's' && /^\s*\*\*.*\*\*\s*$/.test(raw) && l.length < 60) return;   // fette Zwischenüberschrift
     const pm = l.match(/(?:f[uü]r|serves|portionen?|servings?)\D{0,12}(\d+)\s*(?:personen|portionen|people|servings)?/i); if (pm && l.length < 60 && !portions){ portions = pm[1]; }
+    if (pm && l.length < 30 && mode !== 's') return;
     if (/^-{3,}$/.test(l)) return;
     if (RE_ING.test(l) && l.length < 60){ mode = 'i'; return; }
     if (RE_STEP.test(l) && l.length < 60){ mode = 's'; return; }
@@ -2194,6 +2208,7 @@ function fromText(text, page){
     if (!mode){
       if (!name && i === 0 && l.length < 90){ name = l; return; }
       if (!hasHeads && looksIng(raw)){ mode = 'i'; }
+      else if (!hasHeads && isStepLine(l)){ mode = 's'; }
       else if (!hasHeads && l.length > 90){ mode = 's'; }
       else { if (!desc && l.length < 300 && !(name && norm(l).includes(norm(name)))) desc = l; return; }
     }
@@ -2207,10 +2222,15 @@ function fromText(text, page){
         ings.push(g); return;
       }
     }
-    if (mode === 's'){ if ((/:$/.test(l) && l.length < 50) || l.length < 15) return; steps.push(l.replace(/^(?:(?:schritt|step)\s*\d+[.):]?|\d+[.)]|\d+:)\s*/i, '')); return; }
+    if (mode === 's' && !hasHeads && !steps.some(isStepLine) && !isStepLine(l) && (looksIng(raw) || (ings.length && l.length < 60 && !/[.!?]$/.test(l) && l !== l.toUpperCase()))){ const g = normIng(l); if (g){ ings.push(g); return; } }
+    if (mode === 's'){ if ((/:$/.test(l) && l.length < 50) || l.length < 15 || (l.length < 40 && l === l.toUpperCase() && /[A-ZÄÖÜ]{3}/.test(l))) return; steps.push(l.replace(/^(?:\d+[.)]|\d+:)\s*/, '')); return; }
     if (mode === 'n') notes.push(l);
   });
-  return { name: cleanLine(name), desc, ings, steps, notes, portions, minutes: '', image: page && page.image || '', cuisine: '', category: '', keywords: '' };
+  // ohne Überschriften: lange erste „Schritt“-Zeile ohne Schrittnummer vor „Schritt 1“ ist die Beschreibung
+  if (!hasHeads && steps.length > 1 && !isStepLine(steps[0]) && steps.slice(1).some(isStepLine) && !desc){ desc = steps.shift(); }
+  if (!hasHeads && steps.some(isStepLine)){ const pre = []; while (steps.length && !isStepLine(steps[0])){ pre.push(steps.shift()); } pre.forEach(x => { const g = normIng(x); if (g && x.length < 80) ings.push(g); else if (!desc) desc = x; }); }
+  steps = steps.map(x => x.replace(/^(?:schritt|step)\s*\d+\s*[.):]?\s*/i, ''));
+  return { name: cleanLine(name), desc, ings, steps, notes, portions, minutes: tTotal || tSum || '', image: page && page.image || '', cuisine: '', category: '', keywords: '' };
 }
 const EN_WORDS = /\b(the|and|with|until|minutes|cup|cups|tablespoons?|teaspoons?|chopped|add|stir|heat|bake|into|large|cloves?)\b/gi;
 const DE_WORDS = /\b(und|mit|bis|minuten|hinzufügen|geben|in die|den|der|die|das|esslöffel|teelöffel|zwiebel)\b/gi;
@@ -2717,10 +2737,13 @@ async function runImport(){
     const ws = s => String(s || '').replace(/\s+/g, ' ').trim();
     for (let i = 0; i < rws.length; i++){
       const r = rws[i]; say(`Rezepte mit Varianten: ${i + 1} von ${rws.length} …`);
-      const d = findD(r.tab, r.name); if (!d || !d.rec){ skipped.push(r.name); continue; }
+      let d = findD(r.tab, r.name);
+      if (!d || !d.rec) d = M.dishes.find(x => x.rec && (Array.isArray(r.old) ? r.old : [r.old]).some(o => ws(o) === ws(x.rec.text)));
+      if (!d || !d.rec){ skipped.push(r.name); continue; }
       if (ws(d.rec.text) === ws(r.recipe)) continue;
       if (!(Array.isArray(r.old) ? r.old : [r.old]).some(o => ws(o) === ws(d.rec.text))){ skipped.push(r.name + ' (inzwischen bearbeitet)'); continue; }
-      try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: { row: d.rec.row, name: d.rec.name } }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.rec.name, text: r.recipe } }); }
+      const rtab = CONFIG.tabs[d.tab].name, rset = r.set || {};
+      try { await gs('dish.update', { tab: rtab, name: d.name, set: rset, recipe: r.recipe, recipeRef: { row: d.rec.row, name: d.rec.name } }); changedN++; edits.push({ t: Date.now(), tab: rtab, old: d.name, name: d.name, set: rset, rec: { ref: d.rec.name, text: r.recipe } }); }
       catch(e){ failed.push(r.name + ': ' + e.message); }
     }
     for (let i = 0; i < nrs.length; i++){
