@@ -945,6 +945,7 @@ function qaPlan(steps, ings){
     if (!/^\p{Lu}/u.test(m[0])) continue;                                         // nur Substantive
     const before = s.slice(Math.max(0, m.index - 28), m.index);
     const has = /(\d|½|¼|¾|⅓)\s*(?:[A-Za-zÄÖÜäöüß.]+\s+){0,2}$/.test(before) || /\(\s*$/.test(before);   // Menge steht schon davor
+    if (/^-\p{L}/u.test(s.slice(m.index + m[0].length, m.index + m[0].length + 2))) continue;   // Wortteil wie „Buchweizen-Fladen“
     occ.push({ si, start: m.index, pos: m.index + m[0].length, w: m[0].toLowerCase(), has });
   } });
   const taken = new Map(), res = [], left = [];
