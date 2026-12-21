@@ -158,6 +158,7 @@ body.sheet-open{overflow:hidden}
 .ng-recbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
 .ng-del{margin-top:14px;text-align:left}
 .linkbtn.danger{color:#b3261e}
+small.for{color:var(--muted);font-weight:400;font-size:.8em;opacity:.85}
 .qa{color:var(--muted);font-weight:600;white-space:nowrap}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
 .wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -1144,7 +1145,7 @@ function stemWord(w){
   if (w.length > 5){ if (w.endsWith('en')) return w.slice(0, -2); if (/[nes]$/.test(w)) return w.slice(0, -1); }
   return w;
 }
-const CUT = /\s+(oder|zum|zur|zu|fur|für|nach|aus|und|bzw)\s.*$/i;
+const CUT = /\s+(oder|zum|zur|zu|fur|für|nach|aus|und|bzw|in)\s.*$/i;
 function ingKey(t){ return norm(baseName(t).replace(CUT, '')).split(' ').filter(w => w && !STOP.has(w)).map(stemWord).join(' '); }
 function dishById(id){ return M.byId.get(id); }
 function pickName(names){
@@ -1216,6 +1217,23 @@ function catOf(text){
   return 'sonst';
 }
 window.__catOf = t => catOf(t);
+// Zähl-Einheiten vorn im Zutatennamen („1 Bund Rosmarin“, „2 Zweige Thymian“, „3 Knoblauchzehen“)
+const PACK_RE = /^(bunde?|zweige?|zweiglein|stängel|stiele?|handvoll|töpfe|topf|packungen|packung|päckchen|pck\.?|pkg\.?|dosen|dose|gläser|glas|stücke?|stk\.?|knollen?|köpfe|kopf|scheiben?|blätter|blatt|becher|beutel|tüten?|stangen?|zehen?)\s+(?:(?:vom|von|der|des|mit)\s+)?/i;
+const PACK_CANON = [[/^bund/i, 'Bund', 'Bund'], [/^zweig/i, 'Zweig', 'Zweige'], [/^(stängel|stiel)/i, 'Stängel', 'Stängel'], [/^handvoll/i, 'Handvoll', 'Handvoll'], [/^t[oö]pf/i, 'Topf', 'Töpfe'],
+  [/^(packung|päckchen|pck|pkg)/i, 'Packung', 'Packungen'], [/^dose/i, 'Dose', 'Dosen'], [/^gl[aä]s/i, 'Glas', 'Gläser'], [/^(stück|stk)/i, 'Stück', 'Stück'], [/^knolle/i, 'Knolle', 'Knollen'],
+  [/^k[oö]pf/i, 'Kopf', 'Köpfe'], [/^scheibe/i, 'Scheibe', 'Scheiben'], [/^bl[aä]tt/i, 'Blatt', 'Blätter'], [/^becher/i, 'Becher', 'Becher'], [/^beutel/i, 'Beutel', 'Beutel'], [/^tüte/i, 'Tüte', 'Tüten'], [/^stange/i, 'Stange', 'Stangen'], [/^zehe/i, 'Zehe', 'Zehen']];
+const packCanon = w => (PACK_CANON.find(([re]) => re.test(w)) || [0, w])[1];
+const packPlural = (u, a) => { const c = PACK_CANON.find(x => x[1] === u); return c && a > 1 ? c[2] : u; };
+// Große Einheiten decken kleine Mengen derselben Zutat aus einem anderen Rezept mit ab (1 Bund Rosmarin + 1 TL Rosmarin → 1 Bund)
+const PACK_BIG = new Set(['Bund', 'Topf', 'Handvoll', 'Packung', 'Knolle', 'Kopf', 'Glas', 'Dose', 'Becher', 'Beutel', 'Tüte', 'Stück']);
+const PACK_SMALL = new Set(['TL', 'EL', 'Prise', 'Zweig', 'Stängel', 'Blatt', 'Scheibe', 'Zehe']);
+function splitPack(i){
+  let t = String(i.text), u = i.unit ? UNITS[i.unit] : '';
+  if (!i.unit){ const m = t.match(PACK_RE); if (m && t.length > m[0].length){ u = packCanon(m[1]); t = t.slice(m[0].length); } }
+  const z = t.match(/^(\S+?)(zehen?)\b(.*)$/i);   // „Knoblauchzehen“ → Knoblauch, Einheit Zehe
+  if (!i.unit && !u && z && z[1].length >= 4){ u = 'Zehe'; t = z[1] + z[3]; }
+  return { t, u };
+}
 function aggregate(){
   const lines = new Map(), nach = new Map(), noList = [];
   plan.entries.forEach(e => {
@@ -1223,25 +1241,36 @@ function aggregate(){
     const p0 = d.rec && d.rec.parsed;
     if (!p0 || p0.kind !== 'structured'){ noList.push({ d, e }); return; }
     variantView(p0, e.v).ings.forEach(i => {
-      const key = ingKey(i.text); if (!key) return;
-      if (i.amount == null){ if (!nach.has(key) && !lines.has(key)) nach.set(key, { key, name: i.text }); return; }
-      let a = (i.amount2 != null ? i.amount2 : i.amount) * e.f * (isMainBird(i) ? 1 : e.w || 1), unit = i.unit ? UNITS[i.unit] : '';
+      const sp = splitPack(i), key = ingKey(sp.t); if (!key) return;
+      if (i.amount == null){ const n = nach.get(key); if (!lines.has(key)){ if (n) n.dishes.add(d.name); else nach.set(key, { key, name: sp.t, dishes: new Set([d.name]) }); } else lines.get(key).dishes.add(d.name); return; }
+      let a = (i.amount2 != null ? i.amount2 : i.amount) * e.f * (isMainBird(i) ? 1 : e.w || 1), unit = sp.u;
       if (unit === 'kg'){ a *= 1000; unit = 'g'; } if (unit === 'l'){ a *= 1000; unit = 'ml'; }
-      if (unit === 'Prisen') unit = 'Prise';
-      let L = lines.get(key); if (!L){ L = { key, names: [], texts: [], units: new Map() }; lines.set(key, L); }
-      L.names.push(cap(baseName(i.text))); L.texts.push(i.text);
+      if (unit === 'Prisen') unit = 'Prise'; if (unit === 'Tassen') unit = 'Tasse';
+      let L = lines.get(key); if (!L){ L = { key, names: [], texts: [], units: new Map(), dishes: new Set() }; lines.set(key, L); }
+      L.names.push(cap(baseName(sp.t))); L.texts.push(sp.t); L.dishes.add(d.name);
       L.units.set(unit, (L.units.get(unit) || 0) + a);
-      nach.delete(key);
+      const n = nach.get(key); if (n){ n.dishes.forEach(x => L.dishes.add(x)); nach.delete(key); }
     });
   });
   const fmtU = (u, a) => {
     if (u === 'g' && a >= 1000) return fmtNum(a / 1000) + ' kg';
     if (u === 'ml' && a >= 1000) return fmtNum(a / 1000) + ' l';
     if (u === 'Prise') return fmtNum(a) + (a > 1 ? ' Prisen' : ' Prise');
-    return fmtNum(a) + (u ? ' ' + u : '');
+    if (u === 'Tasse') return fmtNum(a) + (a > 1 ? ' Tassen' : ' Tasse');
+    return fmtNum(a) + (u ? ' ' + packPlural(u, a) : '');
   };
-  const items = [...lines.values()].map(L => ({ kind: 'i', key: L.key, name: pickName(L.names), amount: [...L.units].map(([u, a]) => fmtU(u, a)).join(' + '), cat: plan.cats[L.key] || catOf(L.texts[0]) }));
-  [...nach.values()].forEach(n => items.push({ kind: 'e', key: n.key, name: cap(n.name), amount: '', cat: plan.cats[n.key] || catOf(n.name) }));
+  const items = [...lines.values()].map(L => {
+    const cat = plan.cats[L.key] || catOf(L.texts[0]);
+    if (L.units.has('') && L.units.has('Stück')){ L.units.set('Stück', L.units.get('Stück') + L.units.get('')); L.units.delete(''); }   // „3 Ingwer“ + „1 Stück Ingwer“
+    let us = [...L.units], covered = [];
+    const herb = cat !== 'ess' && L.key.split(' ').some(w => KW.herbs.some(h => w.startsWith(h) || (w.length >= 4 && h.startsWith(w))));
+    const big = ([u]) => PACK_BIG.has(u) || (herb && u === ''), small = ([u, a]) => PACK_SMALL.has(u) || (herb && u === 'g' && a <= 40);
+    if (us.some(big) && us.some(small)){ covered = us.filter(small); us = us.filter(x => !small(x)); }
+    else if (herb && us.length && us.every(small)){ covered = us; us = [['Bund', 1]]; }   // frische Kräuter gibt es im Bund
+    return { kind: 'i', key: L.key, name: pickName(L.names), amount: us.map(([u, a]) => fmtU(u, a)).join(' + '), cat,
+      dishes: [...L.dishes], covered: covered.map(([u, a]) => fmtU(u, a)).join(' + ') };
+  });
+  [...nach.values()].forEach(n => items.push({ kind: 'e', key: n.key, name: cap(n.name), amount: '', cat: plan.cats[n.key] || catOf(n.name), dishes: [...n.dishes], covered: '' }));
   items.sort((a, b) => a.name.localeCompare(b.name, 'de'));
   return { items, noList };
 }
@@ -1546,6 +1575,9 @@ function entryHTML(e){
   if (e.w && d.rec && d.rec.parsed && d.rec.parsed.kind === 'structured'){ const wr = weightRef(d.rec.parsed, e.v); if (wr) vl += (vl ? ' · ' : '') + fmtKg(Math.round(wr.kg * e.w * 10) / 10) + ' kg'; }
   return `<div class="entry"><a class="mini" href="#/g/${esc(d.id)}">${thumbHTML(d)}<span class="nm">${esc(d.name)}${vl ? `<small class="vl">${esc(vl)}</small>` : ''}</span></a>${sel}<button class="xbtn" data-rm="${e.u}" aria-label="${esc(d.name)} entfernen">×</button></div>`;
 }
+// Dezenter Hinweis, für welches Gericht eine Zutat gedacht ist
+function forText(i, max = 3){ const d = i.dishes || []; if (!d.length) return ''; const shown = d.length > max + 1 ? d.slice(0, max).join(', ') + ' +' + (d.length - max) + ' weitere' : d.join(', '); return 'für ' + shown + (i.covered ? ' · ' + i.covered + ' sind damit abgedeckt' : ''); }
+function forHTML(i){ const t = forText(i); return t ? ` <small class="for">${esc(t)}</small>` : ''; }
 function renderPlan(sub){
   const agg = aggregate();
   const toBuy = agg.items.filter(i => i.cat !== 'ess');
@@ -1561,7 +1593,7 @@ function renderPlan(sub){
     }).join('');
   } else {
     const catSel = i => `<span class="catsel" title="Kategorie ändern"><span aria-hidden="true">⋮</span><select data-cat="${esc(i.key)}" aria-label="Kategorie für ${esc(i.name)} ändern">${CATS.map(c => `<option value="${c.id}"${c.id === i.cat ? ' selected' : ''}>${esc(c.id === 'ess' ? 'Kitchen essentials (zu Hause)' : c.label)}</option>`).join('')}</select></span>`;
-    const row = i => { const ck = i.kind + ':' + i.key; return `<li><label><input type="checkbox" data-ck="${esc(ck)}"${plan.checked[ck] ? ' checked' : ''}><span>${i.amount ? `<b>${esc(i.amount)}</b> ` : ''}${esc(i.name)}</span></label>${catSel(i)}</li>`; };
+    const row = i => { const ck = i.kind + ':' + i.key; return `<li><label><input type="checkbox" data-ck="${esc(ck)}"${plan.checked[ck] ? ' checked' : ''}><span>${i.amount ? `<b>${esc(i.amount)}</b> ` : ''}${esc(i.name)}${forHTML(i)}</span></label>${catSel(i)}</li>`; };
     html += `<div class="shop">`;
     if (!plan.entries.length) html += `<p class="none" style="margin-top:18px">Der Plan ist leer. Sobald Gerichte eingetragen sind, erscheinen hier ihre Zutaten.</p>`;
     else html += `<p class="hint" style="margin-top:14px">Nach Bereichen sortiert. Kitchen essentials stehen eingeklappt am Ende und fehlen in der kopierten Liste. Über ⋮ lässt sich der Bereich eines Eintrags ändern.</p>`;
@@ -1852,8 +1884,13 @@ async function shopAdd(conn, list, items){
     let ts = Date.now(), added = 0;
     items.forEach(x => {
       const n = norm(x.name), ex = act[n];
-      if (ex){ if (x.note && !(ex.note || '').includes(x.note)){ ex.note = ex.note ? ex.note + ' + ' + x.note : x.note; ex.ts = ts++; } return; }
-      const e = { id: shRid(), name: x.name, note: x.note || '', cat: x.cat || '', del: 0, ts: ts++ };
+      if (ex){
+        let ch = false;
+        if (x.note && !(ex.note || '').includes(x.note)){ ex.note = ex.note ? ex.note + ' + ' + x.note : x.note; ch = true; }
+        if (x.for){ const have = String(ex.for || '').split(', ').filter(Boolean), add = x.for.split(', ').filter(f => !have.includes(f)); if (add.length){ ex.for = [...have, ...add].join(', '); ch = true; } }
+        if (ch) ex.ts = ts++; return;
+      }
+      const e = { id: shRid(), name: x.name, note: x.note || '', cat: x.cat || '', del: 0, ts: ts++, ...(x.for ? { for: x.for } : {}) };
       st.items[e.id] = e; act[n] = e; added++;
     });
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1870,7 +1907,7 @@ function xfCats(){ return CATS.map(c => ({ ...c, items: xfItems.filter(i => i.ca
 function openXfer(){
   const agg = aggregate();
   xfItems = [
-    ...agg.items.map(i => ({ id: i.kind + ':' + i.key, name: i.name, note: i.amount || '', cat: i.cat, checked: !!plan.checked[i.kind + ':' + i.key] })),
+    ...agg.items.map(i => ({ id: i.kind + ':' + i.key, name: i.name, note: i.amount || '', cat: i.cat, checked: !!plan.checked[i.kind + ':' + i.key], dishes: i.dishes || [], covered: i.covered || '' })),
     ...plan.manual.map((m, idx) => ({ id: 'm:' + idx, name: cap(m.t), note: '', cat: catOf(m.t), checked: m.done }))
   ];
   // vorausgewählt: alles außer Kitchen essentials und schon Abgehaktem
@@ -1892,7 +1929,7 @@ function renderXfer(){
     <div class="xf-tree">${cats.map(c => {
       const n = c.items.filter(i => xfSel.has(i.id)).length;
       return `<details class="xf-cat"${c.id === 'ess' ? '' : ' open'}><summary><input type="checkbox" data-xc="${c.id}"${n === c.items.length ? ' checked' : ''} aria-label="${esc(c.label)} komplett">${esc(c.id === 'ess' ? 'Kitchen essentials (meist da)' : c.label)}<span class="n2">${n}/${c.items.length}</span></summary>
-        <ul>${c.items.map(i => `<li><label><input type="checkbox" data-xi="${esc(i.id)}"${xfSel.has(i.id) ? ' checked' : ''}><span>${i.note ? `<b>${esc(i.note)}</b> ` : ''}${esc(i.name)}</span></label></li>`).join('')}</ul></details>`;
+        <ul>${c.items.map(i => `<li><label><input type="checkbox" data-xi="${esc(i.id)}"${xfSel.has(i.id) ? ' checked' : ''}><span>${i.note ? `<b>${esc(i.note)}</b> ` : ''}${esc(i.name)}${forHTML(i)}</span></label></li>`).join('')}</ul></details>`;
     }).join('')}</div>
     <div><b>An welche Liste?</b><div class="seg" id="xfSeg">${conn.l.map(l => `<button type="button" data-xt="${esc(l.k)}" aria-pressed="${l.k === xfTarget}">${esc((l.e ? l.e + ' ' : '') + l.n)}</button>`).join('')}</div></div>
     <div class="msg" id="xfMsg" role="status"></div>
@@ -1916,7 +1953,7 @@ $('#xfBody').addEventListener('click', async e => {
   if (!e.target.closest('#xfGo')) return;
   const conn = shopConn(), list = conn && conn.l.find(l => l.k === xfTarget); if (!list) return;
   const btn = $('#xfGo'), msg = $('#xfMsg'); btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Wird übertragen …';
-  const items = xfItems.filter(i => xfSel.has(i.id)).map(i => ({ name: i.name, note: i.note, cat: i.cat === 'sonst' ? '' : i.cat }));
+  const items = xfItems.filter(i => xfSel.has(i.id)).map(i => ({ name: i.name, note: i.note, cat: i.cat === 'sonst' ? '' : i.cat, for: (i.dishes || []).join(', ') }));
   try {
     const added = await shopAdd(conn, list, items);
     $('#xfer').close(); toast(added === items.length ? `${added} ${added === 1 ? 'Eintrag' : 'Einträge'} an „${list.n}“ übertragen.` : `${added} neu auf „${list.n}“, der Rest stand schon drauf.`);
