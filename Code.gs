@@ -34,6 +34,7 @@ function doPost(e) {
       case 'dish.add':    requireAdmin_(b.token); return json_(dishAdd_(b));
       case 'dishes.meta': requireAdmin_(b.token); return json_(dishesMeta_(b));
       case 'dish.update': requireAdmin_(b.token); return json_(dishUpdate_(b));
+      case 'dish.delete': requireAdmin_(b.token); return json_(dishDelete_(b));
       default:       return json_({ ok: false, error: 'Unbekannte Aktion' });
     }
   } catch (err) {
@@ -311,4 +312,38 @@ function dishUpdate_(b) {
     } else if (text && !rs) throw new Error('Reiter „' + RECIPE_TAB + '“ nicht gefunden');
   } finally { lock.releaseLock(); }
   return { ok: true, changed: changed, name: newName };
+}
+
+/* Gericht löschen: Zeile im Reiter und das zugehörige Rezept im Reiter „Rezepte“ (nur wenn kein anderes Gericht gleichen Namens es nutzt) */
+function dishDelete_(b) {
+  const name = String(b.name || '').trim();
+  if (!name) throw new Error('Name fehlt');
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sh = ss.getSheetByName(String(b.tab || ''));
+  if (!sh) throw new Error('Reiter „' + b.tab + '“ nicht gefunden');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  let recDeleted = 0;
+  try {
+    const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    const iName = headers.indexOf('gericht'); if (iName < 0) throw new Error('Spalte „Gericht“ fehlt');
+    const last = sh.getLastRow();
+    const names = last > 1 ? sh.getRange(2, iName + 1, last - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); }) : [];
+    const idx = names.indexOf(name.toLowerCase());
+    if (idx < 0) throw new Error('„' + name + '“ wurde im Reiter nicht gefunden');
+    sh.deleteRow(idx + 2);
+    // Rezept nur löschen, wenn kein anderer Reiter ein Gericht mit diesem Namen hat
+    const recName = String(b.recipeName || name).trim().toLowerCase();
+    const others = ss.getSheets().some(function (t) {
+      if (t.getName() === RECIPE_TAB || t.getLastRow() < 2) return false;
+      const h = t.getRange(1, 1, 1, t.getLastColumn()).getValues()[0].map(function (x) { return String(x).trim().toLowerCase(); });
+      const c = h.indexOf('gericht'); if (c < 0) return false;
+      return t.getRange(2, c + 1, t.getLastRow() - 1, 1).getValues().some(function (r) { return String(r[0]).trim().toLowerCase() === recName; });
+    });
+    const rs = ss.getSheetByName(RECIPE_TAB);
+    if (rs && !others && rs.getLastRow() > 1) {
+      const rn = rs.getRange(2, 1, rs.getLastRow() - 1, 1).getValues();
+      for (let i = rn.length - 1; i >= 0; i--) if (String(rn[i][0]).trim().toLowerCase() === recName) { rs.deleteRow(i + 2); recDeleted++; }
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, recipeDeleted: recDeleted };
 }

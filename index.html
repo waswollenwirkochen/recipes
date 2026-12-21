@@ -155,6 +155,9 @@ body.sheet-open{overflow:hidden}
 .scale .fx{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:0 8px 0 2px;font-weight:700}
 .scale .fx.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .scale .fx input{width:42px;border:0;background:transparent;color:inherit;font:inherit;padding:7px 4px;text-align:right;outline:none}
+.ng-recbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
+.ng-del{margin-top:14px;text-align:left}
+.linkbtn.danger{color:#b3261e}
 .qa{color:var(--muted);font-weight:600;white-space:nowrap}
 .scale .pers{align-self:center;color:var(--muted);font-size:.86rem;font-weight:600;margin-left:4px}
 .wbox{margin:-4px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -2130,7 +2133,12 @@ function cleanLine(l){ return String(l).replace(/\*\*|__|`/g, '').replace(/^#+\s
 function normIng(line){
   let s = cleanLine(htmlText(line)); if (!s || /:$/.test(s) || /^[-–—_=*.]+$/.test(s)) return null;
   let opt = ''; if (/^optional:?\s+/i.test(s)){ s = s.replace(/^optional:?\s+/i, ''); opt = ' (optional)'; }
-  const q = parseQty(s); if (!q) return { q: '', u: '', n: s + opt };
+  let q = parseQty(s);
+  if (!q){   // Menge hinten: „Wan-Tan-Blätter 24 Stück“, „Ingwer (1 TL, gerieben)“, „Mehl: 200 g“
+    let m = s.match(/^(.*?)[\s,:–-]*\(\s*(\d[\d.,/]*\s*[½¼¾⅓⅔]?\s*[A-Za-zÄÖÜäöüß.]*)\s*(?:,\s*([^()]*))?\)\s*$/) || s.match(/^(.*?)[\s,:–-]+(\d[\d.,/]*\s*[½¼¾⅓⅔]?(?:\s*[-–]\s*\d[\d.,]*)?\s*[A-Za-zÄÖÜäöüß.]*)\s*$/);
+    if (m && m[1].trim() && !/^\d/.test(m[1])){ const q2 = parseQty(m[2].trim()); if (q2){ const u = (q2.rest.match(/^([A-Za-zÄÖÜäöüß]+)\.?$/) || [])[1]; if (!q2.rest || (u && NG_UNITS.some(([re]) => re.test(u)))){ s = m[2].trim() + ' ' + m[1].trim().replace(/[,:]$/, '') + (m[3] ? ', ' + m[3].trim() : ''); q = parseQty(s); } } }
+  }
+  if (!q) return { q: '', u: '', n: s + opt };
   let rest = q.rest.trim(), unit = '', mult = 1;
   const m = rest.match(/^([A-Za-zÄÖÜäöüß]+)\.?(?:\s+|$)(.*)$/);
   if (m){ const u = NG_UNITS.find(([re]) => re.test(m[1])); if (u){ unit = u[1]; mult = u[2]; rest = m[2]; } }
@@ -2189,8 +2197,17 @@ function fromText(text, page){
       else if (!hasHeads && l.length > 90){ mode = 's'; }
       else { if (!desc && l.length < 300 && !(name && norm(l).includes(norm(name)))) desc = l; return; }
     }
-    if (mode === 'i'){ if (!hasHeads && !looksIng(raw) && l.length > 60){ mode = 's'; } else { const g = normIng(l); if (g) ings.push(g); return; } }
-    if (mode === 's'){ if ((/:$/.test(l) && l.length < 50) || l.length < 15) return; steps.push(l.replace(/^(?:schritt|step)?\s*\d+[.):]?\s*/i, '')); return; }
+    if (mode === 'i'){
+      if (!hasHeads && !looksIng(raw) && l.length > 60){ mode = 's'; }
+      else {
+        if (/^(?:f[uü]r\s+)?\d+\s*(?:personen|portionen|stück|servings?|people)\s*:?$/i.test(l) || /^f[uü]r\s+\d+/i.test(l) && l.length < 30) return;
+        const g = normIng(l); if (!g) return;
+        const prev = ings[ings.length - 1];
+        if (prev && prev.q && !prev.n.replace(/\(optional\)/, '').trim() && !g.q){ prev.n = g.n; return; }   // „300 g“ und „Hackfleisch“ in zwei Zeilen (Handy-Kopie)
+        ings.push(g); return;
+      }
+    }
+    if (mode === 's'){ if ((/:$/.test(l) && l.length < 50) || l.length < 15) return; steps.push(l.replace(/^(?:(?:schritt|step)\s*\d+[.):]?|\d+[.)]|\d+:)\s*/i, '')); return; }
     if (mode === 'n') notes.push(l);
   });
   return { name: cleanLine(name), desc, ings, steps, notes, portions, minutes: '', image: page && page.image || '', cuisine: '', category: '', keywords: '' };
@@ -2262,11 +2279,50 @@ function ngRender(){
       <label class="ng-full">Variationen<input id="ngVar" type="text" value="${esc(g.variationen || '')}"></label>
       ${ed && g.linkMode ? `<label class="ng-full">Rezept-Link (leer lassen, wenn das Rezept unten stehen soll)<input id="ngLink" type="url" value="${esc(g.link || '')}" placeholder="https://…"></label>` : ''}
       ${ed && g.internalRec === false ? `<div class="ng-full ng-note">Für dieses Gericht ist noch kein Rezept hinterlegt. Was unten steht, wird als neues Rezept angelegt.</div>` : ''}
+      <div class="ng-full ng-recbar"><span>${esc(recStat(g.recipe))}</span><button class="linkbtn" id="ngReparse" type="button">Zutaten &amp; Schritte neu erkennen</button></div>
       <label class="ng-full">Rezept (euer Format, frei bearbeitbar)<textarea id="ngRecipe"${ed && !g.recipe ? ` placeholder="${esc(g.name)}&#10;&#10;INGREDIENTS&#10;• 200 grams …&#10;&#10;STEPS&#10;1. …&#10;&#10;NOTES&#10;…"` : ''}>${esc(g.recipe)}</textarea></label>
       ${!ed && d.image ? `<div class="ng-full ng-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ngImg"${g.img ? ' checked' : ''}> Bild als Hauptbild übernehmen (wird zugeschnitten)</label></div>` : ''}
     </div>
     <div class="msg${NG.err ? ' err' : ''}" id="ngMsg" role="status">${esc(NG.msg)}</div>
+    ${ed ? `<div class="ng-del"><button class="linkbtn danger" id="ngDel" type="button">Gericht löschen</button></div>` : ''}
     <div class="dlg-actions">${ed ? `<button class="btn" id="ngCancel" type="button">Abbrechen</button><button class="btn primary" id="ngUpd" type="button">Änderungen speichern</button>` : `<button class="btn" id="ngBack" type="button">Zurück</button><button class="btn primary" id="ngSave" type="button">In die Tabelle eintragen</button>`}</div>`;
+}
+// Kurzinfo über dem Rezeptfeld: wie viele Zutaten mit Menge erkannt wurden
+function recStat(t){
+  if (!String(t || '').trim()) return 'Noch kein Rezepttext.';
+  const p = parseRecipe(t); if (p.kind !== 'structured') return 'Freier Text ohne Zutatenliste: Mengen lassen sich so nicht skalieren.';
+  const n = p.ings.length, q = p.ings.filter(i => i.amount != null).length;
+  return `${n} Zutaten erkannt, davon ${q} mit Menge (skalierbar), ${p.steps.length} Schritte.`;
+}
+// Vorhandenen Text (frei oder im Format) noch einmal durch die Erkennung schicken
+function reparseRecipe(t, name){
+  if (/^\s*VARIANTS\s*$/m.test(t)) throw new Error('Das Rezept hat Varianten, die würden beim neu Erkennen verloren gehen.');
+  const plain = String(t).replace(/^\s*INGREDIENTS\s*$/m, 'Zutaten').replace(/^\s*STEPS\s*$/m, 'Zubereitung').replace(/^\s*NOTES\s*$/m, 'Tipps');
+  const d = fromText(plain, null);
+  if (!d.ings.length) throw new Error('Keine Zutaten erkannt. Tipp: über die Zutaten eine Zeile „Zutaten“ und über die Anleitung „Zubereitung“ schreiben.');
+  if (name) d.name = name;
+  const src = (String(t).match(/^Quelle:\s*(\S+)/m) || [])[1] || '';
+  d.notes = d.notes.filter(n => !/^Quelle:/i.test(n) && !/^Für \d+ Portionen\.?$/.test(n));
+  return recipeText(d, src);
+}
+async function ngDelete(){
+  const d = NG.edit && NG.edit.d; if (!d) return;
+  const btn = $('#ngDel');
+  if (!btn.dataset.sure){ btn.dataset.sure = '1'; btn.textContent = `Wirklich „${d.name}“ löschen? Nochmal tippen`; setTimeout(() => { if (btn.isConnected){ delete btn.dataset.sure; btn.textContent = 'Gericht löschen'; } }, 5000); return; }
+  btn.disabled = true; ngSetMsg('Wird gelöscht …');
+  try {
+    const tab = CONFIG.tabs[d.tab].name;
+    await gs('dish.delete', { tab, name: d.name, recipeName: d.rec ? d.rec.name : '' });
+    saveEdits([...loadEdits(), { t: Date.now(), del: true, tab, old: d.name, name: d.name, recName: d.rec ? d.rec.name : '' }]);
+    plan.entries = plan.entries.filter(e => e.id !== d.id); savePlan();
+    $('#ngDlg').close(); NG.mode = 'add'; NG.step = 1; NG.form = null; NG.data = null;
+    applyData(readCache() || RAW, 'live');
+    if (/^#\/g\//.test(location.hash)) location.hash = '#/';
+    toast(`„${d.name}“ wurde gelöscht.`);
+  } catch(e){
+    btn.disabled = false;
+    ngSetMsg(/Unbekannte Aktion/.test(e.message || '') ? 'Zum Löschen muss das Apps Script einmal aktualisiert werden: die neue Code.gs aus dem Repo einfügen und eine neue Version bereitstellen.' : 'Fehlgeschlagen: ' + (e.message || e), true);
+  }
 }
 function ngSetMsg(t, err){ NG.msg = t; NG.err = !!err; const m = $('#ngMsg'); if (m){ m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); } }
 async function ngRead(){
@@ -2341,8 +2397,14 @@ $('#ngBody').addEventListener('click', e => {
   else if (e.target.closest('#ngSave')) ngSave();
   else if (e.target.closest('#ngUpd')) edSave();
   else if (e.target.closest('#ngCancel')) $('#ngDlg').close();
+  else if (e.target.closest('#ngDel')) ngDelete();
+  else if (e.target.closest('#ngReparse')){
+    const ta = $('#ngRecipe'), name = ($('#ngName') || {}).value || '';
+    try { const t = reparseRecipe(ta.value, name.trim()); ta.value = t; if (NG.form) NG.form.recipe = t; const st = $('.ng-recbar span'); if (st) st.textContent = recStat(t); ngSetMsg('Neu erkannt. Bitte kurz prüfen und dann speichern.'); }
+    catch(err){ ngSetMsg(err.message, true); }
+  }
 });
-$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe', ngVar: 'variationen', ngLink: 'link' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; });
+$('#ngBody').addEventListener('input', e => { if (!NG.form) return; const map = { ngName: 'name', ngK: 'kueche', ngTags: 'tags', ngDur: 'dauer', ngPers: 'personen', ngHint: 'hinweise', ngRecipe: 'recipe', ngVar: 'variationen', ngLink: 'link' }; if (map[e.target.id]) NG.form[map[e.target.id]] = e.target.value; if (e.target.id === 'ngRecipe'){ clearTimeout(NG.st); NG.st = setTimeout(() => { const st = $('.ng-recbar span'); if (st) st.textContent = recStat(e.target.value); }, 400); } });
 $('#ngBody').addEventListener('change', e => { if (!NG.form) return; if (e.target.id === 'ngTab') NG.form.tab = e.target.value; if (e.target.id === 'ngSweet') NG.form.suess = e.target.value; if (e.target.id === 'ngImg') NG.form.img = e.target.checked; if (e.target.id === 'ngGrp') NG.form.gruppe = e.target.checked; if (e.target.dataset.diet) NG.form.diet = $$('[data-diet]:checked').map(x => x.dataset.diet); });
 
 /* ============ Nährwerte je Gericht (Schätzung aus den Zutaten) ============ */
@@ -2445,6 +2507,11 @@ function patchData(data){
   const edits = loadEdits(); if (!edits.length || !data || !data.tabs) return data;
   const out = { ...data, tabs: { ...data.tabs } };
   edits.forEach(e => {
+    if (e.del){
+      const rows = out.tabs[e.tab]; if (rows && rows.length){ const iN = rows[0].map(lc).indexOf('gericht'); out.tabs[e.tab] = rows.filter((r, i) => i === 0 || lc(r[iN]) !== lc(e.name)); }
+      const rr = out.tabs[CONFIG.recipesTab]; if (rr && e.recName) out.tabs[CONFIG.recipesTab] = rr.filter((r, i) => i === 0 || lc(r[0]) !== lc(e.recName));
+      return;
+    }
     const rows = out.tabs[e.tab];
     if (rows && rows.length){
       const h = rows[0].map(lc), iN = h.indexOf('gericht');
@@ -2663,6 +2730,17 @@ async function runImport(){
       try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: null }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.name, text: r.recipe } }); }
       catch(e){ failed.push(r.name + ': ' + e.message); }
     }
+    const dels = IMP.deletes || [];
+    for (let i = 0; i < dels.length; i++){
+      const x = dels[i], names = [].concat(x.names || x.name || []);
+      const d = M.dishes.find(y => (!x.tab || CONFIG.tabs[y.tab].name === x.tab) && names.some(n => norm(n) === norm(y.name)));
+      if (!d){ skipped.push(names[0] + ' (nicht gefunden)'); continue; }
+      say(`Löschen: ${d.name} …`);
+      const tab = CONFIG.tabs[d.tab].name;
+      try { await gs('dish.delete', { tab, name: d.name, recipeName: d.rec ? d.rec.name : '' }); changedN++; edits.push({ t: Date.now(), del: true, tab, old: d.name, name: d.name, recName: d.rec ? d.rec.name : '' }); plan.entries = plan.entries.filter(e => e.id !== d.id); }
+      catch(e){ failed.push(d.name + ': ' + (/Unbekannte Aktion/.test(e.message || '') ? 'Apps Script muss aktualisiert werden (neue Code.gs bereitstellen)' : e.message)); }
+    }
+    if (dels.length) savePlan(true);
     saveEdits(edits);
     const covered = new Set(IMP.meta.map(x => x.tab + '|' + norm(x.name)));
     (IMP.recipes || []).forEach(r => covered.add(r.tab + '|' + norm(r.name)));

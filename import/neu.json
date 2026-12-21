@@ -1,0 +1,22 @@
+{
+ "id": "2026-12-21-del-shiumai2",
+ "label": "„Shiumai2“ löschen (Gericht und Rezept). Dafür muss das Apps Script einmal mit der neuen Code.gs aktualisiert sein.",
+ "need": "tags",
+ "recipes": [],
+ "updates": [],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": [],
+ "deletes": [
+  {
+   "names": [
+    "Shiumai2",
+    "Shiumai 2",
+    "Shumai2",
+    "Shumai 2",
+    "Shumai (2)",
+    "Shiumai (2)"
+   ]
+  }
+ ]
+}
