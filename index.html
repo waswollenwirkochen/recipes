@@ -100,7 +100,17 @@ h1{font:800 clamp(2.1rem,7vw,3.9rem)/1 var(--display);letter-spacing:-.025em;mar
 /* Raster */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;padding:14px 0 40px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 18px}}
-.tile{text-decoration:none;display:block;min-width:0}
+.tile{text-decoration:none;display:block;min-width:0;position:relative}
+.tierb{position:absolute;top:8px;left:8px;z-index:2;font-size:1.15rem;line-height:1;background:var(--surface);border-radius:999px;padding:6px 7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tile.t-legendar .thumb{box-shadow:0 0 0 3px var(--accent)}
+.tierpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+.tierpick .lbl{font-size:.88rem;color:var(--muted);font-weight:600;margin-right:2px}
+.tierpick button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.92rem;cursor:pointer}
+.tierpick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.note ul{margin:4px 0 0;padding-left:18px}.note li{margin:3px 0}
+.note .nadd{margin-top:8px}
+.noteform{margin-top:8px;display:grid;gap:8px}.noteform textarea{min-height:70px;font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fact.tierf{font-weight:700}
 .thumb{position:relative;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;background:var(--bg-c,#5E6B66);color:#fff}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:4.2rem;line-height:1;user-select:none;pointer-events:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -1326,7 +1336,32 @@ function renderPanel(){
   $('#panel').innerHTML = grp('Ernährung', 'diet', diets, true) + grp('Zeitaufwand', 'time', times) + grp('Anlass', 'grp', grps) + grp('Küche', 'kitchen', kitchens) + grp('Tags', 'tag', tags);
 }
 const activeCount = () => S.diet.size + S.kitchen.size + S.tag.size + S.time.size + S.grp.size;
-function tileHTML(d){ return `<a class="tile" href="#/g/${esc(d.id)}">${thumbHTML(d)}<div class="cap"><span class="nm">${esc(d.name)}</span><span class="meta"><span class="dots">${dotsHTML(d)}</span>${d.kitchen ? `<span>${esc(d.kitchen)}</span>` : ''}${d.minutes ? `<span class="mt">⏱ ${fmtMin(d.minutes)}</span>` : ''}${d.group ? `<span class="mt" title="Gut für Gruppen">👥</span>` : ''}</span></div></a>`; }
+function hintHTML(h){ const ls = String(h || '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!ls.length) return '<p class="muted" style="margin:2px 0 0;font-size:.9rem">Noch keine Notizen.</p>'; return ls.length === 1 ? `<div>${esc(ls[0])}</div>` : `<ul>${ls.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; }
+// Kleine Änderung an einem Gericht direkt speichern (Notiz, Bewertung)
+const OLD_GS = 'Für Hinweise muss das Apps Script einmal aktualisiert werden: die neue Code.gs einfügen und eine neue Version bereitstellen.';
+const tabHasCol = (ti, k) => { const rows = RAW && RAW.tabs[CONFIG.tabs[ti].name]; return !!(rows && rows[0] && rows[0].map(lc).includes(k)); };
+async function quickSet(d, set, okMsg){
+  const tab = CONFIG.tabs[d.tab].name;
+  const r = await gs('dish.update', { tab, name: d.name, set, recipe: null, recipeRef: null });
+  if ('hinweise' in set && !tabHasCol(d.tab, 'hinweise') && !(r && r.v >= 3)) throw new Error(OLD_GS);
+  saveEdits([...loadEdits(), { t: Date.now(), tab, old: d.name, name: d.name, set, rec: null }]);
+  applyData(readCache() || RAW, 'live'); if (view === 'detail') route();
+  toast(okMsg);
+}
+function rawTags(d){ const rr = rawRow(d); return rr ? String(rr.o.tags || '') : d.tags.filter(x => !/^(süß|herzhaft)$/i.test(x)).join(', '); }
+async function setTier(d, n){
+  const cur = tierOf(d), keep = rawTags(d).split(/[,;]/).map(x => x.trim()).filter(x => x && !isTierTag(cap(x)));
+  const next = cur && cur[0] === n ? keep : [...keep, n];
+  try { await quickSet(d, { tags: next.join(', ') }, cur && cur[0] === n ? 'Bewertung entfernt.' : `Als „${n}“ markiert.`); }
+  catch(e){ toast('Speichern fehlgeschlagen: ' + (e.message || e)); }
+}
+const stamp = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+// Bewertung in 3 Stufen, gespeichert als Tag in der Tabelle
+const TIERS = [['Solide', '🙂', 1], ['Liebling', '❤️', 1.4], ['Legendär', '🏆', 1.8]];
+const tierOf = d => { const t = TIERS.filter(([n]) => d.tags.includes(n)); return t.length ? t[t.length - 1] : null; };
+const isTierTag = x => TIERS.some(([n]) => n === x);
+function tileHTML(d){ const tr = tierOf(d); return tileHTML0(d).replace('<a class="tile"', `<a class="tile${tr ? ' t-' + norm(tr[0]).replace(/[^a-z]/g, '') : ''}"`).replace('<div class="cap">', tr ? `<span class="tierb" title="${tr[0]}">${tr[1]}</span><div class="cap">` : '<div class="cap">'); }
+function tileHTML0(d){ return `<a class="tile" href="#/g/${esc(d.id)}">${thumbHTML(d)}<div class="cap"><span class="nm">${esc(d.name)}</span><span class="meta"><span class="dots">${dotsHTML(d)}</span>${d.kitchen ? `<span>${esc(d.kitchen)}</span>` : ''}${d.minutes ? `<span class="mt">⏱ ${fmtMin(d.minutes)}</span>` : ''}${d.group ? `<span class="mt" title="Gut für Gruppen">👥</span>` : ''}</span></div></a>`; }
 function renderList(){
   const searching = !!S.q.trim();
   const base = M.dishes.filter(d => matches(d)).sort(byName);
@@ -1407,7 +1442,7 @@ function rollContext(){
 }
 function rollBase(pool){
   const now = Date.now(), seen = new Set(rollHist);
-  const w = pool.map(d => { const lc = lastCooked(d.id), days = lc ? (now - lc) / DAY_MS : 120; return days < 7 ? .03 : Math.pow(Math.min(Math.max(days, 0), 120) + 10, 1.4); });
+  const w = pool.map(d => { const lc = lastCooked(d.id), days = lc ? (now - lc) / DAY_MS : 120, tb = tierOf(d) ? tierOf(d)[2] : 1; return days < 7 ? .03 : tb * Math.pow(Math.min(Math.max(days, 0), 120) + 10, 1.4); });
   const fresh = pool.map((d, i) => seen.has(d.id) ? 0 : w[i]);
   return fresh.some(x => x > 0) ? fresh : w;
 }
@@ -1528,7 +1563,7 @@ function showDetail(d, keepFactor){
   current = d; if (!keepFactor){ factor = 1; wkg = null; wkey = ''; vsel = d.rec && d.rec.parsed && d.rec.parsed.groups ? defaultSel(d.rec.parsed) : []; }
   const t = CONFIG.tabs[d.tab];
   const facts = [`<span class="fact">${esc(t.label)}</span>`, ...showDiet(d).map(x => `<span class="fact"><i class="dot ${dotCls(x)}"></i>${x}</span>`),
-    ...d.kitchens.map(k => `<span class="fact">${esc(k)}</span>`), ...d.tags.map(x => `<span class="fact">${esc(x)}</span>`),
+    ...(tierOf(d) ? [`<span class="fact tierf">${tierOf(d)[1]} ${tierOf(d)[0]}</span>`] : []), ...d.kitchens.map(k => `<span class="fact">${esc(k)}</span>`), ...d.tags.filter(x => !isTierTag(x)).map(x => `<span class="fact">${esc(x)}</span>`),
     d.minutes ? `<span class="fact">⏱ ca. ${fmtMin(d.minutes)}</span>` : d.dauer ? `<span class="fact">⏱ ${esc(d.dauer)}</span>` : '',
     d.persons ? `<span class="fact">🍽 für ${d.persons} ${d.persons === 1 ? 'Person' : 'Personen'}</span>` : '',
     d.group ? `<span class="fact">👥 gut für Gruppen</span>` : ''].join('');
@@ -1538,7 +1573,8 @@ function showDetail(d, keepFactor){
     <div class="dhead"><div class="dleft">${thumbHTML(d, 'dimg')}${imgToolsHTML()}${galleryHTML(d)}</div>
       <div class="dtitle"><h2>${esc(d.name)}</h2><div class="facts">${facts}</div>
         ${d.variations ? `<div class="note"><b>Variationen</b>${esc(d.variations)}</div>` : ''}
-        ${d.hint ? `<div class="note"><b>Hinweis</b>${esc(d.hint)}</div>` : ''}
+        ${d.hint || isAdmin() && CONFIG.guestEndpoint ? `<div class="note" id="noteBox"><b>Hinweise &amp; Erfahrungen</b>${hintHTML(d.hint)}${isAdmin() && CONFIG.guestEndpoint ? `<div class="nadd"><button class="linkbtn" id="noteAdd" type="button">＋ Notiz hinzufügen</button></div>` : ''}</div>` : ''}
+        ${isAdmin() && CONFIG.guestEndpoint ? `<div class="tierpick" role="group" aria-label="Bewertung"><span class="lbl">Bewertung</span>${TIERS.map(([n, e]) => `<button type="button" data-tier="${n}" aria-pressed="${!!(tierOf(d) && tierOf(d)[0] === n)}">${e} ${n}</button>`).join('')}</div>` : ''}
         <p class="cooked" id="cookedInfo"></p>
         <div class="actions"><button class="btn primary" id="planbtn" type="button" aria-expanded="false" aria-controls="daypick">Zum Wochenplan</button>
           <button class="btn" id="cookedBtn" type="button" aria-pressed="false">Heute gekocht</button>
@@ -2355,7 +2391,7 @@ function ngRender(){
       <label>Zeitaufwand (Minuten, gesamt)<input id="ngDur" type="text" inputmode="numeric" value="${esc(g.dauer)}"></label>
       <label>Für Personen<input id="ngPers" type="text" inputmode="numeric" value="${esc(g.personen || '')}"></label>
       <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;display:flex"><input type="checkbox" id="ngGrp"${g.gruppe ? ' checked' : ''}> Gut für Gruppen</label>
-      <label class="ng-full">Hinweise<input id="ngHint" type="text" value="${esc(g.hinweise)}"></label>
+      <label class="ng-full">Hinweise &amp; Erfahrungen (eine pro Zeile)<textarea id="ngHint" rows="3">${esc(g.hinweise)}</textarea></label>
       <label class="ng-full">Variationen<input id="ngVar" type="text" value="${esc(g.variationen || '')}"></label>
       ${ed && g.linkMode ? `<label class="ng-full">Rezept-Link (leer lassen, wenn das Rezept unten stehen soll)<input id="ngLink" type="url" value="${esc(g.link || '')}" placeholder="https://…"></label>` : ''}
       ${ed && g.internalRec === false ? `<div class="ng-full ng-note">Für dieses Gericht ist noch kein Rezept hinterlegt. Was unten steht, wird als neues Rezept angelegt.</div>` : ''}
@@ -2814,6 +2850,15 @@ async function runImport(){
       try { await gs('dish.update', { tab: r.tab, name: d.name, set: {}, recipe: r.recipe, recipeRef: null }); changedN++; edits.push({ t: Date.now(), tab: r.tab, old: d.name, name: d.name, set: {}, rec: { ref: d.name, text: r.recipe } }); }
       catch(e){ failed.push(r.name + ': ' + e.message); }
     }
+    for (const x of (IMP.notes || [])){
+      let d = null; for (const n of [x.name, ...(x.names || [])]){ d = M.dishes.find(y => norm(y.name) === norm(n)); if (d) break; }
+      if (!d){ skipped.push(x.name + ' (Notiz: Gericht nicht gefunden)'); continue; }
+      if (String(d.hint || '').includes(x.add)) continue;
+      say(`Notiz: ${d.name} …`);
+      const set = { hinweise: [String(d.hint || '').trim(), (x.date || stamp()) + ': ' + x.add].filter(Boolean).join('\n') }, tab = CONFIG.tabs[d.tab].name;
+      try { const r = await gs('dish.update', { tab, name: d.name, set, recipe: null, recipeRef: null }); if (!tabHasCol(d.tab, 'hinweise') && !(r && r.v >= 3)) throw new Error(OLD_GS); changedN++; edits.push({ t: Date.now(), tab, old: d.name, name: d.name, set, rec: null }); }
+      catch(e){ failed.push(d.name + ': ' + e.message); }
+    }
     const dels = IMP.deletes || [];
     for (let i = 0; i < dels.length; i++){
       const x = dels[i], names = [].concat(x.names || x.name || []);
@@ -2931,6 +2976,16 @@ $('#detailView').addEventListener('click', e => {
   if (e.target.closest('#again')){ rollRandom(); return; }
   if (e.target.closest('#wake')){ toggleWake(); return; }
   if (e.target.closest('#cookedBtn') && current){ toggleCooked(current.id); refreshPlanButtons(); return; }
+  const tb = e.target.closest('[data-tier]'); if (tb && current){ tb.disabled = true; setTier(current, tb.dataset.tier); return; }
+  if (e.target.closest('#noteAdd') && current){ const box = $('#noteBox .nadd'); box.innerHTML = `<div class="noteform"><textarea id="noteTxt" placeholder="z. B. Bei doppelter Menge 10 Minuten länger köcheln"></textarea><div><button class="btn primary" id="noteSave" type="button">Notiz speichern</button> <button class="linkbtn" id="noteCancel" type="button">Abbrechen</button></div></div>`; $('#noteTxt').focus(); return; }
+  if (e.target.closest('#noteCancel') && current){ route(); return; }
+  if (e.target.closest('#noteSave') && current){
+    const t = ($('#noteTxt').value || '').trim().replace(/\s*\n\s*/g, ' '); if (!t) return;
+    const d = current, b = $('#noteSave'); b.disabled = true;
+    const next = [String(d.hint || '').trim(), `${stamp()}: ${t}`].filter(Boolean).join('\n');
+    quickSet(d, { hinweise: next }, 'Notiz gespeichert.').catch(err => { b.disabled = false; toast('Speichern fehlgeschlagen: ' + (err.message || err)); });
+    return;
+  }
   const pb = e.target.closest('#planbtn'); if (pb){ const dp = $('#daypick'); dp.hidden = !dp.hidden; pb.setAttribute('aria-expanded', !dp.hidden); return; }
   const dy = e.target.closest('#daypick .day'); if (dy){
     const day = +dy.dataset.day, ex = plan.entries.find(x => x.id === current.id && x.day === day);

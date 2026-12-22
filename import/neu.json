@@ -1,0 +1,30 @@
+{
+ "id": "2026-12-22-notizen",
+ "label": "Notizen ergänzt: Lemon Curd (lange Kochzeit bei großer Menge) und Chili Paneer (Kimchi & Pickled Onions dazu). Braucht das aktualisierte Apps Script.",
+ "need": "hinweise",
+ "recipes": [],
+ "updates": [],
+ "rewrites": [],
+ "newRecipes": [],
+ "meta": [],
+ "notes": [
+  {
+   "name": "Lemon Curd",
+   "names": [
+    "Lemon-Curd",
+    "Lemoncurd"
+   ],
+   "add": "Bei 2,5-facher Menge hat es fast 40 Minuten gedauert, bis es puddingartig wurde. Bei großen Mengen Geduld einplanen.",
+   "date": "22.12.26"
+  },
+  {
+   "name": "Chili Paneer auf koreanische Art",
+   "names": [
+    "Paneer auf koreanische Art",
+    "Chili-Paneer auf koreanische Art"
+   ],
+   "add": "Kimchi und Pickled Onions dazu ergänzen das Ganze geschmacklich super.",
+   "date": "22.12.26"
+  }
+ ]
+}

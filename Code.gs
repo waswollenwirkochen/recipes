@@ -215,8 +215,9 @@ function dishAdd_(b) {
 }
 
 /* Zusatzspalten für Zeitaufwand, Personenzahl, Gruppen-Eignung und vegan */
-const META_COLS = ['Dauer', 'Personen', 'Gruppe', 'Vegan', 'Küche', 'Tags'];
-const META_FIELDS = ['dauer', 'personen', 'gruppe', 'vegan', 'küche', 'tags'];
+const META_COLS = ['Dauer', 'Personen', 'Gruppe', 'Vegan', 'Küche', 'Tags', 'Hinweise'];
+const META_FIELDS = ['dauer', 'personen', 'gruppe', 'vegan', 'küche', 'tags', 'hinweise'];
+const SCRIPT_VERSION = 3;   // die Seite prüft daran, ob Hinweise gespeichert werden können
 function ensureCols_(sh, names) {
   const n = sh.getLastColumn();
   const headers = sh.getRange(1, 1, 1, n).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -311,7 +312,7 @@ function dishUpdate_(b) {
       } else if (text) { rs.appendRow([cell_(newName), cell_(text)]); changed++; }
     } else if (text && !rs) throw new Error('Reiter „' + RECIPE_TAB + '“ nicht gefunden');
   } finally { lock.releaseLock(); }
-  return { ok: true, changed: changed, name: newName };
+  return { ok: true, changed: changed, name: newName, v: SCRIPT_VERSION };
 }
 
 /* Gericht löschen: Zeile im Reiter und das zugehörige Rezept im Reiter „Rezepte“ (nur wenn kein anderes Gericht gleichen Namens es nutzt) */
