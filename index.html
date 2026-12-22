@@ -1295,7 +1295,7 @@ const dotCls = x => x === 'Vegan' ? 'vg' : x === 'Veggie' ? 'v' : x === 'Fleisch
 function dotsHTML(d){ return showDiet(d).map(x => `<i class="dot ${dotCls(x)}" title="${x}"></i>`).join(''); }
 function matches(d, skip){
   const searching = !!S.q.trim();
-  if (!(searching && S.all) && d.tab !== S.tab) return false;
+  if (!searching && d.tab !== S.tab) return false;   // Suche läuft immer über alle Reiter
   if (S.diet.size && !d.diet.some(x => S.diet.has(x))) return false;
   if (S.kitchen.size && !d.kitchens.some(k => S.kitchen.has(k))) return false;
   if (S.tag.size && !d.tags.some(x => S.tag.has(x))) return false;
@@ -1309,10 +1309,10 @@ const byName = (a, b) => a.name.localeCompare(b.name, 'de');
 function renderTabs(){
   const searching = !!S.q.trim();
   const items = CONFIG.tabs.map((t, i) => ({ i, label: t.label, n: M.dishes.filter(d => d.tab === i).length })).filter(x => x.n);
-  $('#tabs').innerHTML = items.map(x => `<button class="tab" role="tab" data-t="${x.i}" aria-selected="${!(searching && S.all) && S.tab === x.i}">${esc(x.label)} <span class="n2">${x.n}</span></button>`).join('') + `<a class="tab tab-nutri" href="#/naehrwerte">🥗 Nährwerte</a>`;
+  $('#tabs').innerHTML = items.map(x => `<button class="tab" role="tab" data-t="${x.i}" aria-selected="${!searching && S.tab === x.i}">${esc(x.label)} <span class="n2">${x.n}</span></button>`).join('') + `<a class="tab tab-nutri" href="#/naehrwerte">🥗 Nährwerte</a>`;
 }
 function renderPanel(){
-  const scope = M.dishes.filter(d => (S.q.trim() && S.all) || d.tab === S.tab);
+  const scope = M.dishes.filter(d => S.q.trim() || d.tab === S.tab);
   const uniq = f => [...new Set(scope.flatMap(f))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
   const diets = ['Veggie', 'Vegan', 'Fleisch', 'Fisch'].filter(x => scope.some(d => d.diet.includes(x)));
   const kitchens = uniq(d => d.kitchens), tags = uniq(d => d.tags);
@@ -1335,15 +1335,18 @@ function renderList(){
     const inIng = rest1.filter(d => toks.every(t => (d.nameHay + ' ' + d.ingHay).includes(t)));
     const other = rest1.filter(d => !inIng.includes(d));
     list = [...inName, ...inIng, ...other];
-    const sec = (title, sub, arr) => arr.length ? `<h2 class="grp">${title} <small>${arr.length}${sub ? ' · ' + sub : ''}</small></h2>` + arr.map(tileHTML).join('') : '';
-    html = sec('Im Namen', '', inName) + sec('In den Zutaten', '', inIng) + sec('Weitere Treffer', 'Küche, Tags, Hinweise', other);
+    // Treffer nach Reitern gegliedert (Name zuerst, dann Küche/Tags/Hinweise), am Ende Gerichte, in denen der Begriff nur als Zutat vorkommt
+    const sec = (title, sub, arr, cls) => arr.length ? `<h2 class="grp${cls ? ' ' + cls : ''}">${esc(title)} <small>${arr.length}${sub ? ' · ' + sub : ''}</small></h2>` + arr.map(tileHTML).join('') : '';
+    const main = [...inName, ...other];
+    html = CONFIG.tabs.map((t, ti) => sec(t.label, '', main.filter(d => d.tab === ti))).join('') + sec('Als Zutat in', '', inIng, 'zutat');
+    list = [...CONFIG.tabs.flatMap((t, ti) => main.filter(d => d.tab === ti)), ...inIng];
   } else html = base.map(tileHTML).join('');
   lastList = list;
   $('#grid').innerHTML = html;
   $('#empty').hidden = list.length > 0;
-  const where = S.all ? 'in allen Reitern' : 'in diesem Reiter';
+  const where = 'in allen Reitern';
   $('#count').textContent = searching ? (list.length === 1 ? '1 Treffer ' : list.length + ' Treffer ') + where : (list.length === 1 ? '1 Gericht' : list.length + ' Gerichte');
-  $('#scope').hidden = !searching;
+  $('#scope').hidden = true;
   $$('#scope button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.s === 'all') === S.all));
   const n = activeCount(); $('#fn').hidden = !n; $('#fn').textContent = n;
   $('#reset').hidden = !(n || searching);
@@ -2896,7 +2899,7 @@ function route(){
 }
 
 /* ============ Ereignisse ============ */
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab[data-t]'); if (!b) return; S.tab = +b.dataset.t; S.all = false; S.kitchen.clear(); S.tag.clear(); renderAll(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab[data-t]'); if (!b) return; S.tab = +b.dataset.t; S.all = false; if (S.q){ S.q = ''; $('#q').value = ''; } S.kitchen.clear(); S.tag.clear(); renderAll(); });
 $('#panel').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = S[b.dataset.k]; if (s.has(b.dataset.v)) s.delete(b.dataset.v); else { if (b.dataset.k === 'time') s.clear(); s.add(b.dataset.v); } renderPanel(); renderList(); });
 $('#fbtn').addEventListener('click', () => { S.filterOpen = !S.filterOpen; renderList(); });
 const resetAll = () => { S.diet.clear(); S.kitchen.clear(); S.tag.clear(); S.time.clear(); S.grp.clear(); S.q = ''; $('#q').value = ''; renderAll(); };
