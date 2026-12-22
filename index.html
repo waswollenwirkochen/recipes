@@ -80,7 +80,10 @@ h1{font:800 clamp(2.1rem,7vw,3.9rem)/1 var(--display);letter-spacing:-.025em;mar
 .scope{display:inline-flex;border:2px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden}
 .scope button{background:none;border:0;padding:7px 14px;font-weight:600;cursor:pointer;color:var(--muted)}
 .scope button[aria-pressed=true]{background:var(--accent);color:#14231F}
-.grp{grid-column:1/-1;margin:18px 0 -4px;font-size:1.05rem;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.grp{grid-column:1/-1;margin:30px 0 2px;padding-bottom:8px;border-bottom:3px solid var(--accent);font-family:var(--display);font-size:1.6rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+.grp:first-child{margin-top:6px}
+.grp small{font-family:var(--body);font-size:.95rem;font-weight:600;color:var(--muted)}
+.grp.zutat{border-bottom-style:dashed;border-bottom-color:var(--muted)}
 .grp:first-child{margin-top:4px}
 .grp small{color:var(--muted);font-weight:500;font-size:.85rem}
 .reset{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--muted);padding:6px}
