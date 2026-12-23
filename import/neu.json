@@ -1,8 +1,24 @@
 {
- "id": "2026-12-22-notizen",
- "label": "Notizen ergänzt: Lemon Curd (lange Kochzeit bei großer Menge) und Chili Paneer (Kimchi & Pickled Onions dazu). Braucht das aktualisierte Apps Script.",
+ "id": "2026-12-22-notizen-chutney",
+ "label": "Notizen ergänzt: Lemon Curd (lange Kochzeit bei großer Menge) und Chili Paneer (Kimchi & Pickled Onions dazu). Braucht das aktualisierte Apps Script. Außerdem: Neu: Ananas-Chili-Chutney (für eine Dose Ananas).",
  "need": "hinweise",
- "recipes": [],
+ "recipes": [
+  {
+   "tab": "Dressings & Saucen",
+   "name": "Ananas-Chili-Chutney",
+   "diet": [
+    "veggie",
+    "vegan"
+   ],
+   "kueche": "indisch",
+   "tags": "Chutney, Einmachen, Resteverwertung",
+   "suess": "beides",
+   "dauer": "50",
+   "personen": "",
+   "gruppe": "ja",
+   "recipe": "Ananas-Chili-Chutney\nSüß-scharfes Chutney aus Dosen-Ananas mit Chili, Ingwer und Limette, perfekt zu Käse, Gegrilltem, Curry oder Entenresten.\n\nINGREDIENTS\n• 400 grams Ananas aus der Dose (abgetropft), fein gewürfelt\n• 100 milliliters Ananassaft aus der Dose\n• 1 tablespoons neutrales Öl\n• 1 teaspoons Senfsaat\n• 0.5 teaspoons Kreuzkümmel, ganz\n• 1 rote Zwiebel, fein gewürfelt\n• 1 Stück Ingwer (3 cm), fein gerieben\n• 2 Knoblauchzehen, fein gehackt\n• 2 rote Chilis, fein gehackt (für mild entkernt, für scharf mit Kernen)\n• 60 grams brauner Zucker\n• 80 milliliters Apfelessig\n• 0.5 teaspoons Salz\n• 1 Limette, Saft\n\nSTEPS\n1. Öl in einem Topf erhitzen, Senfsaat und Kreuzkümmel hineingeben und rösten, bis die Senfkörner zu springen beginnen (ca. 30 Sekunden).\n2. Zwiebel zugeben und 4 Minuten glasig dünsten, dann Ingwer, Knoblauch und Chili 1 Minute mitbraten.\n3. Ananas, Ananassaft, Zucker, Essig und Salz zugeben und aufkochen.\n4. Offen bei mittlerer bis kleiner Hitze 30–40 Minuten köcheln lassen und öfter umrühren, bis die Flüssigkeit fast verkocht ist und das Chutney dick und glänzend ist. Zieht ein Löffel über den Topfboden eine Spur, die sich nicht gleich schließt, ist es fertig.\n5. Limettensaft einrühren, abschmecken (mehr Chili, Salz oder Essig nach Geschmack).\n6. Kochend heiß in heiß ausgespülte, saubere Schraubgläser füllen, sofort verschließen und 5 Minuten auf den Deckel stellen.\n\nNOTES\nErgibt ca. 450 ml (2 kleine Gläser), ca. 50 Minuten.\nUngeöffnet hält es kühl und dunkel gelagert etwa 3 Monate, geöffnet im Kühlschrank 3 Wochen.\nAm besten nach 1–2 Tagen, dann haben sich die Aromen verbunden.\nMit frischer Ananas: 500 g geschälte Ananas nehmen, den Saft durch Wasser oder Orangensaft ersetzen und 20 g mehr Zucker.\nPasst zu Käseplatte, Pulled Pork, Curry, Sandwiches oder kalter Pekingente."
+  }
+ ],
  "updates": [],
  "rewrites": [],
  "newRecipes": [],
